@@ -513,13 +513,10 @@ Namespace VBClasses
 
 
 
-
-
-
     Public Class XR_Palette_Bin4Way : Inherits TaskParent
         Dim binary As New Bin4Way_SplitMean
         Public classCount As Integer
-        Dim tiers As New Depth_Tiers
+        Dim tiers As New XR_Depth_Tiers
         Public Sub New()
             dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)
             labels = {"", "", "CV_8U data is below", "Palettized version of dst2 at left"}

@@ -98,6 +98,7 @@ Namespace VBClasses
 
     Public Class XR_AddWeighted_Edges : Inherits TaskParent
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             desc = "Add in the edges separating light and dark to the color image"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)

@@ -483,6 +483,7 @@ Namespace VBClasses
     Public Class GridRect_Canny : Inherits TaskParent
         Dim bricks As New Brick_Basics
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             task.gOptions.GridSlider.Value = dst2.Width \ 40 ' arbitrary but the goal is to get a reasonable (< 500) number of roi's.
             desc = "Find all the GridCells with edges in them."
         End Sub

@@ -1,11 +1,69 @@
 Imports OpenCvSharp : Imports OpenCvSharp.Cv2 : Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class RedCloud_Basics : Inherits TaskParent
+        Public rcList As New List(Of rcData)
+        Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public rcIndex As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public classCount As Integer = 10 ' can be set externally as well.
+        Dim ranges() As Rangef = {New Rangef(0.1, task.MaxZmeters)}
+        Dim contours As New Contour_Core
+        Public Sub New()
+            If standalone Then task.gOptions.showMyDst1.Checked = True
+            task.gOptions.HistBinBar.Value = classCount
+            desc = "Create contours for each depth tier (default is 0.5m)."
+        End Sub
+        Public Sub displayCell(rclist As List(Of rcData), rcIndex As cv.Mat)
+            Static saveClickPoint As cv.Point = task.clickPoint
+            If task.mouseClickFlag Then saveClickPoint = task.clickPoint
+            Dim id = rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+            Static saveID As Byte = id
+            If id <> saveID Then task.clickPoint = saveClickPoint
+            Dim index = rcIndex.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+            If index < rclist.Count Then
+                Dim rc = rclist(index)
+                InRange(contours.rcMap, rc.ID, rc.ID, dst3)
+                task.color.SetTo(white, dst3)
+                SetTrueText(rc.displayCell, 1)
+                task.clickPoint = rc.maxDist
+                saveID = id
+            End If
+            labels(3) = "The cell with index " + CStr(index) + " is shown below. Above are the cell's details."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If src.Type <> MatType.CV_32F Then src = task.pcSplit(2)
+
+            Dim histogram = New Mat(New Size(1, classCount), MatType.CV_32F, 0)
+            For i = 0 To classCount - 1
+                histogram.Set(Of Single)(0, i, i + 1)
+            Next
+
+            CalcBackProject({src}, {0}, histogram, dst0, ranges)
+            dst0.ConvertTo(dst1, MatType.CV_8U)
+            dst2 = ApplyPal(dst1)
+
+            contours.Run(dst1)
+            rcList = New List(Of rcData)(contours.rcList)
+            rcIndex = contours.rcIndex
+            rcMap = contours.rcMap.Clone
+
+            displayCell(rcList, rcIndex)
+
+            labels(2) = "Depth range: 0.1 to " + task.MaxZmeters.ToString(fmt0) + " with " +
+                        CStr(classCount) + " depth tiers.  " + CStr(rcList.Count) + " cells found."
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class RedCloud_BasicsOld : Inherits TaskParent
         Dim redColor As New RedColor_BasicsMerge
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public prepEdges As New RedPrep_Basics
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             task.gOptions.stableDepthRGB.Checked = True
             desc = "Restrict the floodfill for depth data to the featureless regions."
         End Sub
@@ -57,7 +115,7 @@ Namespace VBClasses
 
 
 
-    Public Class RedCloud_Contours : Inherits TaskParent
+    Public Class RedCloud_Contours1 : Inherits TaskParent
         Public redCore As New RedCloud_Core
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
@@ -65,6 +123,7 @@ Namespace VBClasses
         Dim reduction As New Reduction_BasicsParmInput
         Public runSelectCell As Boolean = True
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             reduction.reductionFactor = 50
             desc = "Build contours for each cell"
         End Sub
@@ -76,7 +135,7 @@ Namespace VBClasses
 
             rcList.Clear()
             For Each rc In redCore.rcList
-                rc.ID = task.delaunayFLess.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rc.index = rcList.Count
                 rcList.Add(rc)
             Next
@@ -116,7 +175,7 @@ Namespace VBClasses
             If standalone Then
                 Dim clickID = rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
                 If clickID > 0 Then
-                    Dim rctmp = RedCC_Basics.rcFinder(rcList, clickID)
+                    Dim rctmp = XR_RedCC_Basics.rcFinder(rcList, clickID)
                     If rctmp IsNot Nothing Then
                         Rectangle(dst2, rctmp.rect, task.highlight, task.lineWidth)
                         SetTrueText(rctmp.displayCell(), 3)
@@ -141,6 +200,7 @@ Namespace VBClasses
         Dim reduction As New Reduction_BasicsParmInput
         Public runSelectCell As Boolean = True
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             reduction.reductionFactor = 50
             desc = "Build contours for each cell"
         End Sub
@@ -164,7 +224,7 @@ Namespace VBClasses
             For Each rc In redCore.rcList
                 If rc.age = 1 Then unMatched += 1 Else matchCount += 1
                 matchAverage += rc.age
-                rc.ID = task.delaunayFLess.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rc.index = rcList.Count
                 If rc.pixels < task.minCellSize Then Continue For
                 rcList.Add(rc)
@@ -244,7 +304,7 @@ Namespace VBClasses
 
 
     Public Class XR_RedCloud_Matches : Inherits TaskParent
-        Dim redC As New RedCloud_Contours
+        Dim redC As New RedCloud_Contours1
         Public rcList As New List(Of rcData)
         Public Sub New()
             task.fOptions.ReductionColor.Value = 120
@@ -367,6 +427,8 @@ Namespace VBClasses
         Dim rcListLast As New List(Of rcData)
         Public fLessBricks As New List(Of cv.Rect)
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             desc = "Identify regions by depth."
         End Sub
         Public Shared Function MyFinder(myList As List(Of rcData), id As Integer) As rcData
@@ -410,7 +472,7 @@ Namespace VBClasses
                 rc.index = rcList.Count
                 Dim pt = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.inverseM)
                 pt = validatePoint(pt)
-                rc.ID = task.delaunayFLess.rcMap.Get(Of Byte)(pt.Y, pt.X)
+                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(pt.Y, pt.X)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
                 rc.pixels = CountNonZero(rc.mask)
                 rcList.Add(rc)
@@ -460,6 +522,8 @@ Namespace VBClasses
         Dim ptList As New List(Of cv.Point2f)
         Dim facetList As New List(Of List(Of cv.Point))
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             task.MaxZmeters = 20
             task.gOptions.stableDepthRGB.Checked = True
             If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
@@ -483,14 +547,14 @@ Namespace VBClasses
                     rcMap.SetTo(0)
                     facetList = Delaunay_Basics.buildFacets(ptList)
                     For i = 0 To facetList.Count - 1
-                        Dim index = task.delaunayFLess.rcMap.Get(Of Byte)(ptList(i).Y, ptList(i).X)
+                        Dim index = task.fless.delaunayFless.rcMap.Get(Of Byte)(ptList(i).Y, ptList(i).X)
                         FillConvexPoly(rcMap, facetList(i), index, LineTypes.Link4)
                     Next
 
                     For Each rc In redC.rcList
                         If rc.contour.Count = 0 Then Continue For
                         DrawTour(dst2(rc.rect), rc.contoursEx, task.scalarColors(rc.ID), -1)
-                        rc.ID = task.delaunayFLess.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                        rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                         DrawTour(rcMap(rc.rect), rc.contoursEx, rc.ID, -1)
                         DrawTour(dst2(rc.rect), rc.contoursEx, black, task.lineWidth)
                     Next
@@ -867,6 +931,92 @@ Namespace VBClasses
             If rcList.Count >= 255 Then MsgBox("RedCloud_Core has exceeded the 8-bit max.  Increase task.minCellSize?")
             dst3 = ApplyPal(dst2, 0)
             labels(2) = "RedCloud cells identified: " + CStr(rcList.Count)
+        End Sub
+    End Class
+
+
+
+
+
+
+    Public Class RedCloud_CellHistogram : Inherits TaskParent
+        Dim plot As New PlotBar_Basics
+        Public Sub New()
+            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If standalone Then task.gOptions.showMyDst1.Checked = True
+            task.gOptions.setHistogramBins(100)
+            plot.createHistogram = True
+            plot.removeZeroEntry = True
+            desc = "Display the histogram of the RedCloud cells."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            dst2 = task.redColor.dst2
+            labels(2) = task.redColor.labels(2)
+
+            If task.rcD Is Nothing Then Exit Sub
+
+            Dim clickText = RedColor_Basics.indexClick(task.redColor.rcList, task.redColor.rcIndex)
+            SetTrueText(clickText, 1)
+
+            labels(3) = "Select a cell to see the histogram of the depth values for that cell."
+
+            Dim depth As Mat = task.pcSplit(2)(task.rcD.rect)
+            depth.SetTo(0, task.noDepthMask(task.rcD.rect))
+            plot.minRange = 0
+            plot.maxRange = task.MaxZmeters
+            plot.Run(depth)
+            labels(3) = "0 meters to " + task.MaxZmeters.ToString(fmt0) + " meters - vertical lines every meter"
+
+            Dim incr = dst2.Width / task.MaxZmeters
+            For i = 1 To CInt(task.MaxZmeters - 1)
+                Dim x = incr * i
+                Line(dst3, New cv.Point(x, 0), New cv.Point(x, dst2.Height), Scalar.White, task.lineWidth, task.lineType)
+            Next
+            dst3 = plot.dst2
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class RedCloud_Identify : Inherits TaskParent
+        Dim rcListLast As New List(Of rcData)
+        Dim rcMapLast As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Dim rcIndexLast As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public Sub New()
+            If task.redC Is Nothing Then task.redC = New RedCloud_Basics
+            desc = "Update the age and maxDStable fields."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If standalone Then task.redC.Run(src)
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
+
+            For i = 0 To task.redC.rcList.Count - 1
+                Dim rc = task.redC.rcList(i)
+                Dim idLast = rcMapLast.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                If rc.ID = idLast Then
+                    Dim indexLast = rcIndexLast.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                    If rc.motionPixels = 0 Then
+                        rc = rcListLast(indexLast)
+                        rc.age += 1
+                    Else
+                        rc.age = rcListLast(indexLast).age + 1
+                        rc.maxDStable = rcListLast(indexLast).maxDStable
+                    End If
+                End If
+                If rc.age > 999 Then rc.age = 100
+                task.redC.rcList(i) = rc
+            Next
+
+            For Each rc In task.redC.rcList
+                SetTrueText(CStr(rc.age), rc.maxDist, 2)
+            Next
+
+            rcListLast = New List(Of rcData)(task.redC.rcList)
+            rcMapLast = task.redC.rcMap.Clone
+            rcIndexLast = task.redC.rcIndex.Clone
         End Sub
     End Class
 End Namespace

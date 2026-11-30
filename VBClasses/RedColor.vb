@@ -7,10 +7,11 @@ Namespace VBClasses
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public rcIndex As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             desc = "Cursor.ai: Build a RedColor cell for each connected region of a Color8U color class."
         End Sub
         Public Shared Function idClick(rcList As List(Of rcData), rcMap As cv.Mat) As String
-            Dim rctmp = RedCC_Basics.rcFinder(rcList, rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X))
+            Dim rctmp = XR_RedCC_Basics.rcFinder(rcList, rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X))
             If rctmp IsNot Nothing Then
                 task.clickPoint = rctmp.maxDist
                 task.rcD = rctmp
@@ -64,8 +65,7 @@ Namespace VBClasses
                         stats.Get(Of Integer)(i, ConnectedComponentsTypes.Width),
                         stats.Get(Of Integer)(i, ConnectedComponentsTypes.Height)))
 
-                    Dim rc = New rcData(ccLabels(rect), rect, i) With {.grayByte = CByte(color)}
-                    If rc.pixels < task.minCellSize Then Continue For
+                    Dim rc = New rcData(ccLabels(rect), rect, i)
                     sortList.Add(rc.pixels, rc)
                     added = True
                     If sortList.Count >= 254 Then Exit For
@@ -80,7 +80,7 @@ Namespace VBClasses
             rcList.Add(New rcData)
             For Each rc In sortList.Values
                 rc.index = rcList.Count
-                rc.ID = task.delaunayFLess.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rcList.Add(rc)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
                 rcIndex(rc.rect).SetTo(rc.index, rc.mask)
@@ -153,7 +153,6 @@ Namespace VBClasses
             Next
 
             dst2 = ApplyPal(rcMap, 0)
-            dst3 = redColor.dst2
 
             If standalone Then SetTrueText(RedColor_Basics.indexClick(rcList, rcIndex), 3)
 
@@ -175,6 +174,7 @@ Namespace VBClasses
         Dim floodAll As New RedColor_FloodMask
         Dim floodPart As New RedColor_FloodMask
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             floodAll.updateAge = True
             desc = "FloodFill cells in the Color8U input and track them if above a minimum size."
         End Sub
@@ -254,6 +254,7 @@ Namespace VBClasses
         Public updateAge As Boolean
         Public mask As New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             labels(3) = "CV_8U version of dst2.  Each cell's ID is displayed."
             desc = "FloodFill cells in the Color8U input and track them if above a minimum size."
         End Sub
@@ -276,7 +277,7 @@ Namespace VBClasses
 
                         If count > task.minCellSize Then
                             Dim rc = New rcData(src(rect), rect, index) With {.ID = index, .index = index}
-                            Dim ID = task.delaunayFLess.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                            Dim ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                             mask(rect).SetTo(ID, rc.mask)
                             rc.ID = ID
                             If updateAge Then rc.age = 2
@@ -308,6 +309,7 @@ Namespace VBClasses
         Public rcIndex As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public floodMask As cv.Mat
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             labels(3) = "The highlights are regions too small to be cells (< " + CStr(task.minCellSize) + " pixels."
             desc = "FloodFill cells in the Color8U input and track them if above a minimum size."
         End Sub
@@ -349,40 +351,42 @@ Namespace VBClasses
             If floodMask IsNot Nothing Then mask.SetTo(0, floodMask)
             dst3 = mask.Clone
 
-            Dim ranges() As Rangef = {New Rangef(0, task.delaunayFLess.ptList.Count)}
+            Dim ranges() As Rangef = {New Rangef(0, task.fless.delaunayFless.ptList.Count)}
             Dim histogram As New Mat
             Dim histArray() As Single = Nothing
             Dim colorList As New List(Of rcData)
             Dim matches As Integer
-            With task.delaunayFLess
-                For Each rc In sortList.Values
-                    Dim motionFlag = task.motion.motionMask.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                    Dim ID = rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                    If ID = 0 Or motionFlag <> 0 Then
-                        CalcHist({ .rcMap(rc.rect)}, {0}, rc.mask, histogram, 1, { .ptList.Count}, ranges)
-                        histogram.GetArray(Of Single)(histArray)
-                        Dim hList = histArray.ToList
-                        rc.ID = hList.IndexOf(hList.Max) - 1
-                    Else
-                        Dim lastIndex = rcIndex.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                        Dim rcLast = rcLastList(lastIndex)
-                        'If rc.motionPixels = 0 Then
-                        '    rc = rcLast
-                        '    rc.age += 1
-                        '    matches += 1
-                        'Else
-                        Dim lastID = rcMapLast.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                        If rcLast.ID = lastID Then
-                            rc.age = rcLast.age + 1
-                            rc.maxDStable = rcLast.maxDStable
-                            rc.ID = ID
-                            matches += 1
+            If task.fless.delaunayFless.ptList.Count > 0 Then
+                With task.fless.delaunayFless
+                    For Each rc In sortList.Values
+                        Dim motionFlag = task.motion.motionMask.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                        Dim ID = rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                        If ID = 0 Or motionFlag <> 0 Then
+                            CalcHist({ .rcMap(rc.rect)}, {0}, rc.mask, histogram, 1, { .ptList.Count}, ranges)
+                            histogram.GetArray(Of Single)(histArray)
+                            Dim hList = histArray.ToList
+                            rc.ID = hList.IndexOf(hList.Max) - 1
+                        Else
+                            Dim lastIndex = rcIndex.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                            Dim rcLast = rcLastList(lastIndex)
+                            'If rc.motionPixels = 0 Then
+                            '    rc = rcLast
+                            '    rc.age += 1
+                            '    matches += 1
+                            'Else
+                            Dim lastID = rcMapLast.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                            If rcLast.ID = lastID Then
+                                rc.age = rcLast.age + 1
+                                rc.maxDStable = rcLast.maxDStable
+                                rc.ID = ID
+                                matches += 1
+                            End If
+                            ' End If
                         End If
-                        ' End If
-                    End If
-                    If rc.ID >= 0 Then colorList.Add(rc)
-                Next
-            End With
+                        If rc.ID >= 0 Then colorList.Add(rc)
+                    Next
+                End With
+            End If
 
             rcMap.SetTo(0)
             rcList.Clear()
@@ -575,6 +579,7 @@ Namespace VBClasses
 
     Public Class XR_RedColor_Missing : Inherits TaskParent
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
@@ -583,7 +588,7 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             Dim lastList As New List(Of rcData)(task.redColor.rcList)
             dst2 = task.redColor.dst2
-            dst3 = task.delaunayFLess.dst2
+            dst3 = task.fless.delaunayFless.dst2
             labels(2) = task.redColor.labels(2)
 
             Dim usedList As New SortedList(Of Integer, Byte)(New compareAllowIdenticalInteger)
@@ -613,6 +618,7 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_32F, 0)
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels(3) = "The output of FeatureLess_Basics.  Note that cell colors match the RedColor output."
             desc = "Use the FeatureLess regions to improve the RedColor output."
@@ -697,7 +703,7 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Dim redPrep As New RedPrep_Basics
-        Dim redNoDepth As New RedColor_NoDepth
+        Dim redNoDepth As New RedColor_NoDepth1
         Public Sub New()
             If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
             desc = "Limit the floodfill of colors with the depth boundaries."
@@ -740,7 +746,7 @@ Namespace VBClasses
 
 
 
-    Public Class RedColor_NoDepth : Inherits TaskParent
+    Public Class XR_RedColor_NoDepth : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Dim redColor As New RedColor_BasicsMerge
@@ -756,6 +762,46 @@ Namespace VBClasses
             rcMap = redColor.rcMap
             dst2 = redColor.dst2
             labels(2) = CStr(rcList.Count) + " cells were found where there was no depth."
+        End Sub
+    End Class
+
+
+
+
+    Public Class RedColor_NoDepth1 : Inherits TaskParent
+        Public rcList As New List(Of rcData)
+        Public Sub New()
+            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            task.gOptions.stableDepthRGB.Checked = True
+            dst0 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
+            dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
+            desc = "Limit the floodfill of colors to areas with no depth data."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            rcList = New List(Of rcData)(task.redColor.rcList)
+            dst0.SetTo(0)
+            dst1.SetTo(0)
+            Dim count As Integer
+            For Each rc In rcList
+                If rc.ID = 0 Then Continue For
+                If rc.depthAvg = 0 Then
+                    dst0(rc.rect).SetTo(rc.ID, rc.mask)
+                    count += 1
+                Else
+                    dst1(rc.rect).SetTo(rc.ID, rc.mask)
+                End If
+            Next
+
+            dst2 = ApplyPal(dst0, 0)
+            dst3 = ApplyPal(dst1, 0)
+
+            If standaloneTest() Then
+                Dim clickText = RedColor_Basics.indexClick(rcList, task.redColor.rcIndex)
+                SetTrueText(clickText, 2)
+            End If
+
+            labels(2) = CStr(count) + " cells were found where there was no depth."
+            labels(3) = CStr(rcList.Count - count) + " cells were found with depth."
         End Sub
     End Class
 
@@ -793,6 +839,7 @@ Namespace VBClasses
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public mask As New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             labels(3) = "CV_8U version of dst2."
             desc = "FloodFill cells in the Color8U input and track them if above a minimum size."
         End Sub
@@ -813,7 +860,7 @@ Namespace VBClasses
 
                         If count > task.minCellSize Then
                             Dim rc = New rcData(src(rect), rect, index) With {.ID = index, .index = index}
-                            Dim ID = task.delaunayFLess.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                            Dim ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                             mask(rect).SetTo(ID, rc.mask)
                             rc.ID = ID
                             sortList.Add(rc.pixels, rc)
@@ -853,6 +900,7 @@ Namespace VBClasses
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public rcIndex As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             desc = "FloodFill cells in the Color8U input and track them if above a minimum size."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -866,43 +914,44 @@ Namespace VBClasses
             Dim rcMapLast = rcMap.Clone
             Dim rcIndexLast = rcIndex.Clone
 
-            Dim ranges() As Rangef = {New Rangef(0, task.delaunayFLess.ptList.Count)}
+            Dim ranges() As Rangef = {New Rangef(0, task.fless.delaunayFless.ptList.Count)}
             Dim histogram As New Mat
             Dim histArray() As Single = Nothing
             Dim matches As Integer
             rcList.Clear()
             rcMap.SetTo(0)
             rcIndex.SetTo(0)
-            With task.delaunayFLess
-                For Each rc In inputList
-                    Dim motionFlag = task.motion.motionMask.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X) > 0
-                    Dim ID = rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                    If ID = 0 Or motionFlag Then
-                        CalcHist({ .rcMap(rc.rect)}, {0}, rc.mask, histogram, 1, { .ptList.Count}, ranges)
-                        histogram.GetArray(Of Single)(histArray)
-                        Dim hList = histArray.ToList
-                        rc.ID = hList.IndexOf(hList.Max) - 1
-                    Else
-                        Dim lastIndex = rcIndexLast.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                        Dim rcLast = rcLastList(lastIndex)
-                        Dim lastID = rcMapLast.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                        If rcLast.ID = lastID Then
-                            rc.age = rcLast.age + 1
-                            rc.maxDStable = rcLast.maxDStable
-                            rc.ID = ID
-                            matches += 1
+            If task.fless.delaunayFless.ptList.Count > 0 Then
+                With task.fless.delaunayFless
+                    For Each rc In inputList
+                        Dim motionFlag = task.motion.motionMask.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X) > 0
+                        Dim ID = rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                        If ID = 0 Or motionFlag Then
+                            CalcHist({ .rcMap(rc.rect)}, {0}, rc.mask, histogram, 1, { .ptList.Count}, ranges)
+                            histogram.GetArray(Of Single)(histArray)
+                            Dim hList = histArray.ToList
+                            rc.ID = hList.IndexOf(hList.Max) - 1
+                        Else
+                            Dim lastIndex = rcIndexLast.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                            Dim rcLast = rcLastList(lastIndex)
+                            Dim lastID = rcMapLast.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                            If rcLast.ID = lastID Then
+                                rc.age = rcLast.age + 1
+                                rc.maxDStable = rcLast.maxDStable
+                                rc.ID = ID
+                                matches += 1
+                            End If
                         End If
-                    End If
-                    If rc.ID >= 0 Then
-                        rcMap(rc.rect).SetTo(rc.ID, rc.mask)
-                        rc.index = rcList.Count
-                        rcIndex(rc.rect).SetTo(rc.index, rc.mask)
-                        SetTrueText(CStr(rc.ID), rc.maxDStable, 2)
-                        rcList.Add(rc)
-                    End If
-                Next
-            End With
-
+                        If rc.ID >= 0 Then
+                            rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+                            rc.index = rcList.Count
+                            rcIndex(rc.rect).SetTo(rc.index, rc.mask)
+                            SetTrueText(CStr(rc.ID), rc.maxDStable, 2)
+                            rcList.Add(rc)
+                        End If
+                    Next
+                End With
+            End If
 
             If standaloneTest() Then
                 dst2 = ApplyPal(rcMap, 0)
@@ -978,46 +1027,6 @@ Namespace VBClasses
             labels(2) = CStr(rcListC2.Count) + " cells merged into " + CStr(rcList.Count) + ". "
             If rcList.Count > 255 Then
                 SetTrueText("Flood_RectMats needs to increase the minimum cell size - too many to fit in CV_8U!", 3)
-            End If
-        End Sub
-    End Class
-
-
-
-
-
-
-    Public Class RedColor_CellHistogram : Inherits TaskParent
-        Public depths As New List(Of Single)
-        Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
-            desc = "Isolate the depthAvg values for each of the detected cells."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            If heartbeatLTX() Then
-                dst2 = task.redColor.dst2.Clone
-
-                depths.Clear()
-                For Each rc In task.redColor.rcList
-                    depths.Add(rc.depthAvg)
-                Next
-
-                Dim maxval = depths.Max
-                If maxval > 0 Then
-                    Static maxDepth = Math.Ceiling(maxval)
-                    maxDepth = Math.Ceiling(maxval)
-                    For Each rc In task.redColor.rcList
-                        rc.ID = Math.Floor(task.histogramBins * rc.depthAvg / maxDepth) + 1
-                    Next
-                End If
-                task.redColor.rcMap.SetTo(0)
-                For Each rc In task.redColor.rcList
-                    If rc.contour.Count = 0 Then Continue For
-                    DrawTour(task.redColor.rcMap(rc.rect), rc.contoursEx, New cv.Scalar(rc.ID), -1)
-                    SetTrueText(CStr(rc.index), rc.maxDist)
-                Next
-
-                dst3 = ApplyPal(task.redColor.rcMap, 0)
             End If
         End Sub
     End Class

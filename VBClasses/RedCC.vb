@@ -1,13 +1,34 @@
 Imports OpenCvSharp : Imports OpenCvSharp.Cv2 : Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class RedCC_Basics : Inherits TaskParent
-        Dim redNoDepth As New RedColor_NoDepth
+        Dim redC As New RedCloud_Basics
+        Public Sub New()
+            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            desc = "Create maps of the RedCloud_Basics and RedColor_Basics"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            redC.Run(src)
+            dst2 = redC.dst2
+            labels(2) = redC.labels(2)
+
+            dst3 = task.redColor.dst2
+            labels(3) = task.redColor.labels(2)
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class XR_RedCC_Basics : Inherits TaskParent
+        Dim redNoDepth As New RedColor_NoDepth1
         Dim redC As New RedCloud_Basics
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             dst1 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
-            desc = "Combine the RedColor_NoDepth with the RedCloud_Basics output."
+            desc = "Combine the RedColor_NoDepth1 with the RedCloud_Basics output."
         End Sub
         Public Shared Function rcFinder(myList As List(Of rcData), id As Integer) As rcData
             If id = 0 Then Return Nothing
@@ -75,7 +96,7 @@ Namespace VBClasses
             rcList.Clear()
             rcList.Add(New rcData)
             For Each rc In tmpList
-                rc.ID = task.delaunayFLess.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rc.index = rcList.Count
                 rcList.Add(rc)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
@@ -99,13 +120,14 @@ Namespace VBClasses
 
 
 
-    Public Class RedCC_BasicsOld : Inherits TaskParent
-        Dim redNoDepth As New RedColor_NoDepth
+    Public Class XR_RedCC_BasicsOld : Inherits TaskParent
+        Dim redNoDepth As New RedColor_NoDepth1
         Dim redC As New RedCloud_Basics
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public Sub New()
-            desc = "Combine the RedColor_NoDepth with the RedCloud_Basics output."
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            desc = "Combine the RedColor_NoDepth1 with the RedCloud_Basics output."
         End Sub
         Public Shared Function rcFinder(myList As List(Of rcData), id As Integer) As rcData
             If id = 0 Then Return Nothing
@@ -130,7 +152,7 @@ Namespace VBClasses
 
             Dim rcSorted As New List(Of rcData)(sortList.Values)
             For Each rc In sortList.Values
-                rc.ID = task.delaunayFLess.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rc.index = rcSorted.Count
                 rcSorted.Add(rc)
             Next
@@ -167,7 +189,7 @@ Namespace VBClasses
             For Each rc In sortList.Values
                 If rc.index < 0 Then Continue For
                 rc.index = rcList.Count
-                rc.ID = task.delaunayFLess.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rcList.Add(rc)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
             Next
@@ -195,13 +217,14 @@ Namespace VBClasses
 
 
     Public Class RedCC_Simple : Inherits TaskParent
-        Dim redNoDepth As New RedColor_NoDepth
+        Dim redNoDepth As New RedColor_NoDepth1
         Dim redC As New RedCloud_Basics
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             dst1 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
-            desc = "Combine the RedColor_NoDepth with the RedCloud_Basics output."
+            desc = "Combine the RedColor_NoDepth1 with the RedCloud_Basics output."
         End Sub
         Public Shared Function rcFinder(myList As List(Of rcData), id As Integer) As rcData
             If id = 0 Then Return Nothing
@@ -233,7 +256,7 @@ Namespace VBClasses
             rcList.Clear()
             rcList.Add(New rcData)
             For Each rc In sortList.Values
-                rc.ID = task.delaunayFLess.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rc.index = rcList.Count
                 rcList.Add(rc)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
@@ -264,6 +287,7 @@ Namespace VBClasses
         Dim rcMapLast As cv.Mat
         Dim rcLists As New List(Of List(Of Integer))
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
@@ -287,7 +311,7 @@ Namespace VBClasses
             Next
 
             For Each rc In task.redColor.rcList
-                Dim id = task.delaunayFLess.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                Dim id = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 If id < rcLists.Count Then rcLists(id).Add(rc.index)
             Next
 
@@ -322,7 +346,7 @@ Namespace VBClasses
                 rc.index = rcList.Count
                 Dim rcLast = rcFinder(rcListLast, rc.ID)
                 If rcLast IsNot Nothing Then
-                    Dim rcSnap = rcFinder(task.delaunayFLess.snapshotList, rc.ID)
+                    Dim rcSnap = rcFinder(task.fless.delaunayFless.snapshotList, rc.ID)
                     If rcSnap IsNot Nothing Then
                         Dim ptx = WarpAffine_Basics.WarpPoint(rcSnap.maxDStable, task.steadyCam.inverseM)
                         If ptx = validatePoint(ptx) Then
@@ -331,9 +355,9 @@ Namespace VBClasses
                         End If
                     End If
 
-                    Dim idLast = task.delaunayFLess.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                    Dim idLast = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                     If idLast = rc.ID Then
-                        Dim val2 = task.delaunayFLess.rcMap.Get(Of Byte)(rc.maxDStable.Y, rc.maxDStable.X)
+                        Dim val2 = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDStable.Y, rc.maxDStable.X)
                         If val2 <> idLast Then rc.maxDStable = rc.maxDist
                         rc.age = rcLast.age + 1
                         If rc.age >= 1000 Then rc.age = 10
@@ -346,7 +370,7 @@ Namespace VBClasses
 
             dst2 = ApplyPal(rcMap, 0)
 
-            For Each rc In task.delaunayFLess.snapshotList
+            For Each rc In task.fless.delaunayFless.snapshotList
                 Dim pt = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.inverseM)
                 Circle(dst2, pt, task.DotSize + 2, black, -1)
                 Circle(dst2, pt, task.DotSize, task.highlight, -1)
@@ -380,13 +404,14 @@ Namespace VBClasses
         Dim rcListLast As New List(Of rcData)
         Dim rcMapLast As cv.Mat
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
             desc = "Identify each cell using color"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            If heartbeatLTX() Then dst1 = task.delaunayFLess.dst2
+            If heartbeatLTX() Then dst1 = task.fless.delaunayFless.dst2
 
             rcListLast = New List(Of rcData)(rcList)
             rcMapLast = rcMap.Clone
@@ -398,7 +423,7 @@ Namespace VBClasses
             For Each rc In task.redColor.rcList
                 Dim ptx = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.M)
                 ptx = validatePoint(ptx)
-                rc.ID = task.delaunayFLess.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
 
                 Line(dst3, rc.maxDist, ptx, white, task.lineWidth)
                 rcList.Add(rc)
@@ -407,7 +432,7 @@ Namespace VBClasses
             Next
 
             For Each rc In rcList
-                Dim rcLast = RedCC_Basics.rcFinder(rcListLast, rc.ID)
+                Dim rcLast = XR_RedCC_Basics.rcFinder(rcListLast, rc.ID)
                 rc.maxDStable = rc.maxDist
                 If rcLast IsNot Nothing Then
                     If rcLast.motionPixels = 0 Then
@@ -420,10 +445,10 @@ Namespace VBClasses
             Next
 
             dst2 = ApplyPal(rcMap, 0)
-            labels(2) = CStr(task.redColor.rcList.Count) + " were mapped to " + CStr(task.delaunayFLess.ptList.Count) + " cells"
+            labels(2) = CStr(task.redColor.rcList.Count) + " were mapped to " + CStr(task.fless.delaunayFless.ptList.Count) + " cells"
             labels(3) = CStr(task.redColor.rcList.Count) + " cells were found"
 
-            Dim rctmp = RedCC_Basics.rcFinder(rcList, rcMapLast.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X))
+            Dim rctmp = XR_RedCC_Basics.rcFinder(rcList, rcMapLast.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X))
             If rctmp IsNot Nothing Then
                 task.rcD = rctmp
                 Rectangle(dst2, task.rcD.rect, task.highlight, task.lineWidth)
@@ -825,7 +850,7 @@ Namespace VBClasses
 
 
     Public Class RedCC_NeighborHist : Inherits TaskParent
-        Public redC As New RedCC_Basics
+        Public redC As New XR_RedCC_Basics
         Public neighbors As New List(Of rcData)
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
@@ -925,6 +950,7 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
             desc = "Use CalcHist on FeatureLess_Tracker cells to merge Color8U floodfill regions."
         End Sub
@@ -1009,7 +1035,7 @@ Namespace VBClasses
 
     Public Class XR_RedCC_FeatureLessTestSingle : Inherits TaskParent
         Dim flood As New RedCC_FloodToRC
-        Dim redC As New RedCC_Basics
+        Dim redC As New XR_RedCC_Basics
         Public merged As New rcData
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
@@ -1069,7 +1095,7 @@ Namespace VBClasses
 
 
     Public Class RedCC_Neighbors : Inherits TaskParent
-        Dim redC As New RedCC_Basics
+        Dim redC As New XR_RedCC_Basics
         Dim rcTarget As rcData
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
@@ -1104,6 +1130,106 @@ Namespace VBClasses
                     Next
                 End If
             Next
+        End Sub
+    End Class
+
+
+
+
+    Public Class RedCC_BasicsNew : Inherits TaskParent
+        Public rcList As New List(Of rcData)
+        Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
+        Public rcIndex As New Mat(dst2.Size, MatType.CV_8U, 0)
+        Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            desc = "Cursor.ai: Build a RedColor cell for each connected region of a Color8U color class."
+        End Sub
+        Public Shared Function idClick(rcList As List(Of rcData), rcMap As cv.Mat) As String
+            Dim rctmp = XR_RedCC_Basics.rcFinder(rcList, rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X))
+            If rctmp IsNot Nothing Then
+                task.clickPoint = rctmp.maxDist
+                task.rcD = rctmp
+                ' Rectangle(task.color, task.rcD.rect, task.highlight, task.lineWidth)
+                task.color(task.rcD.rect).SetTo(white, task.rcD.mask)
+                Return task.rcD.displayCell()
+            Else
+                If rcList.Count > 1 Then task.rcD = rcList(1)
+            End If
+            Return ""
+        End Function
+        Public Shared Function indexClick(rclist As List(Of rcData), rcIndex As cv.Mat) As String
+            Dim index = rcIndex.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+            If index > 0 Then
+                task.rcD = rclist(index)
+                task.color(task.rcD.rect).SetTo(white, task.rcD.mask)
+                Rectangle(task.color, task.rcD.rect, task.highlight, task.lineWidth)
+                Return task.rcD.displayCell()
+            End If
+            Return ""
+        End Function
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If src.Channels <> 1 Then src = task.color8U.dst2
+
+            Dim histogram As New Mat
+            Dim ranges() As Rangef = {New Rangef(0, 256)}
+            CalcHist({src}, {0}, New Mat, histogram, 1, {256}, ranges)
+            Dim histArray(histogram.Rows - 1) As Single
+            histogram.GetArray(Of Single)(histArray)
+
+            Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
+            Dim colorCount As Integer
+            For color = 0 To histArray.Length - 1
+                If histArray(color) < task.minCellSize Then Continue For
+
+                Dim bin As New Mat
+                InRange(src, color, color, bin)
+
+                Dim ccLabels As New Mat
+                Dim stats As New Mat
+                Dim centroids As New Mat
+                Dim count = ConnectedComponentsWithStats(bin, ccLabels, stats, centroids, PixelConnectivity.Connectivity4)
+                Dim added As Boolean
+                For i = 1 To count - 1
+                    Dim area = stats.Get(Of Integer)(i, ConnectedComponentsTypes.Area)
+                    If area < task.minCellSize Then Continue For
+
+                    Dim rect = ValidateRect(New cv.Rect(
+                        stats.Get(Of Integer)(i, ConnectedComponentsTypes.Left),
+                        stats.Get(Of Integer)(i, ConnectedComponentsTypes.Top),
+                        stats.Get(Of Integer)(i, ConnectedComponentsTypes.Width),
+                        stats.Get(Of Integer)(i, ConnectedComponentsTypes.Height)))
+
+                    Dim rc = New rcData(ccLabels(rect), rect, i)
+                    sortList.Add(rc.pixels, rc)
+                    added = True
+                    If sortList.Count >= 254 Then Exit For
+                Next
+                If added Then colorCount += 1
+                If sortList.Count >= 254 Then Exit For
+            Next
+
+            rcMap.SetTo(0)
+            rcIndex.SetTo(0)
+            rcList.Clear()
+            rcList.Add(New rcData)
+            For Each rc In sortList.Values
+                rc.index = rcList.Count
+                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rcList.Add(rc)
+                rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+                rcIndex(rc.rect).SetTo(rc.index, rc.mask)
+            Next
+
+            dst2 = ApplyPal(rcMap, 0)
+            dst3 = rcMap
+
+            If standaloneTest() Then
+                Dim clickText = RedColor_Basics.indexClick(rcList, rcIndex)
+                SetTrueText(clickText, 3)
+            End If
+
+            labels(2) = CStr(rcList.Count - 1) + " cells with " + CStr(colorCount) + " Color8U colors."
+            labels(3) = task.color8U.labels(3)
         End Sub
     End Class
 End Namespace

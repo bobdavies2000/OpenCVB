@@ -239,6 +239,7 @@ Namespace VBClasses
         Dim blurC As New Blur_Basics
         Dim unstable As New XR_Bin4Way_Unstable
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             desc = "Find unstable pixels but remove those that are also edges."
         End Sub

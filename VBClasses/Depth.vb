@@ -70,7 +70,7 @@ Namespace VBClasses
 
 
     Public Class XR_Depth_HolesRect : Inherits TaskParent
-        Dim shadow As New Depth_Holes
+        Dim shadow As New XR_Depth_Holes
         Public Sub New()
             labels(2) = "The 10 largest contours in the depth holes."
             desc = "Identify the minimum rectangles of contours of the depth shadow"
@@ -102,7 +102,6 @@ Namespace VBClasses
 
 
 
-
     Public Class XR_Depth_MeanStdevPlot : Inherits TaskParent
         Dim plot1 As New PlotTime_Single
         Dim plot2 As New PlotTime_Single
@@ -126,9 +125,6 @@ Namespace VBClasses
             labels(3) = "Plot of depth stdev = " + stdev(0).ToString(fmt1) + " min = " + plot2.min.ToString(fmt2) + " max = " + plot2.max.ToString(fmt2)
         End Sub
     End Class
-
-
-
 
 
 
@@ -197,7 +193,7 @@ Namespace VBClasses
 
 
 
-    Public Class Depth_NotMissing : Inherits TaskParent
+    Public Class XR_Depth_NotMissing : Inherits TaskParent
         Public bgSub As New BGSubtract_Basics
         Public Sub New()
             labels(3) = "Stable (non-zero) Depth"
@@ -212,9 +208,6 @@ Namespace VBClasses
             dst3.SetTo(0, task.noDepthMask)
         End Sub
     End Class
-
-
-
 
 
 
@@ -348,9 +341,7 @@ Namespace VBClasses
 
 
 
-
-
-    Public Class Depth_Holes : Inherits TaskParent
+    Public Class XR_Depth_Holes : Inherits TaskParent
         Dim element As New Mat
         Public Sub New()
             If sliders.Setup(traceName) Then
@@ -379,10 +370,6 @@ Namespace VBClasses
 
 
 
-
-
-
-
     Public Class XR_Depth_Dilate : Inherits TaskParent
         Dim dilate As New Dilate_Basics
         Public Sub New()
@@ -393,8 +380,6 @@ Namespace VBClasses
             dst2 = dilate.dst2
         End Sub
     End Class
-
-
 
 
 
@@ -442,10 +427,6 @@ Namespace VBClasses
 
 
 
-
-
-
-
     Public Class XR_Depth_RGBShadow : Inherits TaskParent
         Public Sub New()
             desc = "Merge the BGR and Depth Shadow"
@@ -455,7 +436,6 @@ Namespace VBClasses
             dst2.SetTo(0, task.noDepthMask)
         End Sub
     End Class
-
 
 
 
@@ -475,10 +455,6 @@ Namespace VBClasses
             dst3 = bgSub.dst2
         End Sub
     End Class
-
-
-
-
 
 
 
@@ -603,8 +579,6 @@ Namespace VBClasses
 
 
 
-
-
     Public Class XR_Depth_Foreground : Inherits TaskParent
         Dim options As New Options_ForeGround
         Dim contours As New Contour_LargestSimple
@@ -636,53 +610,6 @@ Namespace VBClasses
 
 
 
-    Public Class Depth_InRange : Inherits TaskParent
-        Dim options As New Options_ForeGround
-        Dim contours As New Contour_LargestSimple
-        Public classCount As Integer = 1
-        Public Sub New()
-            labels = {"", "", "Looks empty! But the values are there - 0 to classcount.  Run standaloneTest() to see the palette output for this", "Edges between the depth regions."}
-            If standalone Then task.gOptions.showMyDst1.Checked = True
-            dst3 = New Mat(dst0.Size(), MatType.CV_8U)
-            desc = "Create the selected number of depth ranges "
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
-
-            Dim regMats As New List(Of Mat)
-            For i = 0 To options.numberOfRegions - 1
-                Dim upperBound = (i + 1) * options.depthPerRegion
-                If i = options.numberOfRegions - 1 Then upperBound = 1000
-                Dim regMat As New Mat
-                InRange(task.pcSplit(2), i * options.depthPerRegion, upperBound, regMat)
-                regMats.Add(regMat)
-                If i = 0 Then regMats(0).SetTo(0, task.noDepthMask)
-            Next
-
-            dst2 = New Mat(dst0.Size(), MatType.CV_8U, Scalar.All(0))
-            dst3.SetTo(0)
-            classCount = 1
-            For i = 0 To regMats.Count - 1
-                contours.Run(regMats(i))
-                For Each ctr In contours.allContours
-                    If ctr.Length >= options.minSizeContour Then
-                        DrawTour(dst2, ctr.ToList, classCount, -1)
-                        classCount += 1
-                        DrawTour(dst3, ctr.ToList, white)
-                    End If
-                Next
-            Next
-
-            dst0 = src.Clone
-            dst0.SetTo(white, dst3)
-
-            If standaloneTest() Then dst2 = ApplyPal(dst2)
-            labels(2) = classCount.ToString("000") + " regions were found"
-        End Sub
-    End Class
-
-
-
     Public Class XR_Depth_Regions : Inherits TaskParent
         Public classCount As Integer = 5
         Public Sub New()
@@ -698,10 +625,6 @@ Namespace VBClasses
             labels(2) = CStr(classCount) + " regions defined in the depth data"
         End Sub
     End Class
-
-
-
-
 
 
 
@@ -735,9 +658,6 @@ Namespace VBClasses
 
 
 
-
-
-
     Public Class XR_Depth_PunchIncreasing : Inherits TaskParent
         Public depth As New XR_Depth_PunchDecreasing
         Public Sub New()
@@ -749,10 +669,6 @@ Namespace VBClasses
             dst2 = depth.dst2
         End Sub
     End Class
-
-
-
-
 
 
 
@@ -788,10 +704,6 @@ Namespace VBClasses
 
 
 
-
-
-
-
     Public Class XR_Depth_Contour : Inherits TaskParent
         Dim contour As New Contour_Regions
         Public Sub New()
@@ -806,38 +718,6 @@ Namespace VBClasses
             For Each tour In contour.tourList
                 DrawTour(dst2, tour.ToList, 255, -1)
             Next
-        End Sub
-    End Class
-
-
-
-
-
-
-
-
-
-    Public Class Depth_Outline : Inherits TaskParent
-        Dim contour As New Contour_Regions
-        Public Sub New()
-            dst2 = New Mat(dst2.Size(), MatType.CV_8U, Scalar.All(0))
-            dst3 = New Mat(dst3.Size(), MatType.CV_8U, Scalar.All(0))
-            labels(2) = "Contour separating depth from no depth"
-            desc = "Provide a line that separates depth from no depth throughout the image."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            If standaloneTest() Then src = task.depthmask
-            contour.Run(src)
-
-            dst2.SetTo(0)
-            For Each tour In contour.tourList
-                DrawTour(dst2, tour.ToList, 255, task.lineWidth)
-            Next
-
-            If standaloneTest() Then
-                If heartbeatX() Then dst3.SetTo(0)
-                dst3 = dst3 Or dst2
-            End If
         End Sub
     End Class
 
@@ -922,7 +802,6 @@ Namespace VBClasses
             CvtColor(dst3, dst3, ColorConversionCodes.GRAY2BGR)
         End Sub
     End Class
-
 
 
 
@@ -1120,9 +999,6 @@ Namespace VBClasses
 
 
 
-
-
-
     Public Class XR_Depth_MinMaxToVoronoi : Inherits TaskParent
         Dim bricks As New Brick_Basics
         Dim kalman As New Kalman_Basics
@@ -1168,11 +1044,6 @@ Namespace VBClasses
 
 
 
-
-
-
-
-
     Public Class XR_Depth_WorldXYMT : Inherits TaskParent
         Dim bricks As New Brick_Basics
         Public depthUnitsMeters = False
@@ -1210,43 +1081,7 @@ Namespace VBClasses
 
 
 
-
-
-
-
-
-    Public Class Depth_WorldXYZ : Inherits TaskParent
-        Public depthUnitsMeters = False
-        Public Sub New()
-            labels(3) = "dst3 = pointcloud"
-            desc = "Create 32-bit XYZ format from depth data (to slow to be useful.)"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            If src.Type <> MatType.CV_32FC1 Then src = task.pcSplit(2)
-            If depthUnitsMeters = False Then src = (src * 0.001).ToMat
-            dst2 = New Mat(src.Size(), MatType.CV_32FC3, 0)
-            Dim xy As New Point3f
-            For xy.Y = 0 To dst2.Height - 1
-                For xy.X = 0 To dst2.Width - 1
-                    xy.Z = src.Get(Of Single)(xy.Y, xy.X)
-                    If xy.Z <> 0 Then
-                        Dim xyz = Cloud_Basics.worldCoordinates(xy)
-                        dst2.Set(Of Point3f)(xy.Y, xy.X, xyz)
-                    End If
-                Next
-            Next
-            SetTrueText("OpenGL data prepared and in dst2.", 3)
-        End Sub
-    End Class
-
-
-
-
-
-
-
-
-    Public Class Depth_World : Inherits TaskParent
+    Public Class XR_Depth_World : Inherits TaskParent
         Dim template As New Math_Intrinsics
         Dim colorizer As New DepthColorizer_CPP
         Public Sub New()
@@ -1415,40 +1250,7 @@ Namespace VBClasses
 
 
 
-    Public Class Depth_Tiers : Inherits TaskParent
-        Dim histogram As Mat
-        Public classCount As Integer = 10 ' can be set externally as well.
-        Dim ranges() As Rangef = {New Rangef(0.1, task.MaxZmeters)}
-        Public everyFrame As Boolean = False
-        Public Sub New()
-            task.gOptions.HistBinBar.Value = classCount
-            desc = "Trim the depth to increase the size of each bin."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            If task.optionsChanged Then
-                histogram = New Mat(New Size(1, classCount), MatType.CV_32F, 0)
-                For i = 1 To classCount - 1
-                    histogram.Set(Of Single)(0, i, i)
-                Next
-                labels(2) = "CV_8U backprojection with " + CStr(classCount) + " bins"
-            End If
-            If src.Type <> MatType.CV_32F Then src = task.pcSplit(2)
-
-            If heartbeatX() Or everyFrame Then
-                CalcBackProject({src}, {0}, histogram, dst1, ranges)
-                dst1.ConvertTo(dst2, MatType.CV_8U)
-                dst3 = ApplyPal(dst2)
-                labels(3) = "Depth range: 0.1 to " + task.MaxZmeters.ToString(fmt3)
-            End If
-        End Sub
-    End Class
-
-
-
-
-
-
-    Public Class Depth_TierCount : Inherits TaskParent
+    Public Class XR_Depth_TierCount : Inherits TaskParent
         Public valley As New HistValley_Depth1
         Public classCount As Integer
         Dim kValues As New List(Of Integer)
@@ -1474,7 +1276,7 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Depth_ReliableLines : Inherits TaskParent
+    Public Class XR_Depth_ReliableLines1 : Inherits TaskParent
         Dim rightPoints As New List(Of cv.Point)
         Dim bricks As New Brick_Basics
         Public Sub New()
@@ -1539,10 +1341,7 @@ Namespace VBClasses
 
 
 
-
-
-
-    Public Class Depth_ReliableLines : Inherits TaskParent
+    Public Class XR_Depth_ReliableLines : Inherits TaskParent
         Dim linesLR As New LeftRight_Lines
         Dim knn As New KNN_Basics
         Dim pTest As New Math_CrossProduct2D
@@ -1590,6 +1389,244 @@ Namespace VBClasses
 
 
 
+    Public Class XR_Depth_InRange : Inherits TaskParent
+        Dim contours As New Contour_LargestSimple
+        Public classCount As Integer = 1
+        Public Sub New()
+            labels = {"", "", "Looks empty! But the values are there - 0 to classcount.  Run standaloneTest() to see the palette output for this", "Edges between the depth regions."}
+            If standalone Then task.gOptions.showMyDst1.Checked = True
+            dst3 = New Mat(dst0.Size(), MatType.CV_8U)
+            desc = "Create the selected number of depth ranges "
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            Dim regMats As New List(Of Mat)
+            Dim numRegions = 10
+            Dim depthPerRegion = 0.5 ' half meter per tier.
+            For i = 0 To numRegions - 1
+                Dim upperBound = (i + 1) * depthPerRegion
+                Dim lowerBound = i * depthPerRegion
+                If i = numRegions - 1 Then upperBound = task.MaxZmeters
+                Dim regMat As New Mat
+                InRange(task.pcSplit(2), lowerBound, upperBound, regMat)
+                regMats.Add(regMat)
+            Next
+            'regMats(0).SetTo(0, task.noDepthMask)
+
+            dst2 = New Mat(dst0.Size(), MatType.CV_8U, Scalar.All(0))
+            classCount = 1
+            Dim minSizeContour = 20
+            For i = 0 To regMats.Count - 1
+                contours.Run(regMats(i))
+                For Each ctr In contours.allContours
+                    If ctr.Length >= minSizeContour Then
+                        DrawTour(dst2, ctr.ToList, classCount, -1)
+                        classCount += 1
+                    End If
+                Next
+            Next
+
+            dst0 = src.Clone
+            dst0.SetTo(white, dst3)
+
+            If standaloneTest() Then dst2 = ApplyPal(dst2)
+            labels(2) = classCount.ToString("000") + " regions were found"
+        End Sub
+    End Class
+
+
+
+
+    Public Class XR_Depth_InRange1 : Inherits TaskParent
+        Dim options As New Options_ForeGround
+        Dim contours As New Contour_LargestSimple
+        Public classCount As Integer = 1
+        Public Sub New()
+            labels = {"", "", "Looks empty! But the values are there - 0 to classcount.  Run standaloneTest() to see the palette output for this", "Edges between the depth regions."}
+            If standalone Then task.gOptions.showMyDst1.Checked = True
+            dst3 = New Mat(dst0.Size(), MatType.CV_8U)
+            desc = "Create the selected number of depth ranges "
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            options.Run()
+
+            Dim regMats As New List(Of Mat)
+            For i = 0 To options.numberOfRegions - 1
+                Dim upperBound = (i + 1) * options.depthPerRegion
+                If i = options.numberOfRegions - 1 Then upperBound = 1000
+                Dim regMat As New Mat
+                InRange(task.pcSplit(2), i * options.depthPerRegion, upperBound, regMat)
+                regMats.Add(regMat)
+                If i = 0 Then regMats(0).SetTo(0, task.noDepthMask)
+            Next
+
+            dst2 = New Mat(dst0.Size(), MatType.CV_8U, Scalar.All(0))
+            dst3.SetTo(0)
+            classCount = 1
+            For i = 0 To regMats.Count - 1
+                contours.Run(regMats(i))
+                For Each ctr In contours.allContours
+                    If ctr.Length >= options.minSizeContour Then
+                        DrawTour(dst2, ctr.ToList, classCount, -1)
+                        classCount += 1
+                        DrawTour(dst3, ctr.ToList, white)
+                    End If
+                Next
+            Next
+
+            dst0 = src.Clone
+            dst0.SetTo(white, dst3)
+
+            If standaloneTest() Then dst2 = ApplyPal(dst2)
+            labels(2) = classCount.ToString("000") + " regions were found"
+        End Sub
+    End Class
+
+
+
+
+    Public Class XR_Depth_InRange2 : Inherits TaskParent
+        Dim contours As New Contour_LargestSimple
+        Public classCount As Integer = 1
+        Public rcList As New List(Of rcData)
+        Public rcMap As New cv.Mat(dst0.Size(), cv.MatType.CV_8U, 0)
+        Public rcIndex As New cv.Mat(dst0.Size(), cv.MatType.CV_8U, 0)
+        Public Sub New()
+            dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
+            desc = "Create the selected number of depth ranges and remove noise level depth."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            Dim numRegions = 10
+            Dim depthPerRegion As Integer = task.MaxZmeters / numRegions
+
+            Dim rcMapLast = rcMap.Clone
+            Dim rcIndexLast = rcIndex.Clone
+            Dim rcListLast = New List(Of rcData)(rcList)
+
+            classCount = 1
+            rcMap.SetTo(0)
+            Dim sortlist As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
+            For i = 0 To numRegions - 1
+                Dim upperBound = (i + 1) * depthPerRegion
+                Dim lowerBound = i * depthPerRegion
+                If i = numRegions - 1 Then upperBound = task.MaxZmeters
+                Dim regMat As New Mat
+                InRange(task.pcSplit(2), lowerBound, upperBound, regMat)
+                contours.Run(regMat)
+                Dim rect As cv.Rect = BoundingRect(contours.bestContour)
+                DrawTour(rcMap, contours.bestContour, classCount, -1)
+                Dim rc = New rcData(rcMap(rect), rect, classCount) With {.ID = classCount}
+                If rc.pixels >= task.minCellSize Then
+                    sortlist.Add(rc.pixels, rc)
+                    classCount += 1
+                End If
+            Next
+
+            Dim matched As Integer
+            dst1.SetTo(0)
+            rcList.Clear()
+            rcList.Add(New rcData)
+            For i = 0 To sortlist.Values.Count - 1
+                Dim rc = sortlist.Values(i)
+                Dim index = rcIndexLast.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                If index < rcListLast.Count Then
+                    Dim rcLast = rcListLast(index)
+                    If rc.motionPixels = 0 Then
+                        rc = rcLast
+                        rc.age += 1
+                        rc.maxDStable = sortlist.Values(i).maxDStable
+                    Else
+                        rc.ID = rcLast.ID
+                        rc.age = rcLast.age + 1
+                        rc.maxDStable = rcLast.maxDStable
+                    End If
+                    If rc.age > 999 Then rc.age = 100
+                End If
+                dst1(rc.rect).SetTo(rc.ID, rc.mask)
+
+                rc.index = rcList.Count
+                rcList.Add(rc)
+            Next
+            dst3 = ApplyPal(dst1)
+
+            rcMap.SetTo(0)
+            rcIndex.SetTo(0)
+            For Each rc In rcList
+                If rc.ID = 0 Then Continue For
+                If rc.age > 1 Then matched += 1
+                Circle(dst3, rc.maxDist, task.DotSize, task.highlight, -1)
+                SetTrueText(CStr(rc.ID), rc.maxDStable, 3)
+                rcIndex(rc.rect).SetTo(rc.index, rc.mask)
+                rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+            Next
+            dst2 = ApplyPal(rcMap)
+
+            'If standaloneTest() Then
+            '    Dim index = rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+            '    If index > 0 Then InRange(dst1, index, index, dst3)
+            'End If
+            labels(2) = "Regions found: " + CStr(classCount)
+            labels(3) = "Regions matched: " + CStr(matched)
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class Depth_Outline : Inherits TaskParent
+        Dim contour As New Contour_Regions
+        Public Sub New()
+            dst2 = New Mat(dst2.Size(), MatType.CV_8U, Scalar.All(0))
+            dst3 = New Mat(dst3.Size(), MatType.CV_8U, Scalar.All(0))
+            labels(2) = "Contour separating depth from no depth"
+            desc = "Create edges in the depth data."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If standaloneTest() Then src = task.depthmask
+            contour.Run(src)
+
+            dst2.SetTo(0)
+            For Each tour In contour.tourList
+                DrawTour(dst2, tour.ToList, 255, task.lineWidth)
+            Next
+
+            If standaloneTest() Then
+                If heartbeatX() Then dst3.SetTo(0)
+                dst3 = dst3 Or dst2
+            End If
+        End Sub
+    End Class
+
+
+
+
+    Public Class Depth_WorldXYZ : Inherits TaskParent
+        Public depthUnitsMeters = False
+        Public Sub New()
+            labels(3) = "dst3 = pointcloud"
+            desc = "Create 32-bit XYZ format from depth data (to slow to be useful.)"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If src.Type <> MatType.CV_32FC1 Then src = task.pcSplit(2)
+            If depthUnitsMeters = False Then src = (src * 0.001).ToMat
+            dst2 = New Mat(src.Size(), MatType.CV_32FC3, 0)
+            Dim xy As New Point3f
+            For xy.Y = 0 To dst2.Height - 1
+                For xy.X = 0 To dst2.Width - 1
+                    xy.Z = src.Get(Of Single)(xy.Y, xy.X)
+                    If xy.Z <> 0 Then
+                        Dim xyz = Cloud_Basics.worldCoordinates(xy)
+                        dst2.Set(Of Point3f)(xy.Y, xy.X, xyz)
+                    End If
+                Next
+            Next
+            SetTrueText("OpenGL data prepared and in dst2.", 3)
+        End Sub
+    End Class
+
+
+
+
 
     ' https://docs.opencv.org/4.x/da/d17/group__ximgproc__filters.html
     Public Class Depth_GuidedFilter : Inherits TaskParent
@@ -1627,6 +1664,61 @@ Namespace VBClasses
             colorizer.Run(filtered)
             dst3 = colorizer.dst2
             labels(2) = "Prepared 32F depth  radius=" + CStr(radius) + "  eps=" + eps.ToString(fmt3)
+        End Sub
+    End Class
+
+
+
+    Public Class XR_Depth_Tiers : Inherits TaskParent
+        Public classCount As Integer = 10 ' can be set externally as well.
+        Dim ranges() As Rangef = {New Rangef(0.1, task.MaxZmeters)}
+        Public Sub New()
+            task.gOptions.HistBinBar.Value = classCount
+            desc = "Trim the depth to increase the size of each bin."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If src.Type <> MatType.CV_32F Then src = task.pcSplit(2)
+
+            Dim histogram = New Mat(New Size(1, classCount), MatType.CV_32F, 0)
+            For i = 0 To classCount - 1
+                histogram.Set(Of Single)(0, i, i + 1)
+            Next
+            labels(2) = "CV_8U backprojection with " + CStr(classCount) + " bins"
+
+            CalcBackProject({src}, {0}, histogram, dst1, ranges)
+            dst1.ConvertTo(dst2, MatType.CV_8U)
+            dst3 = ApplyPal(dst2)
+            labels(3) = "Depth range: 0.1 to " + task.MaxZmeters.ToString(fmt0) + " with " +
+                        CStr(classCount) + " bins"
+        End Sub
+    End Class
+
+
+
+    Public Class XR_Depth_TierContours : Inherits TaskParent
+        Dim tiers As New XR_Depth_Tiers
+        Dim contours As New Contour_Core
+        Public Sub New()
+            If standalone Then task.gOptions.showMyDst1.Checked = True
+            desc = "Create contours from the back projection of the depth tiers."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            tiers.Run(src)
+            dst2 = tiers.dst3
+
+            contours.Run(tiers.dst2)
+            dst1 = contours.dst1
+
+            If standaloneTest() Then
+                Dim index = contours.rcIndex.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+                If index < contours.rcList.Count Then
+                    Dim rc = contours.rcList(index)
+                    InRange(dst1, rc.ID, rc.ID, dst3)
+                    SetTrueText(rc.displayCell, 1)
+                End If
+                labels(3) = "The cells with index " + CStr(index) + " is shown below. Above are the cell's details."
+            End If
+            labels(2) = tiers.labels(3) + ".  " + CStr(contours.rcList.Count) + " cells found."
         End Sub
     End Class
 End Namespace

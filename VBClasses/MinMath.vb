@@ -3,6 +3,7 @@ Namespace VBClasses
     Public Class XR_MinMath_Edges : Inherits TaskParent
         Dim bPoints As New BrickPoint_Basics
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             desc = "Use brickpoints to track edges."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)

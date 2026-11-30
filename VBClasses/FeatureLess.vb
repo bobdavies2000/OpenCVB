@@ -5,7 +5,10 @@ Namespace VBClasses
         Public rcMap As New cv.Mat(dst1.Size, MatType.CV_8U, 0)
         Dim rcListLast As New List(Of rcData)
         Public fLessBricks As New List(Of cv.Rect)
+        Public delaunayFless As New Delaunay_FeatureLess
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = Me
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             desc = "Identify featureless regions."
         End Sub
         Public Shared Function MyFinder(myList As List(Of rcData), id As Integer) As rcData
@@ -16,6 +19,8 @@ Namespace VBClasses
             Return Nothing
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
+            delaunayFless.Run(src)
+
             rcListLast = New List(Of rcData)(rcList)
 
             rcMap.SetTo(0)
@@ -51,7 +56,7 @@ Namespace VBClasses
                 rc.index = rcList.Count
                 Dim pt = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.inverseM)
                 pt = validatePoint(pt)
-                rc.ID = task.delaunayFLess.rcMap.Get(Of Byte)(pt.Y, pt.X)
+                rc.ID = delaunayFless.rcMap.Get(Of Byte)(pt.Y, pt.X)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
                 rc.pixels = CountNonZero(rc.mask)
                 rcList.Add(rc)
@@ -96,6 +101,7 @@ Namespace VBClasses
     Public Class XR_FeatureLess_Core : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
             desc = "Identify featureless gridrects that also have depth."
         End Sub
@@ -194,6 +200,7 @@ Namespace VBClasses
         Dim rect As cv.Rect
         Public mask As New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
             dst3 = New Mat(dst3.Size, MatType.CV_8U, 0)
             labels(3) = "CV_8U representation of the regions"
@@ -266,6 +273,7 @@ Namespace VBClasses
     Public Class XR_FeatureLess_BasicsCore : Inherits TaskParent
         Public brickList As New List(Of cv.Rect)
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
             desc = "Identify featureless grid rects."
         End Sub
@@ -312,6 +320,7 @@ Namespace VBClasses
         Public brickList As New List(Of cv.Rect)
         Public regionList As New List(Of List(Of cv.Rect))
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
             desc = "Identify featureless grid rects using the gray scale range."
         End Sub
@@ -368,6 +377,7 @@ Namespace VBClasses
         Public fLessNot As New List(Of cv.Rect)
         Public ptList As New HashSet(Of cv.Point)
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             desc = "A features grid rect cannot change if there has been no motion in that grid rect."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -642,6 +652,7 @@ Namespace VBClasses
     Public Class XR_FeatureLess_Stabilized : Inherits TaskParent
         Dim diff As New Diff_Simple
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             labels(2) = "CV_8U version of the featureless cells."
             desc = "Double-check that any differences from the previous fLess output occurred because of motion."
         End Sub
@@ -876,6 +887,7 @@ Namespace VBClasses
         Dim ranges() As Rangef
         Public bpArray() As Single
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             dst3 = New Mat(dst3.Size, MatType.CV_8U, 0)
             desc = "Use edges, depth, color, and location to predict featureless regions."
@@ -1279,6 +1291,7 @@ Namespace VBClasses
     Public Class XR_FeatureLess_BasicsOldTest2 : Inherits TaskParent
         Public brickList As New List(Of cv.Rect)
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
             desc = "Identify featureless grid rects."
         End Sub
@@ -1332,6 +1345,7 @@ Namespace VBClasses
         Public brickList As New List(Of cv.Rect)
         Dim index As Integer
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
             desc = "Identify featureless grid rects."
         End Sub
@@ -1378,6 +1392,7 @@ Namespace VBClasses
     Public Class XR_FeatureLess_DepthFull : Inherits TaskParent
         Public brickList As New List(Of cv.Rect)
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
             desc = "Identify featureless gridrects that also have depth."
         End Sub
@@ -1423,6 +1438,7 @@ Namespace VBClasses
         Dim knn As New KNN_Minimal
         Dim dimension As Integer = 5
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             desc = "Try to keep the featureless region index consistent from frame to frame."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -1467,6 +1483,7 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Dim tracked As New List(Of rcData)
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
             desc = "Keep the rc.ID assigned the first time each FeatureLess_Basics cell appears."
         End Sub
@@ -1528,6 +1545,7 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Dim delaunay As New Delaunay_Basics
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             desc = "Create a map for the featureless cells with Delaunay triangulation"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -1604,6 +1622,7 @@ Namespace VBClasses
         Public M As New cv.Mat(2, 3, cv.MatType.CV_64FC1)
         Public verticalizeAngle As Double
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             verticalizeAngle = task.verticalizeAngle
             task.fOptions.MatchCorrSlider.Value = 85
             If standalone Then task.gOptions.showMyDst1.Checked = True
@@ -1694,6 +1713,7 @@ Namespace VBClasses
         ' Each cell adds the horizontal line depths, then the vertical line depths.
         Public depthList As New List(Of List(Of Single))
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             desc = "Cursor.ai: Disect featureless cells with a horizontal and vertical line through maxDist."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -1742,6 +1762,7 @@ Namespace VBClasses
         Public ptList As New List(Of List(Of cv.Point))
         Public indexList As New List(Of Integer)
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             desc = "Cursor.ai: Disect featureless cells with a horizontal and vertical line through maxDist."
         End Sub
         Private Shared Sub depthAlongLine(rc As rcData, p1 As cv.Point, p2 As cv.Point,
@@ -1921,6 +1942,7 @@ Namespace VBClasses
         End Class
         Private stillList As New List(Of stillPlane)
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             desc = "Cursor.ai: Build a plane equation from a cell's horizontal/vertical lines."
         End Sub
         Private Shared Function worldCloud(depths As List(Of Single), pts As List(Of cv.Point)) As List(Of Point3f)
@@ -2134,6 +2156,7 @@ Namespace VBClasses
     Public Class FeatureLess_SteadyCam : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
@@ -2148,16 +2171,16 @@ Namespace VBClasses
                 Dim ptx = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.M)
                 ptx = validatePoint(ptx)
                 Line(dst3, rc.maxDist, ptx, white, task.lineWidth)
-                rc.ID = task.delaunayFLess.rcMap.Get(Of Byte)(ptx.Y, ptx.X)
+                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(ptx.Y, ptx.X)
                 rcList.Add(rc)
                 dst0(rc.rect).SetTo(rc.ID, rc.mask)
             Next
 
             dst2 = ApplyPal(dst0, 0)
 
-            WarpAffine(task.delaunayFLess.dst2, dst3, task.steadyCam.M, src.Size, InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(0))
+            WarpAffine(task.fless.delaunayFless.dst2, dst3, task.steadyCam.M, src.Size, InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(0))
 
-            labels(2) = CStr(task.redColor.rcList.Count) + " were mapped to " + CStr(task.delaunayFLess.ptList.Count) + " cells"
+            labels(2) = CStr(task.redColor.rcList.Count) + " were mapped to " + CStr(task.fless.delaunayFless.ptList.Count) + " cells"
             labels(3) = CStr(task.redColor.rcList.Count) + " cells were found"
         End Sub
     End Class
@@ -2218,22 +2241,23 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             ' Hungarian Assignment algorithm - visual solution.
             desc = "Use the maxDist point with task.SteadyCam.M to track the FeatureLess_Basics cells." +
                    "  No cost function needed."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            dst1 = task.delaunayFLess.dst2
+            dst1 = task.fless.delaunayFless.dst2
             If task.fless.rcList.Count = 0 Then Exit Sub
 
-            If task.heartBeatLT Or task.delaunayFLess.snapshotList.Count < 2 Then dst3 = task.fless.dst3
+            If task.heartBeatLT Or task.fless.delaunayFless.snapshotList.Count < 2 Then dst3 = task.fless.dst3
 
             rcMap.SetTo(0)
             rcList.Clear()
             rcList.Add(New rcData())
             Dim usedList As New List(Of Integer)
-            For Each rcPrev In task.delaunayFLess.snapshotList
+            For Each rcPrev In task.fless.delaunayFless.snapshotList
                 If rcPrev.index = 0 Then Continue For
                 Dim pt = WarpAffine_Basics.WarpPoint(rcPrev.maxDist, task.steadyCam.inverseM)
                 For Each rc In task.fless.rcList
@@ -2264,7 +2288,7 @@ Namespace VBClasses
             If standaloneTest() Then
                 dst2 = ApplyPal(rcMap, 0)
 
-                For Each rc In task.delaunayFLess.snapshotList
+                For Each rc In task.fless.delaunayFless.snapshotList
                     If rc.index = 0 Then Continue For
                     If rc.ID <> 0 Then
                         Dim pt = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.inverseM)
@@ -2283,7 +2307,7 @@ Namespace VBClasses
 
             labels(2) = CStr(rcList.Count - 1) + " cells were tracked and " +
                         CStr(task.fless.rcList.Count - usedList.Count) + " could not be matched."
-            labels(3) = CStr(task.delaunayFLess.snapshotList.Count) + " cells found in the heartbeat snapshot that is used to identify and track cells."
+            labels(3) = CStr(task.fless.delaunayFless.snapshotList.Count) + " cells found in the heartbeat snapshot that is used to identify and track cells."
         End Sub
     End Class
 End Namespace

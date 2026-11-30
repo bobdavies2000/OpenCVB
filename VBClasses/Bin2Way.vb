@@ -150,6 +150,7 @@ Namespace VBClasses
     Public Class XR_Bin2Way_GradationEdges : Inherits TaskParent
         Dim grad As New Bin2Way_Gradation
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             labels(2) = "4-way gradation of the color image with edges added."
             desc = "Add edges to the 4-way gradation."
         End Sub

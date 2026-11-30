@@ -35,6 +35,7 @@ Namespace VBClasses
 
     Public Class Hull_Edges : Inherits TaskParent
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
             labels(3) = "Edges found for the RedColor cells."
             desc = "Match hull edges that are also real edges."
@@ -108,7 +109,7 @@ Namespace VBClasses
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
             If standalone Then
-                Static redC As New RedCC_Basics
+                Static redC As New XR_RedCC_Basics
                 redC.Run(task.gray)
                 If redC.rcList.Count <= 1 Then Exit Sub
                 dst2 = redC.dst2

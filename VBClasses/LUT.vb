@@ -176,6 +176,7 @@ Namespace VBClasses
         Public wShed As New Watershed_Basics
         Public lut As New LUT_Equalized
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             labels(3) = "LUT output with edges highlighted."
             labels(2) = "Watershed Results - draw a rectangle to create a region"
             wShed.UseCorners = True

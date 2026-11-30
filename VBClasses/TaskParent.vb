@@ -156,13 +156,13 @@ Namespace VBClasses
             task.cpu.measureStartRun(traceName)
 
             trueData.Clear()
-            Try
-                RunAlg(src)
-            Catch ex As Exception
-                Debug.WriteLine($"Exception in {traceName}: {ex.Message}")
-                Debug.WriteLine($"Stack trace: {ex.StackTrace}")
-                Debugger.Break()
-            End Try
+            'Try
+            RunAlg(src)
+            'Catch ex As Exception
+            '    Debug.WriteLine($"Exception in {traceName}: {ex.Message}")
+            '    Debug.WriteLine($"Stack trace: {ex.StackTrace}")
+            '    Debugger.Break()
+            'End Try
 
             task.cpu.measureEndRun()
         End Sub

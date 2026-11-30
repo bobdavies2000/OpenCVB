@@ -166,7 +166,7 @@ Namespace VBClasses
     Public Class XR_Binarize_DepthTiers : Inherits TaskParent
         Dim binar4 As New Bin4Way_Basics
         Public classCount = 200 ' 4-way split with 50 depth levels at 10 cm's each.
-        Dim tiers As New Depth_Tiers
+        Dim tiers As New XR_Depth_Tiers
         Public Sub New()
             desc = "Add the Depth_TierZ and Bin4Way_Regions output in preparation for RedCloud"
         End Sub

@@ -7,6 +7,7 @@ Namespace VBClasses
         Public rcMap As New Mat
         Public classCount As Integer
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             cPtr = EdgeLineRaw_Open()
             dst2 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
             If standalone Then task.gOptions.showMotionMask.Checked = True
@@ -41,7 +42,7 @@ Namespace VBClasses
                 Dim r = ValidateRect(rects(i))
                 Dim mask = rcMap(r)
                 Dim rc = New rcData(mask, r, index) With {.index = rcList.Count}
-                rc.ID = task.delaunayFLess.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rcList.Add(rc)
                 dst2(rc.rect).SetTo(task.scalarColors(rc.ID), rc.mask)
             Next
@@ -425,6 +426,7 @@ Namespace VBClasses
     Public Class EdgeLine_Compare : Inherits TaskParent
         Dim edgeLine As New EdgeLine_Basics
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels(1) = "The output of EdgeLine_basics after using task.edges.dst2 to zero out overlap."
             desc = "Compare EdgeLine with Edge_Basics - edgeline is cleaner with more straight lines."

@@ -1,5 +1,4 @@
 Imports OpenCvSharp : Imports OpenCvSharp.Cv2 : Imports cv = OpenCvSharp
-Imports System.Linq
 Namespace VBClasses
     Public Class Contour_Basics : Inherits TaskParent
         Dim contours As New Contour_Core
@@ -51,118 +50,6 @@ Namespace VBClasses
         End Sub
     End Class
 
-
-
-
-
-
-    Public Class Contour_Core : Inherits TaskParent
-        Implements IDisposable
-        Public rcList As New List(Of rcData)
-        Dim edgeMethod As New Edge_Basics
-        Dim options As New Options_Contours
-        Dim allContours As cv.Point()()
-        Public Sub New()
-            OptionParent.findRadio("FloodFill").Checked = True
-            task.fOptions.EdgeMethods.SelectedItem = "EdgeLine_Basics"
-            dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
-            desc = "General purpose contour finder"
-        End Sub
-        Public Shared Function buildRect(ptList As cv.Point()) As cv.Rect
-            Dim minX As Integer = ptList.Min(Function(p) p.X)
-            Dim maxX As Integer = ptList.Max(Function(p) p.X)
-            Dim minY As Integer = ptList.Min(Function(p) p.Y)
-            Dim maxY As Integer = ptList.Max(Function(p) p.Y)
-            Return ValidateRect(New cv.Rect(minX, minY, maxX - minX, maxY - minY))
-        End Function
-        ' FloodFill/CComp can read a 32-bit label map. External/List/Tree cannot — they treat every
-        ' non-zero pixel as one blob, and EdgeLine's 255 frame welds every cell that touches the border.
-        Private Shared Function retrieveContours(input As Mat, retrieval As RetrievalModes,
-                                          approx As ContourApproximationModes) As cv.Point()()
-            Dim contours As cv.Point()() = Nothing
-            If retrieval = RetrievalModes.FloodFill OrElse retrieval = RetrievalModes.CComp Then
-                Dim labels32s As New Mat
-                input.ConvertTo(labels32s, MatType.CV_32SC1)
-                FindContours(labels32s, contours, Nothing, retrieval, approx)
-                If contours Is Nothing Then Return Nothing
-                Return contours
-            End If
-
-            Dim work = input.Clone()
-            Dim border = If(work.Width >= 1280, 4, 2)
-            Rectangle(work, New cv.Rect(0, 0, work.Width - 1, work.Height - 1), Scalar.All(0), border)
-
-            Dim histogram As New Mat
-            CalcHist({work}, {0}, New Mat, histogram, 1, {256}, {New Rangef(0, 256)})
-            Dim bins(255) As Single
-            histogram.GetArray(Of Single)(bins)
-
-            Dim foundList As New List(Of cv.Point())
-            Dim mask As New Mat
-            For id = 1 To 255
-                If bins(id) < 5 Then Continue For
-                InRange(work, id, id, mask)
-                Dim found As cv.Point()() = Nothing
-                FindContours(mask, found, Nothing, retrieval, approx)
-                If found Is Nothing Then Continue For
-                For Each c In found
-                    foundList.Add(c)
-                Next
-            Next
-            Return foundList.ToArray()
-        End Function
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
-
-            If src.Type = MatType.CV_8U Then
-                dst3 = src
-            Else
-                edgeMethod.Run(task.gray)
-                dst3 = edgeMethod.dst2
-                labels(3) = edgeMethod.labels(2)
-            End If
-
-            allContours = retrieveContours(dst3, options.retrievalMode, options.options2.ApproximationMode)
-
-            If allContours Is Nothing OrElse allContours.Length = 0 Then Exit Sub
-
-            Dim sortedList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
-            Dim tourMat As New Mat(task.workRes, MatType.CV_8U, 0)
-            For Each ptArray In allContours
-                If ptArray.Length < 10 Then Continue For
-                Dim rc As New rcData With {.pixels = ContourArea(ptArray)}
-                If rc.pixels < 5 Then Continue For
-                rc.contour = New List(Of cv.Point)(ptArray)
-                If rc.pixels > task.color.Total * 3 / 4 Then Continue For ' toss this contour - it covers everything...
-
-                rc.rect = buildRect(ptArray)
-                If rc.rect.Width = 0 Or rc.rect.Height = 0 Then Continue For
-                If rc.rect.Width >= dst2.Width - 1 And rc.rect.Height >= dst2.Height - 1 Then Continue For
-                tourMat(rc.rect).SetTo(0)
-                Dim listOfPoints = New List(Of List(Of cv.Point))({ptArray.ToList})
-                DrawContours(tourMat, listOfPoints, 0, New Scalar(sortedList.Count + 1), -1, LineTypes.Link8)
-                Threshold(tourMat(rc.rect), rc.mask, 0, 255, ThresholdTypes.Binary)
-                rc.maxDist = rc.buildMaxDist(rc.mask)
-                sortedList.Add(rc.pixels, rc)
-            Next
-
-            Dim rcListLast As New List(Of rcData)(rcList)
-
-            dst2.SetTo(0)
-            rcList.Clear()
-            dst1.SetTo(0)
-            For i = 0 To sortedList.Count - 1
-                Dim rc = sortedList.Values(i)
-                rc.ID = i + 1
-                rcList.Add(rc)
-                dst1(rc.rect).SetTo(rc.ID, rc.mask)
-            Next
-
-            dst2 = ApplyPal(dst1, 0)
-
-            If heartbeatX() Then labels(2) = CStr(rcList.Count) + " contours were found"
-        End Sub
-    End Class
 
 
 
@@ -516,64 +403,6 @@ Namespace VBClasses
 
 
 
-
-
-
-    Public Class Contour_LargestSimple : Inherits TaskParent
-        Public bestContour As New List(Of cv.Point)
-        Public allContours As cv.Point()()
-        Public options As New Options_Contours
-        Dim rotatedRect As New Rectangle_Rotated
-        Public Sub New()
-            labels = {"", "", "Input to FindContours", "Largest single contour in the input image."}
-            desc = "Create a mask from the largest contour of the input."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
-            If standaloneTest() Then
-                If heartbeatX() Then
-                    rotatedRect.Run(src)
-                    dst0 = rotatedRect.dst2
-                    dst2 = ApplyPal(dst0, 0)
-                End If
-            Else
-                dst0 = src
-            End If
-
-            If dst0.Channels() <> 1 Then CvtColor(dst0, dst0, ColorConversionCodes.BGR2GRAY)
-            If options.retrievalMode = RetrievalModes.FloodFill Then
-                dst0.ConvertTo(dst1, MatType.CV_32SC1)
-                FindContours(dst1, allContours, Nothing, options.retrievalMode, options.ApproximationMode)
-                dst1.ConvertTo(dst3, MatType.CV_8UC1)
-            Else
-                FindContours(dst0, allContours, Nothing, options.retrievalMode, options.ApproximationMode)
-            End If
-
-            Dim maxCount As Integer, maxIndex As Integer
-            If allContours.Length = 0 Then Exit Sub
-            For i = 0 To allContours.Length - 1
-                Dim len = CInt(allContours(i).Length)
-                If len > maxCount Then
-                    maxCount = len
-                    maxIndex = i
-                End If
-            Next
-            bestContour = allContours(maxIndex).ToList
-            If standaloneTest() Then
-                dst3.SetTo(0)
-                If maxIndex >= 0 And maxCount >= 2 Then
-                    DrawTour(dst3, allContours(maxIndex).ToList, white)
-                End If
-            End If
-        End Sub
-    End Class
-
-
-
-
-
-
-
     Public Class XR_Contour_Compare : Inherits TaskParent
         Public options As New Options_Contours
         Public Sub New()
@@ -906,6 +735,7 @@ Namespace VBClasses
         Dim findRect As New FindMinRect_Basics
         Dim options As New Options_MinArea
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)
             dst1 = New Mat(dst2.Size, MatType.CV_8U, 0)
             desc = "Use minRectArea to isolate busy areas in an image."
@@ -1474,6 +1304,263 @@ Namespace VBClasses
 
             dst2 = src.Clone
             DrawTour(dst2, largestContour.ToList, task.highlight, task.lineWidth)
+        End Sub
+    End Class
+
+
+
+
+    Public Class Contour_LargestSimple : Inherits TaskParent
+        Public bestContour As New List(Of cv.Point)
+        Public allContours As cv.Point()()
+        Public options As New Options_Contours
+        Dim rotatedRect As New Rectangle_Rotated
+        Public Sub New()
+            labels = {"", "", "Input to FindContours", "Largest single contour in the input image."}
+            desc = "Create a mask from the largest contour of the input."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            options.Run()
+            If standaloneTest() Then
+                If heartbeatX() Then
+                    rotatedRect.Run(src)
+                    dst0 = rotatedRect.dst2
+                    dst2 = ApplyPal(dst0, 0)
+                End If
+            Else
+                dst0 = src
+            End If
+
+            If dst0.Channels() <> 1 Then CvtColor(dst0, dst0, ColorConversionCodes.BGR2GRAY)
+            If options.retrievalMode = RetrievalModes.FloodFill Then
+                dst0.ConvertTo(dst1, MatType.CV_32SC1)
+                FindContours(dst1, allContours, Nothing, options.retrievalMode, options.ApproximationMode)
+                dst1.ConvertTo(dst3, MatType.CV_8UC1)
+            Else
+                FindContours(dst0, allContours, Nothing, options.retrievalMode, options.ApproximationMode)
+            End If
+
+            Dim maxCount As Integer, maxIndex As Integer
+            If allContours.Length = 0 Then Exit Sub
+            For i = 0 To allContours.Length - 1
+                Dim len = CInt(allContours(i).Length)
+                If len > maxCount Then
+                    maxCount = len
+                    maxIndex = i
+                End If
+            Next
+            bestContour = allContours(maxIndex).ToList
+            If standaloneTest() Then
+                dst3.SetTo(0)
+                If maxIndex >= 0 And maxCount >= 2 Then
+                    DrawTour(dst3, allContours(maxIndex).ToList, white)
+                End If
+            End If
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class Contour_Depth : Inherits TaskParent
+        Dim contours As New Contour_LargestSimple
+        Public rcList As New List(Of rcData)
+        Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public classCount As Integer
+        Public Sub New()
+            desc = "Create contours for each tier of the depth "
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            Dim numRegions = 10
+            Dim depthPerRegion As Integer = task.MaxZmeters / numRegions
+
+            Dim rcMapLast = rcMap.Clone
+
+            classCount = 1
+            rcMap.SetTo(0)
+            Dim sortlist As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
+            Dim regMat As New Mat
+            For i = 0 To numRegions - 1
+                Dim upperBound = (i + 1) * depthPerRegion
+                Dim lowerBound = i * depthPerRegion
+                If i = numRegions - 1 Then upperBound = task.MaxZmeters
+                InRange(task.pcSplit(2), lowerBound, upperBound, regMat)
+                contours.Run(regMat)
+                Dim rect As cv.Rect = BoundingRect(contours.bestContour)
+                If rect.TopLeft.X = 0 And rect.TopLeft.Y = 0 Then Continue For
+                For Each tour In contours.allContours
+                    DrawTour(rcMap, tour.ToList, classCount, -1)
+                    Dim rc = New rcData(rcMap(rect), rect, classCount) With {.ID = classCount}
+                    If rc.pixels >= 70 Then
+                        sortlist.Add(rc.pixels, rc)
+                        classCount += 1
+                    End If
+                Next
+            Next
+
+            rcList.Clear()
+            rcList.Add(New rcData)
+            rcMap.SetTo(0)
+            For Each rc In sortlist.Values
+                rc.index = rcList.Count
+                rcList.Add(rc)
+                rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+            Next
+
+            dst2 = ApplyPal(rcMap)
+            For Each rc In rcList
+                If rc.ID = 0 Then Continue For
+                Circle(dst2, rc.maxDist, task.DotSize, task.highlight, -1)
+            Next
+
+            dst3.SetTo(0)
+            For i = 0 To Math.Min(10, rcList.Count) - 1
+                Rectangle(dst3, rcList(i).rect, task.highlight, task.lineWidth)
+            Next
+            labels(2) = "Cells found: " + CStr(rcList.Count)
+        End Sub
+    End Class
+
+
+
+
+
+
+    Public Class Contour_Core : Inherits TaskParent
+        Implements IDisposable
+        Public rcList As New List(Of rcData)
+        Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public rcIndex As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Dim options As New Options_Contours
+        Dim allContours As cv.Point()()
+        Public Sub New()
+            OptionParent.findRadio("FloodFill").Checked = True
+            task.fOptions.EdgeMethods.SelectedItem = "EdgeLine_Basics"
+            desc = "General purpose contour finder"
+        End Sub
+        Public Shared Function buildRect(ptList As cv.Point()) As cv.Rect
+            Dim minX As Integer = ptList.Min(Function(p) p.X)
+            Dim maxX As Integer = ptList.Max(Function(p) p.X)
+            Dim minY As Integer = ptList.Min(Function(p) p.Y)
+            Dim maxY As Integer = ptList.Max(Function(p) p.Y)
+            Return ValidateRect(New cv.Rect(minX, minY, maxX - minX, maxY - minY))
+        End Function
+        ' FloodFill/CComp can read a 32-bit label map. External/List/Tree cannot — they treat every
+        ' non-zero pixel as one blob, and EdgeLine's 255 frame welds every cell that touches the border.
+        Private Shared Function retrieveContours(input As Mat, retrieval As RetrievalModes,
+                                          approx As ContourApproximationModes) As cv.Point()()
+            Dim contours As cv.Point()() = Nothing
+            If retrieval = RetrievalModes.FloodFill OrElse retrieval = RetrievalModes.CComp Then
+                Dim labels32s As New Mat
+                input.ConvertTo(labels32s, MatType.CV_32SC1)
+                FindContours(labels32s, contours, Nothing, retrieval, approx)
+                If contours Is Nothing Then Return Nothing
+                Return contours
+            End If
+
+            Dim work = input.Clone()
+            Dim border = If(work.Width >= 1280, 4, 2)
+            Rectangle(work, New cv.Rect(0, 0, work.Width - 1, work.Height - 1), Scalar.All(0), border)
+
+            Dim histogram As New Mat
+            CalcHist({work}, {0}, New Mat, histogram, 1, {256}, {New Rangef(0, 256)})
+            Dim bins(255) As Single
+            histogram.GetArray(Of Single)(bins)
+
+            Dim foundList As New List(Of cv.Point())
+            Dim mask As New Mat
+            For id = 1 To 255
+                If bins(id) < 5 Then Continue For
+                InRange(work, id, id, mask)
+                Dim found As cv.Point()() = Nothing
+                FindContours(mask, found, Nothing, retrieval, approx)
+                If found Is Nothing Then Continue For
+                For Each c In found
+                    foundList.Add(c)
+                Next
+            Next
+            Return foundList.ToArray()
+        End Function
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            options.Run()
+
+            If src.Type = MatType.CV_8U Then
+                dst3 = src
+            Else
+                dst3 = task.color8U.dst2
+                labels(3) = task.color8U.labels(2)
+            End If
+
+            allContours = retrieveContours(dst3, options.retrievalMode, options.options2.ApproximationMode)
+
+            If allContours Is Nothing OrElse allContours.Length = 0 Then Exit Sub
+
+            Dim sortedList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
+            Dim tourMat As New Mat(task.workRes, MatType.CV_8U, 0)
+            For Each ptArray In allContours
+                If ptArray.Length < 10 Then Continue For
+                Dim rc As New rcData With {.pixels = ContourArea(ptArray)}
+                If rc.pixels < 5 Then Continue For
+                rc.contour = New List(Of cv.Point)(ptArray)
+                If rc.pixels > task.color.Total * 3 / 4 Then Continue For ' toss this contour - it covers everything...
+
+                rc.rect = buildRect(ptArray)
+                If rc.rect.Width = 0 Or rc.rect.Height = 0 Then Continue For
+                If rc.rect.Width >= dst2.Width - 1 And rc.rect.Height >= dst2.Height - 1 Then Continue For
+                tourMat(rc.rect).SetTo(0)
+                Dim listOfPoints = New List(Of List(Of cv.Point))({ptArray.ToList})
+                DrawContours(tourMat, listOfPoints, 0, New Scalar(sortedList.Count + 1), -1, LineTypes.Link8)
+                Threshold(tourMat(rc.rect), rc.mask, 0, 255, ThresholdTypes.Binary)
+                rc.maxDist = rc.buildMaxDist(rc.mask)
+                sortedList.Add(rc.pixels, rc)
+            Next
+
+            Dim rcListLast As New List(Of rcData)(rcList)
+
+            dst2.SetTo(0)
+            rcList.Clear()
+            rcMap.SetTo(0)
+            For i = 0 To sortedList.Count - 1
+                Dim rc = sortedList.Values(i)
+                rc.ID = i + 1
+                rc.index = rcList.Count
+                rcList.Add(rc)
+                rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+                rcIndex(rc.rect).SetTo(rc.index, rc.mask)
+            Next
+
+            dst2 = ApplyPal(rcMap, 0)
+
+            If heartbeatX() Then labels(2) = CStr(rcList.Count) + " contours were found"
+        End Sub
+    End Class
+
+
+
+
+    Public Class Contour_Irregular : Inherits TaskParent
+        Public contours As New List(Of rcData)
+        Public Sub New()
+            If task.redC Is Nothing Then task.redC = New RedCloud_Basics
+            dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
+            desc = "Find the uneven contours"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            Dim sortedList As New SortedList(Of Single, rcData)(New compareAllowIdenticalSingleInverted)
+            For Each rc In task.redC.rcList
+                sortedList.Add(CountNonZero(Not rc.mask), rc)
+            Next
+
+            contours.Clear()
+            dst3.SetTo(0)
+            For Each rc In sortedList.Values
+                dst3(rc.rect).SetTo(rc.ID, rc.mask)
+                contours.Add(rc)
+                If contours.Count >= 10 Then Exit For
+            Next
+
+            dst2 = ApplyPal(dst3)
         End Sub
     End Class
 

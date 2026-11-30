@@ -73,7 +73,7 @@ Namespace VBClasses
 
 
     Public Class XR_Math_DepthMeanStdev : Inherits TaskParent
-        Dim minMax As New Depth_NotMissing
+        Dim minMax As New XR_Depth_NotMissing
         Public Sub New()
             desc = "This algorithm shows that just using the max depth at each pixel does not improve quality of measurement"
         End Sub

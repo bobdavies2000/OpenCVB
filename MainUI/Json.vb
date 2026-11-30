@@ -75,19 +75,19 @@ Namespace MainApp
 
             If Settings.paintFrequency = 0 Then Settings.paintFrequency = 30
 
-            Settings.OakIndex3D = -1
-            Settings.OakIndex4D = -1
-            Try
-                Dim countOak = OakDDevices()
-                For i = 0 To countOak - 1
-                    Dim strPtr = OakDNextDevice()
-                    Dim productName As String = Marshal.PtrToStringAnsi(strPtr)
-                    If productName.StartsWith("OAK-D") Then Settings.OakIndex3D = i
-                    If productName.StartsWith("OAK-4") Then Settings.OakIndex4D = i
-                Next
-            Catch ex As Exception
-                Debug.WriteLine("OakDDevices failed: " & ex.Message)
-            End Try
+            'Settings.OakIndex3D = -1
+            'Settings.OakIndex4D = -1
+            'Try
+            '    Dim countOak = OakDDevices()
+            '    For i = 0 To countOak - 1
+            '        Dim strPtr = OakDNextDevice()
+            '        Dim productName As String = Marshal.PtrToStringAnsi(strPtr)
+            '        If productName.StartsWith("OAK-D") Then Settings.OakIndex3D = i
+            '        If productName.StartsWith("OAK-4") Then Settings.OakIndex4D = i
+            '    Next
+            'Catch ex As Exception
+            '    Debug.WriteLine("OakDDevices failed: " & ex.Message)
+            'End Try
 
             Settings.cameraPresent = New List(Of Boolean)
             For i = 0 To cameraNames.Count - 1

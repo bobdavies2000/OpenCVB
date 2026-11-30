@@ -1,4 +1,6 @@
-Imports OpenCvSharp.Cv2 : Imports OpenCvSharp : Imports cv = OpenCvSharp
+Imports OpenCvSharp
+Imports OpenCvSharp.Cv2
+Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class Erode_Basics : Inherits TaskParent
         Public options As New Options_Erode
@@ -81,11 +83,7 @@ Namespace VBClasses
 
 
 
-
-
-
-
-    Public Class XR_Erode_Dilate : Inherits TaskParent
+    Public Class Erode_Dilate : Inherits TaskParent
         Dim options As New Options_Dilate
         Public Sub New()
             desc = "Erode and then dilate with MorphologyEx on the input image."
@@ -94,6 +92,35 @@ Namespace VBClasses
             options.Run()
             MorphologyEx(src, dst2, MorphTypes.Close, options.element)
             MorphologyEx(dst2, dst2, MorphTypes.Open, options.element)
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class Erode_MorphClose : Inherits TaskParent
+        Dim options As New Options_Dilate
+        Public Sub New()
+            If task.redC Is Nothing Then task.redC = New RedCloud_Basics
+            dst1 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
+            desc = "Erode and then dilate with MorphologyEx on the input image."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            options.Run()
+
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
+
+            dst1.SetTo(0)
+            For Each rc In task.redC.rcList
+                MorphologyEx(rc.mask, rc.mask, MorphTypes.Close, options.element)
+                dst1(rc.rect).SetTo(rc.ID, rc.mask)
+            Next
+
+            dst3 = ApplyPal(dst1)
+
+            task.redC.displayCell(task.redC.rcList, task.redC.rcIndex)
         End Sub
     End Class
 End Namespace

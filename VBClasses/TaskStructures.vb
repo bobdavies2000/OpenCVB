@@ -308,7 +308,6 @@ Namespace VBClasses
             Public depthAvg As Single
             Public depthMax As Single
             Public depthMin As Single
-            Public grayByte As Byte
             Public ID As Integer
             Public index As Integer
             Public mask As New cv.Mat(New cv.Size(1, 1), cv.MatType.CV_8U, 0)
@@ -324,7 +323,7 @@ Namespace VBClasses
                 InRange(_mask, floodVal, floodVal, mask)
                 Dim contoursTmp As cv.Point()() = Nothing
                 FindContours(mask, contoursTmp, Nothing, cv.RetrievalModes.External,
-                                                        cv.ContourApproximationModes.ApproxSimple)
+                             cv.ContourApproximationModes.ApproxSimple)
                 For i = 0 To contoursTmp.Length - 1
                     If contoursTmp(i).Length > 1 Then contoursEx.Add(contoursTmp(i).ToList)
                 Next
@@ -373,9 +372,9 @@ Namespace VBClasses
                     strout += "Number of contours = " + CStr(contoursEx.Count) + vbCrLf
                 End If
 
-                strout += "depthAvg = " + task.rcD.depthAvg.ToString(fmt2) + "m" + vbCrLf
-                strout += "depthMax = " + task.rcD.depthMax.ToString(fmt2) + "m" + vbCrLf
-                strout += "depthMin = " + task.rcD.depthMin.ToString(fmt2) + "m" + vbCrLf
+                strout += "depthAvg = " + depthAvg.ToString(fmt2) + "m" + vbCrLf
+                strout += "depthMax = " + depthMax.ToString(fmt2) + "m" + vbCrLf
+                strout += "depthMin = " + depthMin.ToString(fmt2) + "m" + vbCrLf
                 strout += "MaxDist = " + CStr(maxDist.X) + ", " + CStr(maxDist.Y) + vbCrLf
                 strout += "MaxDStable = " + CStr(maxDStable.X) + ", " + CStr(maxDStable.Y) + vbCrLf
                 strout += "Pixel count = " + CStr(pixels) + vbCrLf

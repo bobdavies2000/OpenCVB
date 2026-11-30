@@ -222,6 +222,7 @@ Namespace VBClasses
         Dim nZero As New FindNonZero_Basics
         Dim fitline As New FitLine_Basics
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             dst3 = New Mat(dst3.Size, MatType.CV_8U, 0)
             desc = "Find lines within each r."
         End Sub

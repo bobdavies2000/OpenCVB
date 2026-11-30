@@ -223,6 +223,7 @@ Namespace VBClasses
         Public classCount As Integer
         Dim redC As New RedCloud_Basics
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             labels(3) = "KMeans with edges output"
             desc = "Use edges to isolate regions in the KMeans output - not much different from KMeans_Basics."
         End Sub
@@ -276,7 +277,7 @@ Namespace VBClasses
 
     Public Class KMeans_TierCount : Inherits TaskParent
         Dim km As New KMeans_Basics
-        Dim tiers As New Depth_TierCount
+        Dim tiers As New XR_Depth_TierCount
         Public classCount As Integer
         Public Sub New()
             desc = "Use the Histogram valleys to find the best 'K' value for the current depth data"

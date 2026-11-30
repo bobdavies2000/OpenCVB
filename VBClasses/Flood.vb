@@ -123,6 +123,7 @@ Namespace VBClasses
     Public Class Flood_OriginalDemo : Inherits TaskParent
         Dim flood As New XR_Flood_Original
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             labels(3) = "Edge_Canny output"
             desc = "Use color to connect FCS cells - visualize the data mostly."
         End Sub
@@ -146,7 +147,7 @@ Namespace VBClasses
 
     Public Class XR_Flood_Tiers : Inherits TaskParent
         Dim flood As New Flood_OriginalMask
-        Dim tiers As New Depth_Tiers
+        Dim tiers As New XR_Depth_Tiers
         Public Sub New()
             task.gOptions.showMyDst1.Checked = True
             desc = "Subdivide the Flood_Original cells using depth tiers."
@@ -213,6 +214,7 @@ Namespace VBClasses
 
     Public Class Flood_Edges : Inherits TaskParent
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             desc = "Floodfill the selected segment of the RedPrep image."
         End Sub
@@ -578,8 +580,6 @@ Namespace VBClasses
                         If count >= task.minCellSize Then
                             rect = ValidateRect(rect)
                             Dim rc = New rcData(input(rect), rect, grayByte)
-                            Dim meanVal As Scalar = Cv2.Mean(task.gray(rect), rc.mask)
-                            rc.grayByte = CByte(meanVal(0))
                             rcList.Add(rc)
                         End If
                     End If
@@ -615,10 +615,13 @@ Namespace VBClasses
                 Dim flags = FloodFillFlags.FixedRange Or (255 << 8)
                 rcList.Clear()
                 For Each rc In flood.rcList
-                    Dim count = FloodFill(task.color8U.dst2, mask, rc.maxDist, rc.grayByte, rect, 0, 0, flags)
+
+                    Dim meanVal As Scalar = Cv2.Mean(task.gray(rc.rect), rc.mask)
+                    Dim grayByte = CByte(meanVal(0))
+                    Dim count = FloodFill(task.color8U.dst2, mask, rc.maxDist, grayByte, rect, 0, 0, flags)
                     If count >= task.minCellSize Then
                         rect = ValidateRect(rect)
-                        Dim rcNew = New rcData(task.color8U.dst2(rect), rect, rc.grayByte)
+                        Dim rcNew = New rcData(task.color8U.dst2(rect), rect, grayByte)
                         rcList.Add(rcNew)
                     End If
                 Next
@@ -632,8 +635,8 @@ Namespace VBClasses
                 dst2.SetTo(0)
                 For Each rc In rcList
                     Dim meanVal As Scalar = Cv2.Mean(flood.dst2(rc.rect), rc.mask)
-                    rc.grayByte = CByte(meanVal(0))
-                    dst2(rc.rect).SetTo(rc.grayByte, rc.mask)
+                    Dim grayByte = CByte(meanVal(0))
+                    dst2(rc.rect).SetTo(grayByte, rc.mask)
                 Next
             End If
         End Sub

@@ -146,6 +146,7 @@ Namespace VBClasses
         Dim ml As New ML_Basics
         Dim bounds As New XR_Brick_FeaturesAndEdges
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             ml.buildEveryPass = True
             dst1 = New Mat(dst2.Size, MatType.CV_8U)

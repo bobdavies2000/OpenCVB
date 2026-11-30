@@ -110,6 +110,7 @@ Namespace VBClasses
     Public Class XR_SuperPixel_WithCanny : Inherits TaskParent
         Dim pixels As New SuperPixel_Basics_CPP
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             desc = "Create SuperPixels using RGBDepth image."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)

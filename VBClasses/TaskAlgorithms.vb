@@ -1,5 +1,4 @@
-﻿Imports System.IO
-Imports OpenCvSharp : Imports OpenCvSharp.Cv2 : Imports cv = OpenCvSharp
+﻿Imports System.IO : Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class TaskAlgorithms
         ' Steps to add a new task algorithm:
@@ -22,10 +21,10 @@ Namespace VBClasses
             task.gravityBasics = New Gravity_Basics
             task.imuBasics = New IMU_Basics
             task.motion = New Motion_Basics With {.standalone = False}
-            task.edges = New Edge_Basics
-            task.delaunayFLess = New Delaunay_FeatureLess
-            task.fless = New FeatureLess_Basics
             task.color8U = New Color8U_Basics
+
+            ' Delaunay_FeatureLess requires task.fLess but cannot rely on initializing in task.fLess.
+            If task.Settings.algorithm = "Delaunay_FeatureLess" Then task.fless = New FeatureLess_Basics
 
             If task.gOptions.stableDepthRGB.Checked Then
                 task.stableDepth = New StableDepth_Basics
@@ -128,13 +127,11 @@ Namespace VBClasses
             If task.lines IsNot Nothing Then task.lines.Run(task.gray)
 
             task.histBinList = {task.histogramBins, task.histogramBins, task.histogramBins}
-            ' task.foreground.Run(New cv.Mat)
-            If task.firstPass Then task.delaunayFLess.Run(task.gray)
 
-            task.edges.Run(task.gray.Clone)
-            task.fless.Run(task.gray)
-            task.delaunayFLess.Run(task.gray)
+            If task.edges IsNot Nothing Then task.edges.Run(task.gray.Clone)
+            If task.fless IsNot Nothing Then task.fless.Run(task.gray)
             If task.redColor IsNot Nothing Then task.redColor.Run(task.color.Clone)
+            If task.redC IsNot Nothing Then task.redC.Run(task.color.Clone)
         End Sub
     End Class
 End Namespace

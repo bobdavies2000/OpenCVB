@@ -574,57 +574,6 @@ Namespace VBClasses
 
 
 
-
-    'Public Class XR_GL_ImageHullsColor : Inherits TaskParent
-    '    Dim redC As New RedCloud_Basics
-    '    Public Sub New()
-    '        desc = "Prepare triangles from the RedCloud_Basics output"
-    '    End Sub
-    '    Public Overrides Sub RunAlg(src As cv.Mat)
-    '        redC.Run(src)
-    '        dst2 = redC.dst2
-    '        labels(2) = redC.labels(2)
-
-    '        Dim dataBuffer As New List(Of Vec3f)
-    '        Dim vec(2) As Vec3f, pt As cv.Point
-    '        For Each rc In redC.rcList
-    '            Dim count As Single = rc.approxPoly.Count
-    '            For i = 0 To rc.approxPoly.Count - 1
-    '                Dim goodDepth As Boolean = True
-    '                For j = 0 To vec.Length - 1
-    '                    Select Case j
-    '                        Case 0
-    '                            pt = rc.approxPoly(i) + rc.rect.TopLeft
-    '                        Case 1
-    '                            pt = rc.maxDist
-    '                        Case 2
-    '                            pt = rc.approxPoly((i + 1) Mod count) + rc.rect.TopLeft
-    '                    End Select
-
-    '                    vec(j) = task.pointCloud.Get(Of Vec3f)(pt.Y, pt.X)
-    '                    If vec(j)(0) = 0 Or vec(j)(1) = 0 Or vec(j)(2) = 0 Then goodDepth = False
-    '                Next
-
-    '                If goodDepth Then
-    '                    dataBuffer.Add(New Vec3f(task.scalarColors(rc.ID Mod 255)(2),
-    '                                             task.scalarColors(rc.ID Mod 255)(1),
-    '                                             task.scalarColors(rc.ID Mod 255)(0)))
-    '                    For j = 0 To vec.Length - 1
-    '                        dataBuffer.Add(New Vec3f(vec(j)(0), vec(j)(1), vec(j)(2)))
-    '                    Next
-    '                End If
-    '            Next
-    '        Next
-
-    '        strOut = task.sharpGL.RunTriangles(oCase.colorTriangles, dataBuffer)
-    '    End Sub
-    'End Class
-
-
-
-
-
-
     Public Class XR_GL_ImageHulls : Inherits TaskParent
         Public Sub New()
             desc = "Prepare a texture map and project it onto the RedCloud_HeartBeat approxPoly"
@@ -818,6 +767,7 @@ Namespace VBClasses
     Public Class GL_Planes : Inherits TaskParent
         Dim planeAlg As New FeatureLess_DisectionPlane
         Public Sub New()
+            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
             desc = "Cursor.ai: Display the FeatureLess_Basics cell planes in SharpGL."
         End Sub
         Private Function depthBand(rc As rcData, slot As Integer) As (z0 As Single, lo As Single, hi As Single)

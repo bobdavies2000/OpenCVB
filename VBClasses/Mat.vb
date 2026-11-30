@@ -359,23 +359,23 @@ Namespace VBClasses
 
 
     Public Class Mat_4Click : Inherits TaskParent
-        Public mats As New Mat_4to1
+        Public mat4 As New Mat_4to1
         Public mat() As Mat
         Public quadrant As Integer = 3
         Public Sub New()
-            mat = mats.mat
+            mat = mat4.mat
             labels(3) = "Click a quadrant in dst2 to view it in dst3"
             desc = "Split an image into 4 segments and allow clicking on a quadrant to open it in dst3"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            mat = mats.mat
-            mats.Run(emptyMat)
-            dst2 = mats.dst2.Clone
+            mat = mat4.mat
+            mat4.Run(emptyMat)
+            dst2 = mat4.dst2.Clone
             If task.firstPass Then
                 task.clickPoint = New cv.Point(0, 0)
                 task.mousePicTag = 2
             End If
-            If standalone Then mats.defaultMats()
+            If standalone Then mat4.defaultMats()
 
             If task.mouseClickFlag And task.mousePicTag = 2 Then
                 If task.clickPoint.Y < dst2.Rows / 2 Then
@@ -384,9 +384,9 @@ Namespace VBClasses
                     quadrant = If(task.clickPoint.X < task.workRes.Width / 2, 2, 3)
                 End If
             End If
-            mats.Run(emptyMat)
-            dst2 = mats.dst2.Clone
-            dst3 = mats.mat(quadrant).Clone
+            mat4.Run(emptyMat)
+            dst2 = mat4.dst2.Clone
+            dst3 = mat4.mat(quadrant).Clone
         End Sub
     End Class
 
@@ -403,7 +403,7 @@ Namespace VBClasses
         Dim nSize As New cv.Size(dst2.Width / 2, dst2.Height / 2)
         Public Sub New()
             For i = 0 To mat.Length - 1
-                mat(i) = dst2.Clone
+                mat(i) = New cv.Mat(dst2.Size, cv.MatType.CV_8UC3, 0)
             Next
 
             labels(2) = "Combining 4 images into one"

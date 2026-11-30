@@ -47,7 +47,7 @@ Namespace VBClasses
 
     Public Class Diff_UnstableDepthAndColor : Inherits TaskParent
         Public diff As New Diff_Basics
-        Public depth As New Depth_NotMissing
+        Public depth As New XR_Depth_NotMissing
         Public Sub New()
             labels = {"", "", "Stable depth and color", "Unstable depth/color mask"}
             desc = "Build a mask for any pixels that have either unstable depth or color"
@@ -275,14 +275,11 @@ Namespace VBClasses
             Cv2.ExtractChannel(hsv, dst2, 1)
             Cv2.ExtractChannel(hsv, dst3, 2)
 
-            'dst3.SetTo(0)
-            'Absdiff(src, lastFrame, dst3)
-            'Threshold(dst3, dst2, task.colorDiffThreshold, 255, ThresholdTypes.Binary)
-            'changedPixels = CountNonZero(dst2)
-            'lastFrame = src.Clone
-            'strOut = "Motion detected - " + CStr(changedPixels) + " pixels changed with threshold " +
-            '                 CStr(task.colorDiffThreshold)
-            'SetTrueText(strOut, 3)
+            Absdiff(dst3, lastFrame, dst0)
+            Threshold(dst0, dst2, task.colorDiffThreshold, 255, ThresholdTypes.Binary)
+            lastFrame = dst3.Clone
+            strOut = "Motion detected - " + CStr(CountNonZero(dst2)) + " pixels changed.  Threshold = " + CStr(task.colorDiffThreshold)
+            SetTrueText(strOut, 2)
         End Sub
     End Class
 

@@ -14,6 +14,7 @@ Namespace VBClasses
             task.cols = settings.workRes.Width
             task.workRes = settings.workRes
             task.captureRes = settings.captureRes
+            Dim w = task.workRes.Width, h = task.workRes.Height
 
             task.allOptions = New OptionsContainer
             task.allOptions.Show()
@@ -43,13 +44,13 @@ Namespace VBClasses
             task.gOptions.Show()
             task.treeView.Show()
 
-            task.mouseMovePoint = New cv.Point(task.workRes.Width \ 2, task.workRes.Height \ 2)
+            task.mouseMovePoint = New cv.Point(w \ 2, h \ 2)
             task.mainFormLocation = New cv.Rect(task.Settings.MainFormLeft, task.Settings.MainFormTop,
                                                 task.Settings.MainFormWidth, task.Settings.MainFormHeight)
             task.myStopWatch = Stopwatch.StartNew()
             task.optionsChanged = True
             task.readyForCameraInput = True
-            task.clickPoint = New cv.Point(CInt(task.workRes.Width / 2), CInt(task.workRes.Height / 2))
+            task.clickPoint = New cv.Point(CInt(w \ 2), CInt(h \ 2))
             task.mouseClickFlag = True
 
             task.gOptions.PaintFreqSlider.Value = paintFreq
@@ -58,7 +59,6 @@ Namespace VBClasses
             Debug.WriteLine(vbTab + CStr(AlgorithmTestAllCount) + " algorithms tested")
             task.cpu.displayObjectName = settings.algorithm
             AlgorithmTestAllCount += 1
-            task.minCellSize = task.workRes.Width * task.workRes.Height * 0.001
             Select Case task.Settings.cameraName
                 Case "StereoLabs ZED 2/2i"
                     task.fOptions.ColorDiffSlider.Value = 10
@@ -68,12 +68,13 @@ Namespace VBClasses
                 Case "Oak-3D camera", "Oak-4D camera"
             End Select
 
-            task.maskRect = New cv.Rect(1, 1, task.workRes.Width, task.workRes.Height)
-            Dim w As Integer = task.workRes.Width / 2, h As Integer = task.workRes.Height / 2
-            task.quads(0) = New cv.Rect(0, 0, w, h)
-            task.quads(1) = New cv.Rect(w, 0, w, h)
-            task.quads(2) = New cv.Rect(0, h, w, h)
-            task.quads(3) = New cv.Rect(w, h, w, h)
+            task.maskRect = New cv.Rect(1, 1, w, h) ' special rect for the masks in floodfills.
+            task.quads(0) = New cv.Rect(0, 0, w / 2, h / 2)
+            task.quads(1) = New cv.Rect(w / 2, 0, w / 2, h / 2)
+            task.quads(2) = New cv.Rect(0, h / 2, w / 2, h / 2)
+            task.quads(3) = New cv.Rect(w / 2, h / 2, w / 2, h / 2)
+            task.minCellSize = w * h * 0.001
+            If task.minCellSize = 0 Then task.minCellSize = 1
 
             ' if not a task algorithm, then we need to run the algorithm.  
             task.needtoRunAlgorithm = Not task.Algorithms.algTasks.Contains(task.Settings.algorithm)

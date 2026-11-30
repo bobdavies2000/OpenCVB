@@ -187,6 +187,9 @@ Namespace VBClasses
             hist.Run(src)
             dst2 = hist.dst2
             labels(2) = hist.labels(2)
+
+            dst3 = hist.dst3
+            labels(3) = hist.labels(3)
         End Sub
     End Class
 End Namespace

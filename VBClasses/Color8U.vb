@@ -84,7 +84,7 @@ Namespace VBClasses
 
     Public Class XR_Color8U_Depth : Inherits TaskParent
         Public reduction As New Reduction_Basics
-        Public depth As New Depth_InRange
+        Public depth As New XR_Depth_InRange
         Public classCount As Integer
         Public Sub New()
             task.gOptions.LineType.SelectedIndex = 1 ' linetype = link4
@@ -430,8 +430,8 @@ Namespace VBClasses
 
     Public Class Color8U_Edges : Inherits TaskParent
         Dim edges As New Edge_Basics
-        Dim diff As New Diff_Basics
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             desc = "find fake edges between shades of the same color."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)

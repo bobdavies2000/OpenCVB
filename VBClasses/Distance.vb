@@ -367,6 +367,7 @@ Namespace VBClasses
     Public Class XR_Distance_Edges : Inherits TaskParent
         Dim distance As New Distance_Basics
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             desc = "Combine the output of Edge_Basics and distance_basics."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)

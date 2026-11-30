@@ -308,7 +308,7 @@ Namespace VBClasses
         Public motionMask As New Mat(dst2.Size, MatType.CV_8U, 255)
         Dim edges As New Edge_Sobel
         Public edgeDuplicates As New List(Of lpData) ' lines that are dropped to help LineTrack algorithms.
-        Dim tiers As New Depth_Tiers
+        Dim tiers As New XR_Depth_Tiers
         Public Sub New()
             dst1 = New Mat(dst3.Size, MatType.CV_8U, 0)
             dst3 = New Mat(dst3.Size, MatType.CV_8U, 0)
@@ -374,7 +374,7 @@ Namespace VBClasses
         Public lpList As New List(Of lpData)
         Dim lsd As LineSegmentDetector
         Dim edges As New Edge_Sobel
-        Dim tiers As New Depth_Tiers
+        Dim tiers As New XR_Depth_Tiers
         Public Sub New()
             dst1 = New Mat(dst3.Size, MatType.CV_8U, 0)
             dst3 = New Mat(dst3.Size, MatType.CV_8U, 0)
@@ -1214,6 +1214,7 @@ Namespace VBClasses
         Dim side As Integer
         Dim pixels(side * side) As cv.Point
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             side = task.gOptions.GridSlider.Value
             ReDim pixels(side * side)
             desc = "Find lines within each brick."
@@ -1268,6 +1269,7 @@ Namespace VBClasses
     Public Class XR_Line_RedFlood : Inherits TaskParent
         Dim flood As New Flood_OriginalMask
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             flood.showSelected = False
             desc = "Use the edges as input to flood."
         End Sub
@@ -1317,6 +1319,7 @@ Namespace VBClasses
         Dim side As Integer
         Dim pixels(side * side) As cv.Point
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             side = task.gOptions.GridSlider.Value
             ReDim pixels(side * side)
             desc = "Find lines within each brick."
@@ -1608,6 +1611,7 @@ Namespace VBClasses
         Dim pixels(side * side) As cv.Point
         Dim sortX As New SortedList(Of Integer, cv.Point)(New compareAllowIdenticalInteger)
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             dst0 = New Mat(dst0.Size, MatType.CV_8U, 0)
             side = task.gOptions.GridSlider.Value
             ReDim pixels(side * side)
@@ -2219,6 +2223,7 @@ Namespace VBClasses
         Dim vert As New GravityRGB_Vertical
         Dim lpTracked As lpData
         Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             dst3 = New cv.Mat(dst2.Size(), MatType.CV_8U, Scalar.All(0))
             desc = "Find the longest vertical line on the heartbeat and track it using correlation."

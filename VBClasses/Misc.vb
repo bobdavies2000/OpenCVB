@@ -484,7 +484,7 @@ Namespace VBClasses
             OptionParent.FindSlider("DrawCount").Value = 5
             OptionParent.FindCheckBox("Draw filled (unchecked draw an outline)").Checked = True
 
-            Mats.mats.lineSeparators = False
+            Mats.mat4.lineSeparators = False
 
             labels(2) = "Click any quadrant below to view it on the right"
             labels(3) = "Click any quadrant at left to view it below"
