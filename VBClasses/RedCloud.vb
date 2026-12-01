@@ -19,12 +19,13 @@ Namespace VBClasses
             Static saveID As Byte = id
             If id <> saveID Then task.clickPoint = saveClickPoint
             Dim index = rcIndex.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+            task.rcD = Nothing
             If index < rclist.Count Then
-                Dim rc = rclist(index)
-                InRange(contours.rcMap, rc.ID, rc.ID, dst3)
+                task.rcD = rclist(index)
+                InRange(contours.rcMap, task.rcD.ID, task.rcD.ID, dst3)
                 task.color.SetTo(white, dst3)
-                SetTrueText(rc.displayCell, 1)
-                task.clickPoint = rc.maxDist
+                SetTrueText(task.rcD.displayCell, 1)
+                task.clickPoint = task.rcD.maxDist
                 saveID = id
             End If
             labels(3) = "The cell with index " + CStr(index) + " is shown below. Above are the cell's details."

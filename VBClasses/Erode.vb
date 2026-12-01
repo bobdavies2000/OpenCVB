@@ -1,3 +1,4 @@
+Imports System.Windows.Documents
 Imports OpenCvSharp
 Imports OpenCvSharp.Cv2
 Imports cv = OpenCvSharp
@@ -103,6 +104,7 @@ Namespace VBClasses
         Dim options As New Options_Dilate
         Public Sub New()
             If task.redC Is Nothing Then task.redC = New RedCloud_Basics
+            If standalone Then task.gOptions.showMyDst1.Checked = True
             dst1 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
             desc = "Erode and then dilate with MorphologyEx on the input image."
         End Sub
@@ -111,16 +113,16 @@ Namespace VBClasses
 
             dst2 = task.redC.dst2
             labels(2) = task.redC.labels(2)
+            task.redC.displayCell(task.redC.rcList, task.redC.rcIndex)
+            If task.rcD Is Nothing Then Exit Sub
 
             dst1.SetTo(0)
-            For Each rc In task.redC.rcList
-                MorphologyEx(rc.mask, rc.mask, MorphTypes.Close, options.element)
-                dst1(rc.rect).SetTo(rc.ID, rc.mask)
-            Next
+            Dim newMask As New cv.Mat
+            MorphologyEx(task.rcD.mask, newMask, MorphTypes.Close, options.element)
+            dst1(task.rcD.rect).SetTo(task.rcD.ID, newMask)
+            dst1(task.rcD.rect).SetTo(0, task.rcD.mask)
 
             dst3 = ApplyPal(dst1)
-
-            task.redC.displayCell(task.redC.rcList, task.redC.rcIndex)
         End Sub
     End Class
 End Namespace
