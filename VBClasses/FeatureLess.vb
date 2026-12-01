@@ -6,9 +6,9 @@ Namespace VBClasses
         Dim rcListLast As New List(Of rcData)
         Public fLessBricks As New List(Of cv.Rect)
         Public delaunayFless As New Delaunay_FeatureLess
+        Dim edges As New Edge_Sobel
         Public Sub New()
             If task.fless Is Nothing Then task.fless = Me
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             desc = "Identify featureless regions."
         End Sub
         Public Shared Function MyFinder(myList As List(Of rcData), id As Integer) As rcData
@@ -20,13 +20,14 @@ Namespace VBClasses
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
             delaunayFless.Run(src)
+            edges.Run(src)
 
             rcListLast = New List(Of rcData)(rcList)
 
             rcMap.SetTo(0)
             fLessBricks.Clear()
             For Each r In task.gridRects
-                If CountNonZero(task.edges.dst2(r)) > 0 Then Continue For
+                If CountNonZero(edges.dst2(r)) > 0 Then Continue For
                 If r.Height <> task.gridWH Or r.Width <> task.gridWH Then Continue For ' odd sizes.
                 rcMap(r).SetTo(255)
                 fLessBricks.Add(r)

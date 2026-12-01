@@ -24,9 +24,6 @@ Namespace VBClasses
             task.motion = New Motion_Basics With {.standalone = False}
             task.color8U = New Color8U_Basics
 
-            ' Delaunay_FeatureLess requires task.fLess but cannot rely on initializing in task.fLess.
-            If task.Settings.algorithm = "Delaunay_FeatureLess" Then task.fless = New FeatureLess_Basics
-
             If task.gOptions.stableDepthRGB.Checked Then
                 task.stableDepth = New StableDepth_Basics
                 task.stableGray = New StableGray_Basics
