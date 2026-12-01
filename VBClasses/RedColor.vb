@@ -174,7 +174,7 @@ Namespace VBClasses
         Dim floodAll As New RedColor_FloodMask
         Dim floodPart As New RedColor_FloodMask
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             floodAll.updateAge = True
             desc = "FloodFill cells in the Color8U input and track them if above a minimum size."
         End Sub
@@ -254,7 +254,7 @@ Namespace VBClasses
         Public updateAge As Boolean
         Public mask As New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             labels(3) = "CV_8U version of dst2.  Each cell's ID is displayed."
             desc = "FloodFill cells in the Color8U input and track them if above a minimum size."
         End Sub
@@ -579,7 +579,7 @@ Namespace VBClasses
 
     Public Class XR_RedColor_Missing : Inherits TaskParent
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             If standalone Then task.gOptions.showMyDst1.Checked = True
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
@@ -618,7 +618,7 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_32F, 0)
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels(3) = "The output of FeatureLess_Basics.  Note that cell colors match the RedColor output."
             desc = "Use the FeatureLess regions to improve the RedColor output."
@@ -839,7 +839,7 @@ Namespace VBClasses
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public mask As New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             labels(3) = "CV_8U version of dst2."
             desc = "FloodFill cells in the Color8U input and track them if above a minimum size."
         End Sub
@@ -900,7 +900,7 @@ Namespace VBClasses
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public rcIndex As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             desc = "FloodFill cells in the Color8U input and track them if above a minimum size."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)

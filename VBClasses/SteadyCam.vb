@@ -215,7 +215,7 @@ Namespace VBClasses
 
     Public Class SteadyCam_MapTest : Inherits TaskParent
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+                        If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             labels(2) = "Testing the SteadyCam translation "
             desc = "Testing the steadyCam translation from the current frame to the heartbeat map."
         End Sub

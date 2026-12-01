@@ -7,7 +7,7 @@ Namespace VBClasses
         Public rcMap As New Mat
         Public classCount As Integer
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             cPtr = EdgeLineRaw_Open()
             dst2 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
             If standalone Then task.gOptions.showMotionMask.Checked = True

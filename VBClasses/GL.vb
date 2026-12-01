@@ -767,7 +767,7 @@ Namespace VBClasses
     Public Class GL_Planes : Inherits TaskParent
         Dim planeAlg As New FeatureLess_DisectionPlane
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+                        If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             desc = "Cursor.ai: Display the FeatureLess_Basics cell planes in SharpGL."
         End Sub
         Private Function depthBand(rc As rcData, slot As Integer) As (z0 As Single, lo As Single, hi As Single)

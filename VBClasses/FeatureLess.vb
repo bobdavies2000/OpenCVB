@@ -377,7 +377,7 @@ Namespace VBClasses
         Public fLessNot As New List(Of cv.Rect)
         Public ptList As New HashSet(Of cv.Point)
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             desc = "A features grid rect cannot change if there has been no motion in that grid rect."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -652,7 +652,7 @@ Namespace VBClasses
     Public Class XR_FeatureLess_Stabilized : Inherits TaskParent
         Dim diff As New Diff_Simple
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             labels(2) = "CV_8U version of the featureless cells."
             desc = "Double-check that any differences from the previous fLess output occurred because of motion."
         End Sub
@@ -1438,7 +1438,7 @@ Namespace VBClasses
         Dim knn As New KNN_Minimal
         Dim dimension As Integer = 5
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             desc = "Try to keep the featureless region index consistent from frame to frame."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -1483,7 +1483,7 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Dim tracked As New List(Of rcData)
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
             desc = "Keep the rc.ID assigned the first time each FeatureLess_Basics cell appears."
         End Sub
@@ -1545,7 +1545,7 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Dim delaunay As New Delaunay_Basics
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             desc = "Create a map for the featureless cells with Delaunay triangulation"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -1622,7 +1622,7 @@ Namespace VBClasses
         Public M As New cv.Mat(2, 3, cv.MatType.CV_64FC1)
         Public verticalizeAngle As Double
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             verticalizeAngle = task.verticalizeAngle
             task.fOptions.MatchCorrSlider.Value = 85
             If standalone Then task.gOptions.showMyDst1.Checked = True
@@ -1713,7 +1713,7 @@ Namespace VBClasses
         ' Each cell adds the horizontal line depths, then the vertical line depths.
         Public depthList As New List(Of List(Of Single))
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             desc = "Cursor.ai: Disect featureless cells with a horizontal and vertical line through maxDist."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -1762,7 +1762,7 @@ Namespace VBClasses
         Public ptList As New List(Of List(Of cv.Point))
         Public indexList As New List(Of Integer)
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             desc = "Cursor.ai: Disect featureless cells with a horizontal and vertical line through maxDist."
         End Sub
         Private Shared Sub depthAlongLine(rc As rcData, p1 As cv.Point, p2 As cv.Point,
@@ -1942,7 +1942,7 @@ Namespace VBClasses
         End Class
         Private stillList As New List(Of stillPlane)
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             desc = "Cursor.ai: Build a plane equation from a cell's horizontal/vertical lines."
         End Sub
         Private Shared Function worldCloud(depths As List(Of Single), pts As List(Of cv.Point)) As List(Of Point3f)
@@ -2156,7 +2156,7 @@ Namespace VBClasses
     Public Class FeatureLess_SteadyCam : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
@@ -2241,7 +2241,7 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             If standalone Then task.gOptions.showMyDst1.Checked = True
             ' Hungarian Assignment algorithm - visual solution.
             desc = "Use the maxDist point with task.SteadyCam.M to track the FeatureLess_Basics cells." +

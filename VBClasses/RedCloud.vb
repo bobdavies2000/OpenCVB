@@ -70,7 +70,7 @@ Namespace VBClasses
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public prepEdges As New RedPrep_Basics
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             task.gOptions.stableDepthRGB.Checked = True
             desc = "Restrict the floodfill for depth data to the featureless regions."
         End Sub
@@ -130,7 +130,7 @@ Namespace VBClasses
         Dim reduction As New Reduction_BasicsParmInput
         Public runSelectCell As Boolean = True
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             reduction.reductionFactor = 50
             desc = "Build contours for each cell"
         End Sub
@@ -207,7 +207,7 @@ Namespace VBClasses
         Dim reduction As New Reduction_BasicsParmInput
         Public runSelectCell As Boolean = True
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             reduction.reductionFactor = 50
             desc = "Build contours for each cell"
         End Sub
@@ -435,7 +435,7 @@ Namespace VBClasses
         Public fLessBricks As New List(Of cv.Rect)
         Public Sub New()
             If task.edges Is Nothing Then task.edges = New Edge_Basics
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             desc = "Identify regions by depth."
         End Sub
         Public Shared Function MyFinder(myList As List(Of rcData), id As Integer) As rcData
@@ -530,7 +530,7 @@ Namespace VBClasses
         Dim facetList As New List(Of List(Of cv.Point))
         Public Sub New()
             If task.edges Is Nothing Then task.edges = New Edge_Basics
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             task.MaxZmeters = 20
             task.gOptions.stableDepthRGB.Checked = True
             If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
