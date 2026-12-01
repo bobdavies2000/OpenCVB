@@ -689,10 +689,13 @@ Namespace VBClasses
     Public Class XR_RedColor_BasicsUnMerged : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
+        Dim fLess As New FeatureLess_Basics
         Public Sub New()
             desc = "FloodFill cells in the Color8U input and track them if above a minimum size."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
+            fLess.Run(task.gray)
+
             Dim mask As New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
             Dim rect As cv.Rect
             rcMap.SetTo(0)
@@ -740,7 +743,7 @@ Namespace VBClasses
             rcList.Add(New rcData) ' placeholder for zero...
             For Each rc In nextList
                 If rc.ID < 0 Then Continue For ' remove duplicates.
-                rc.ID = task.fLess.delaunayFLess.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
                 rc.index = rcList.Count
                 rcList.Add(rc)

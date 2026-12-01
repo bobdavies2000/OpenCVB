@@ -383,8 +383,8 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             If task.optionsChanged Then
-                dst2 = task.fless.dst3.Clone
-                rcList = New List(Of rcData)(task.fless.rcList)
+                dst2 = fLess.dst3.Clone
+                rcList = New List(Of rcData)(fLess.rcList)
             End If
 
             ptList.Clear()
@@ -396,7 +396,7 @@ Namespace VBClasses
                 ptList.Add(rc.rect.TopLeft)
             Next
 
-            For Each rc In task.fless.rcList
+            For Each rc In fLess.rcList
                 Dim val = task.motion.motionMask.Get(Of Byte)(rc.rect.Y, rc.rect.X)
                 If val = 0 Then
                     If ptList.Contains(rc.rect.TopLeft) = False Then
@@ -414,7 +414,7 @@ Namespace VBClasses
 
             If newList.Count > 0 Then rcList = New List(Of rcData)(newList)
 
-            labels(2) = task.fless.labels(2)
+            labels(2) = fLess.labels(2)
         End Sub
     End Class
 
@@ -658,8 +658,8 @@ Namespace VBClasses
             desc = "Double-check that any differences from the previous fLess output occurred because of motion."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            dst2 = task.fless.rcMap
-            labels(3) = task.fless.labels(2)
+            dst2 = fLess.rcMap
+            labels(3) = fLess.labels(2)
 
             Static fLessLast = dst2.Clone
 
@@ -1556,9 +1556,9 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             fLess.Run(task.gray)
 
-            rcList = task.fless.rcList
-            dst2 = task.fless.dst2
-            labels(2) = task.fless.labels(2)
+            rcList = fLess.rcList
+            dst2 = fLess.dst2
+            labels(2) = fLess.labels(2)
 
             If task.heartBeatLT Or task.optionsChanged Then
                 delaunay.ptList.Clear()
@@ -1641,17 +1641,17 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             fLess.Run(task.gray)
 
-            If task.fless.rcList.Count = 0 Then Exit Sub
+            If fLess.rcList.Count = 0 Then Exit Sub
 
             rcMatch = Nothing
-            For Each rc In task.fless.rcList
+            For Each rc In fLess.rcList
                 If rc.ID = 0 Then Continue For
                 If rc.rect.IntersectsWith(rect) Then
                     rcMatch = rc
                     Exit For
                 End If
             Next
-            If rcMatch Is Nothing Then rcMatch = task.fless.rcList(1)
+            If rcMatch Is Nothing Then rcMatch = fLess.rcList(1)
 
             If heartbeatLTX() Or rcMatch.motionPixels / rcMatch.pixels >= 50 Or
                 match.correlation * 100 < task.fOptions.MatchCorrSlider.Value Then
@@ -1728,11 +1728,11 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             fLess.Run(task.gray)
 
-            dst2 = task.fless.dst2.Clone
-            labels(2) = task.fless.labels(2)
+            dst2 = fLess.dst2.Clone
+            labels(2) = fLess.labels(2)
 
             depthList.Clear()
-            For Each rc In task.fless.rcList
+            For Each rc In fLess.rcList
                 If rc.ID = 0 Then Continue For
 
                 Dim lineMask As New cv.Mat(rc.mask.Size, cv.MatType.CV_8U, 0)
@@ -1793,13 +1793,13 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             fLess.Run(task.gray)
 
-            dst2 = task.fless.dst2.Clone
-            labels(2) = task.fless.labels(2)
+            dst2 = fLess.dst2.Clone
+            labels(2) = fLess.labels(2)
 
             depthList.Clear()
             ptList.Clear()
             indexList.Clear()
-            For Each rc In task.fless.rcList
+            For Each rc In fLess.rcList
                 If rc.ID = 0 Or rc.mask.Width < 2 Or rc.mask.Height < 2 Then Continue For
 
                 Dim pt = New cv.Point(rc.maxDist.X - rc.rect.X, rc.maxDist.Y - rc.rect.Y)
@@ -1863,7 +1863,7 @@ Namespace VBClasses
             strOut += axisEquation("z", line.Z1, line.Vz)
             Return strOut
         End Function
-        Public Shared Sub ShowClickedLine(alg As TaskParent, disect As FeatureLess_Disection, vertical As Boolean)
+        Public Sub ShowClickedLine(alg As TaskParent, disect As FeatureLess_Disection, vertical As Boolean)
             alg.dst2 = disect.dst2.Clone
             alg.labels(2) = disect.labels(2)
             alg.dst3.SetTo(0)
@@ -1871,9 +1871,9 @@ Namespace VBClasses
             Static selected As Integer = -1
             If selected < 0 Or task.firstPass Or (task.mouseClickFlag And task.mousePicTag = 2) Then
                 Dim clickPt = task.clickPoint
-                If clickPt.X >= 0 And clickPt.Y >= 0 And clickPt.X < task.fless.dst1.Width And
-                   clickPt.Y < task.fless.dst1.Height Then
-                    selected = task.fless.dst1.Get(Of Byte)(clickPt.Y, clickPt.X)
+                If clickPt.X >= 0 And clickPt.Y >= 0 And clickPt.X < fLess.dst1.Width And
+                   clickPt.Y < fLess.dst1.Height Then
+                    selected = fLess.dst1.Get(Of Byte)(clickPt.Y, clickPt.X)
                 End If
             End If
 
@@ -1895,7 +1895,7 @@ Namespace VBClasses
             Dim depths = disect.depthList(listIndex)
             Dim pts = disect.ptList(listIndex)
 
-            For Each rc In task.fless.rcList
+            For Each rc In fLess.rcList
                 If rc.ID <> selected Then Continue For
                 Rectangle(alg.dst2, rc.rect, white, task.lineWidth)
                 If pts.Count >= 2 Then
@@ -1907,34 +1907,6 @@ Namespace VBClasses
 
             alg.labels(3) = "3D " + kind + " line for cell " + CStr(selected) + "."
             alg.SetTrueText(LineEquation(depths, pts, kind, selected), 3)
-        End Sub
-    End Class
-
-
-
-
-    Public Class FeatureLess_DisectHLine : Inherits TaskParent
-        Dim disect As New FeatureLess_Disection
-        Public Sub New()
-            desc = "Cursor.ai: Fit a 3D line to the horizontal depth samples of the clicked featureless cell."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            disect.Run(src)
-            FeatureLess_Disection.ShowClickedLine(Me, disect, False)
-        End Sub
-    End Class
-
-
-
-
-    Public Class FeatureLess_DisectVLine : Inherits TaskParent
-        Dim disect As New FeatureLess_Disection
-        Public Sub New()
-            desc = "Cursor.ai: Fit a 3D line to the vertical depth samples of the clicked featureless cell."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            disect.Run(src)
-            FeatureLess_Disection.ShowClickedLine(Me, disect, True)
         End Sub
     End Class
 
@@ -2091,9 +2063,9 @@ Namespace VBClasses
             Static selected As Integer = -1
             If selected < 0 Or task.firstPass Or (task.mouseClickFlag And task.mousePicTag = 2) Then
                 Dim clickPt = task.clickPoint
-                If clickPt.X >= 0 And clickPt.Y >= 0 And clickPt.X < task.fless.dst1.Width And
-                   clickPt.Y < task.fless.dst1.Height Then
-                    selected = task.fless.dst1.Get(Of Byte)(clickPt.Y, clickPt.X)
+                If clickPt.X >= 0 And clickPt.Y >= 0 And clickPt.X < fLess.dst1.Width And
+                   clickPt.Y < fLess.dst1.Height Then
+                    selected = fLess.dst1.Get(Of Byte)(clickPt.Y, clickPt.X)
                 End If
             End If
 
@@ -2101,7 +2073,7 @@ Namespace VBClasses
             For i = 0 To disect.indexList.Count - 1
                 Dim cell = disect.indexList(i)
                 Dim rc As rcData = Nothing
-                For Each candidate In task.fless.rcList
+                For Each candidate In fLess.rcList
                     If candidate.index = cell Then
                         rc = candidate
                         Exit For
@@ -2184,20 +2156,20 @@ Namespace VBClasses
             dst3.SetTo(0)
             rcList.Clear()
             rcList.Add(New rcData) ' placeholder for zero...
-            For Each rc In task.fless.rcList
+            For Each rc In fLess.rcList
                 Dim ptx = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.M)
                 ptx = validatePoint(ptx)
                 Line(dst3, rc.maxDist, ptx, white, task.lineWidth)
-                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(ptx.Y, ptx.X)
+                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(ptx.Y, ptx.X)
                 rcList.Add(rc)
                 dst0(rc.rect).SetTo(rc.ID, rc.mask)
             Next
 
             dst2 = ApplyPal(dst0, 0)
 
-            WarpAffine(task.fless.delaunayFless.dst2, dst3, task.steadyCam.M, src.Size, InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(0))
+            WarpAffine(fLess.delaunayFless.dst2, dst3, task.steadyCam.M, src.Size, InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(0))
 
-            labels(2) = CStr(task.redColor.rcList.Count) + " were mapped to " + CStr(task.fless.delaunayFless.ptList.Count) + " cells"
+            labels(2) = CStr(task.redColor.rcList.Count) + " were mapped to " + CStr(fLess.delaunayFless.ptList.Count) + " cells"
             labels(3) = CStr(task.redColor.rcList.Count) + " cells were found"
         End Sub
     End Class
@@ -2267,19 +2239,19 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             fLess.Run(task.gray)
 
-            dst1 = task.fless.delaunayFless.dst2
-            If task.fless.rcList.Count = 0 Then Exit Sub
+            dst1 = fLess.delaunayFless.dst2
+            If fLess.rcList.Count = 0 Then Exit Sub
 
-            If task.heartBeatLT Or task.fless.delaunayFless.snapshotList.Count < 2 Then dst3 = task.fless.dst3
+            If task.heartBeatLT Or fLess.delaunayFless.snapshotList.Count < 2 Then dst3 = fLess.dst3
 
             rcMap.SetTo(0)
             rcList.Clear()
             rcList.Add(New rcData())
             Dim usedList As New List(Of Integer)
-            For Each rcPrev In task.fless.delaunayFless.snapshotList
+            For Each rcPrev In fLess.delaunayFless.snapshotList
                 If rcPrev.index = 0 Then Continue For
                 Dim pt = WarpAffine_Basics.WarpPoint(rcPrev.maxDist, task.steadyCam.inverseM)
-                For Each rc In task.fless.rcList
+                For Each rc In fLess.rcList
                     If rc.ID = 0 Then Continue For
                     If rc.rect.Contains(pt) Then
                         If usedList.Contains(rc.ID) = False Then
@@ -2293,8 +2265,8 @@ Namespace VBClasses
                 Next
             Next
 
-            Dim nextSlot As Integer = task.fless.rcList.Count
-            For Each rc In task.fless.rcList
+            Dim nextSlot As Integer = fLess.rcList.Count
+            For Each rc In fLess.rcList
                 If rc.ID = 0 Then Continue For
                 If usedList.Contains(rc.ID) = False Then
                     rc.ID = nextSlot
@@ -2307,7 +2279,7 @@ Namespace VBClasses
             If standaloneTest() Then
                 dst2 = ApplyPal(rcMap, 0)
 
-                For Each rc In task.fless.delaunayFless.snapshotList
+                For Each rc In fLess.delaunayFless.snapshotList
                     If rc.index = 0 Then Continue For
                     If rc.ID <> 0 Then
                         Dim pt = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.inverseM)
@@ -2325,8 +2297,8 @@ Namespace VBClasses
             SetTrueText(strOut, 3)
 
             labels(2) = CStr(rcList.Count - 1) + " cells were tracked and " +
-                        CStr(task.fless.rcList.Count - usedList.Count) + " could not be matched."
-            labels(3) = CStr(task.fless.delaunayFless.snapshotList.Count) + " cells found in the heartbeat snapshot that is used to identify and track cells."
+                        CStr(fLess.rcList.Count - usedList.Count) + " could not be matched."
+            labels(3) = CStr(fLess.delaunayFless.snapshotList.Count) + " cells found in the heartbeat snapshot that is used to identify and track cells."
         End Sub
     End Class
 End Namespace

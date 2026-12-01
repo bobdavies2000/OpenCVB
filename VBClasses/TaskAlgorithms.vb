@@ -37,12 +37,6 @@ Namespace VBClasses
 
             HeartBeat_Basics.setHeartBeat()
         End Sub
-        Public Shared Sub addAlgorithm(algName As String)
-            Select Case algName
-                Case "FeatureLess_Basics"
-                    task.fless = New FeatureLess_Basics
-            End Select
-        End Sub
         Public Shared Sub RunTaskAlgorithms()
             If task.stableGray Is Nothing AndAlso task.gOptions.stableDepthRGB.Checked Then
                 task.stableDepth = New StableDepth_Basics
@@ -133,7 +127,6 @@ Namespace VBClasses
             task.histBinList = {task.histogramBins, task.histogramBins, task.histogramBins}
 
             If task.edges IsNot Nothing Then task.edges.Run(task.gray.Clone)
-            If task.fless IsNot Nothing Then task.fless.Run(task.gray)
             If task.redColor IsNot Nothing Then task.redColor.Run(task.color.Clone)
             If task.redC IsNot Nothing Then task.redC.Run(task.color.Clone)
         End Sub

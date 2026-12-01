@@ -98,7 +98,7 @@ Namespace VBClasses
             rcList.Clear()
             rcList.Add(New rcData)
             For Each rc In tmpList
-                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rc.index = rcList.Count
                 rcList.Add(rc)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
@@ -156,7 +156,7 @@ Namespace VBClasses
 
             Dim rcSorted As New List(Of rcData)(sortList.Values)
             For Each rc In sortList.Values
-                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rc.index = rcSorted.Count
                 rcSorted.Add(rc)
             Next
@@ -193,7 +193,7 @@ Namespace VBClasses
             For Each rc In sortList.Values
                 If rc.index < 0 Then Continue For
                 rc.index = rcList.Count
-                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rcList.Add(rc)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
             Next
@@ -262,7 +262,7 @@ Namespace VBClasses
             rcList.Clear()
             rcList.Add(New rcData)
             For Each rc In sortList.Values
-                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rc.index = rcList.Count
                 rcList.Add(rc)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
@@ -314,12 +314,12 @@ Namespace VBClasses
             rcMapLast = rcMap.Clone
 
             rcLists.Clear()
-            For i = 0 To task.fless.rcList.Count - 1
+            For i = 0 To fLess.rcList.Count - 1
                 rcLists.Add(New List(Of Integer))
             Next
 
             For Each rc In task.redColor.rcList
-                Dim id = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                Dim id = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 If id < rcLists.Count Then rcLists(id).Add(rc.index)
             Next
 
@@ -354,7 +354,7 @@ Namespace VBClasses
                 rc.index = rcList.Count
                 Dim rcLast = rcFinder(rcListLast, rc.ID)
                 If rcLast IsNot Nothing Then
-                    Dim rcSnap = rcFinder(task.fless.delaunayFless.snapshotList, rc.ID)
+                    Dim rcSnap = rcFinder(fLess.delaunayFless.snapshotList, rc.ID)
                     If rcSnap IsNot Nothing Then
                         Dim ptx = WarpAffine_Basics.WarpPoint(rcSnap.maxDStable, task.steadyCam.inverseM)
                         If ptx = validatePoint(ptx) Then
@@ -363,9 +363,9 @@ Namespace VBClasses
                         End If
                     End If
 
-                    Dim idLast = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                    Dim idLast = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                     If idLast = rc.ID Then
-                        Dim val2 = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDStable.Y, rc.maxDStable.X)
+                        Dim val2 = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDStable.Y, rc.maxDStable.X)
                         If val2 <> idLast Then rc.maxDStable = rc.maxDist
                         rc.age = rcLast.age + 1
                         If rc.age >= 1000 Then rc.age = 10
@@ -378,7 +378,7 @@ Namespace VBClasses
 
             dst2 = ApplyPal(rcMap, 0)
 
-            For Each rc In task.fless.delaunayFless.snapshotList
+            For Each rc In fLess.delaunayFless.snapshotList
                 Dim pt = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.inverseM)
                 Circle(dst2, pt, task.DotSize + 2, black, -1)
                 Circle(dst2, pt, task.DotSize, task.highlight, -1)
@@ -421,7 +421,7 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             fLess.Run(task.gray)
 
-            If heartbeatLTX() Then dst1 = task.fless.delaunayFless.dst2
+            If heartbeatLTX() Then dst1 = fLess.delaunayFless.dst2
 
             rcListLast = New List(Of rcData)(rcList)
             rcMapLast = rcMap.Clone
@@ -433,7 +433,7 @@ Namespace VBClasses
             For Each rc In task.redColor.rcList
                 Dim ptx = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.M)
                 ptx = validatePoint(ptx)
-                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
 
                 Line(dst3, rc.maxDist, ptx, white, task.lineWidth)
                 rcList.Add(rc)
@@ -455,7 +455,7 @@ Namespace VBClasses
             Next
 
             dst2 = ApplyPal(rcMap, 0)
-            labels(2) = CStr(task.redColor.rcList.Count) + " were mapped to " + CStr(task.fless.delaunayFless.ptList.Count) + " cells"
+            labels(2) = CStr(task.redColor.rcList.Count) + " were mapped to " + CStr(fLess.delaunayFless.ptList.Count) + " cells"
             labels(3) = CStr(task.redColor.rcList.Count) + " cells were found"
 
             Dim rctmp = XR_RedCC_Basics.rcFinder(rcList, rcMapLast.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X))
@@ -984,7 +984,7 @@ Namespace VBClasses
             Dim rc As rcData
             If standaloneTest() Then
                 dst3 = task.redColor.dst2.Clone
-                For Each rc In task.fless.rcList
+                For Each rc In fLess.rcList
                     If rc.ID = 0 Then Continue For
                     DrawTour(dst3(rc.rect), rc.contoursEx, task.highlight, task.lineWidth)
                 Next
@@ -996,7 +996,7 @@ Namespace VBClasses
             Dim rcOwner(task.redColor.rcList.Count - 1) As Integer
             Dim histArray() As Single = Nothing
 
-            For Each rc In task.fless.rcList
+            For Each rc In fLess.rcList
                 If rc.ID = 0 Then Continue For
 
                 CalcHist({task.redColor.rcMap(rc.rect)}, {0}, rc.mask, histogram, 1, {task.redColor.rcList.Count}, ranges)
@@ -1008,7 +1008,7 @@ Namespace VBClasses
             Next
 
             rcMap.SetTo(0)
-            For Each rc In task.fless.rcList
+            For Each rc In fLess.rcList
                 If rc.ID = 0 Then Continue For
                 For i = 1 To task.redColor.rcList.Count - 1
                     If rcOwner(i) = 0 Then Continue For
@@ -1023,7 +1023,7 @@ Namespace VBClasses
             ' update all the rc.mask's with the merged cells.
             rcList.Clear()
             rcList.Add(New rcData) ' placeholder for zero...
-            For Each rc In task.fless.rcList
+            For Each rc In fLess.rcList
                 If rc.ID = 0 Then Continue For
                 InRange(rcMap(rc.rect), rc.ID, rc.ID, rc.mask)
                 rc.contour = ContourBuild(rc.mask, cv.ContourApproximationModes.ApproxSimple)
@@ -1228,7 +1228,7 @@ Namespace VBClasses
             rcList.Add(New rcData)
             For Each rc In sortList.Values
                 rc.index = rcList.Count
-                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rcList.Add(rc)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
                 rcIndex(rc.rect).SetTo(rc.index, rc.mask)

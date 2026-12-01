@@ -97,7 +97,7 @@ Namespace VBClasses
                 rc.index = rcList.Count
                 rcList.Add(rc)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
-                If rcList.Count >= task.fless.rcList.Count Then Exit For
+                If rcList.Count >= fLess.rcList.Count Then Exit For
             Next
             labels(2) = CStr(rcList.Count) + " cells shown with average depth."
             rcMap.SetTo(0, task.noDepthMask)
@@ -138,7 +138,7 @@ Namespace VBClasses
 
             rcList.Clear()
             For Each rc In redCore.rcList
-                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rc.index = rcList.Count
                 rcList.Add(rc)
             Next
@@ -228,7 +228,7 @@ Namespace VBClasses
             For Each rc In redCore.rcList
                 If rc.age = 1 Then unMatched += 1 Else matchCount += 1
                 matchAverage += rc.age
-                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rc.index = rcList.Count
                 If rc.pixels < task.minCellSize Then Continue For
                 rcList.Add(rc)
@@ -478,7 +478,7 @@ Namespace VBClasses
                 rc.index = rcList.Count
                 Dim pt = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.inverseM)
                 pt = validatePoint(pt)
-                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(pt.Y, pt.X)
+                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(pt.Y, pt.X)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
                 rc.pixels = CountNonZero(rc.mask)
                 rcList.Add(rc)
@@ -555,14 +555,14 @@ Namespace VBClasses
                     rcMap.SetTo(0)
                     facetList = Delaunay_Basics.buildFacets(ptList)
                     For i = 0 To facetList.Count - 1
-                        Dim index = task.fless.delaunayFless.rcMap.Get(Of Byte)(ptList(i).Y, ptList(i).X)
+                        Dim index = fLess.delaunayFless.rcMap.Get(Of Byte)(ptList(i).Y, ptList(i).X)
                         FillConvexPoly(rcMap, facetList(i), index, LineTypes.Link4)
                     Next
 
                     For Each rc In redC.rcList
                         If rc.contour.Count = 0 Then Continue For
                         DrawTour(dst2(rc.rect), rc.contoursEx, task.scalarColors(rc.ID), -1)
-                        rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                        rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                         DrawTour(rcMap(rc.rect), rc.contoursEx, rc.ID, -1)
                         DrawTour(dst2(rc.rect), rc.contoursEx, black, task.lineWidth)
                     Next

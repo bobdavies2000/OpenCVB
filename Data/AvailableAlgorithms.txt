@@ -205,11 +205,9 @@ Feature_TrackerRect
 Feature_WarpAlign
 Feature_WithRotation
 FeatureLess_Basics
-FeatureLess_DisectHLine
 FeatureLess_Disection
 FeatureLess_DisectionOriginal
 FeatureLess_DisectionPlane
-FeatureLess_DisectVLine
 FeatureLess_Gravity
 FeatureLess_Matching
 FeatureLess_Ordered

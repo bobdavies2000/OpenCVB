@@ -82,7 +82,7 @@ Namespace VBClasses
             rcList.Add(New rcData)
             For Each rc In sortList.Values
                 rc.index = rcList.Count
-                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rcList.Add(rc)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
                 rcIndex(rc.rect).SetTo(rc.index, rc.mask)
@@ -242,7 +242,7 @@ Namespace VBClasses
             If standalone Then SetTrueText(RedColor_Basics.indexClick(rcList, rcIndex), 3)
 
             labels(2) = CStr(sortList.Count) + " cells found."
-            labels(3) = CStr(task.fless.rcList.Count) + " cell classes.  CV_8U version of dst2 with cell ID's."
+            labels(3) = CStr(fLess.rcList.Count) + " cell classes.  CV_8U version of dst2 with cell ID's."
             If rcList.Count > 255 Then
                 SetTrueText("Flood_RectMats needs to increase the minimum cell size - too many to fit in CV_8U!", 3)
             End If
@@ -283,7 +283,7 @@ Namespace VBClasses
 
                         If count > task.minCellSize Then
                             Dim rc = New rcData(src(rect), rect, index) With {.ID = index, .index = index}
-                            Dim ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                            Dim ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                             mask(rect).SetTo(ID, rc.mask)
                             rc.ID = ID
                             If updateAge Then rc.age = 2
@@ -359,13 +359,13 @@ Namespace VBClasses
             If floodMask IsNot Nothing Then mask.SetTo(0, floodMask)
             dst3 = mask.Clone
 
-            Dim ranges() As Rangef = {New Rangef(0, task.fless.delaunayFless.ptList.Count)}
+            Dim ranges() As Rangef = {New Rangef(0, fLess.delaunayFless.ptList.Count)}
             Dim histogram As New Mat
             Dim histArray() As Single = Nothing
             Dim colorList As New List(Of rcData)
             Dim matches As Integer
-            If task.fless.delaunayFless.ptList.Count > 0 Then
-                With task.fless.delaunayFless
+            If fLess.delaunayFless.ptList.Count > 0 Then
+                With fLess.delaunayFless
                     For Each rc In sortList.Values
                         Dim motionFlag = task.motion.motionMask.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                         Dim ID = rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
@@ -598,7 +598,7 @@ Namespace VBClasses
 
             Dim lastList As New List(Of rcData)(task.redColor.rcList)
             dst2 = task.redColor.dst2
-            dst3 = task.fless.delaunayFless.dst2
+            dst3 = fLess.delaunayFless.dst2
             labels(2) = task.redColor.labels(2)
 
             Dim usedList As New SortedList(Of Integer, Byte)(New compareAllowIdenticalInteger)
@@ -641,10 +641,10 @@ Namespace VBClasses
             Dim rect As cv.Rect
             Dim mask = New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
             Dim rectSorted As New SortedList(Of Integer, (count As Integer, r As cv.Rect))(New compareAllowIdenticalInteger)
-            For Each r In task.fless.fLessBricks
+            For Each r In fLess.fLessBricks
                 Dim val = mask(r).Get(Of Byte)(0, 0)
                 If val = 0 Then
-                    Dim index As Integer = task.fless.dst1(r).Get(Of Byte)(0, 0)
+                    Dim index As Integer = fLess.dst1(r).Get(Of Byte)(0, 0)
                     If index > 0 Then
                         Dim flags = FloodFillFlags.FixedRange Or FloodFillFlags.Link4 Or (index << 8)
                         Dim count = FloodFill(src, mask, r.TopLeft, index, rect, 0, 0, flags)
@@ -684,7 +684,7 @@ Namespace VBClasses
             Next
 
             dst2 = ApplyPal(rcMap, 0)
-            dst3 = task.fless.dst2
+            dst3 = fLess.dst2
 
             labels(2) = CStr(rcList.Count) + " cells were identified."
         End Sub
@@ -874,7 +874,7 @@ Namespace VBClasses
 
                         If count > task.minCellSize Then
                             Dim rc = New rcData(src(rect), rect, index) With {.ID = index, .index = index}
-                            Dim ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                            Dim ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                             mask(rect).SetTo(ID, rc.mask)
                             rc.ID = ID
                             sortList.Add(rc.pixels, rc)
@@ -930,15 +930,15 @@ Namespace VBClasses
             Dim rcMapLast = rcMap.Clone
             Dim rcIndexLast = rcIndex.Clone
 
-            Dim ranges() As Rangef = {New Rangef(0, task.fless.delaunayFless.ptList.Count)}
+            Dim ranges() As Rangef = {New Rangef(0, fLess.delaunayFless.ptList.Count)}
             Dim histogram As New Mat
             Dim histArray() As Single = Nothing
             Dim matches As Integer
             rcList.Clear()
             rcMap.SetTo(0)
             rcIndex.SetTo(0)
-            If task.fless.delaunayFless.ptList.Count > 0 Then
-                With task.fless.delaunayFless
+            If fLess.delaunayFless.ptList.Count > 0 Then
+                With fLess.delaunayFless
                     For Each rc In inputList
                         Dim motionFlag = task.motion.motionMask.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X) > 0
                         Dim ID = rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)

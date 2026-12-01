@@ -900,7 +900,7 @@ Namespace VBClasses
 
             Dim buf As New List(Of Vec3f)
             Dim cellCount As Integer
-            For Each rc In task.fless.rcList
+            For Each rc In fLess.rcList
                 If rc.ID = 0 Or rc.rect.Width < 2 Or rc.rect.Height < 2 Then Continue For
                 Dim slot = planeAlg.disect.indexList.IndexOf(rc.ID)
                 Dim band = depthBand(rc, slot)
