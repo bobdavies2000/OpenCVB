@@ -7,7 +7,7 @@ Namespace VBClasses
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public rcIndex As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             desc = "Cursor.ai: Build a RedColor cell for each connected region of a Color8U color class."
         End Sub
         Public Shared Function idClick(rcList As List(Of rcData), rcMap As cv.Mat) As String
@@ -309,7 +309,7 @@ Namespace VBClasses
         Public rcIndex As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public floodMask As cv.Mat
         Public Sub New()
-            If task.fless Is Nothing Then task.fless = New FeatureLess_Basics
+            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             labels(3) = "The highlights are regions too small to be cells (< " + CStr(task.minCellSize) + " pixels."
             desc = "FloodFill cells in the Color8U input and track them if above a minimum size."
         End Sub

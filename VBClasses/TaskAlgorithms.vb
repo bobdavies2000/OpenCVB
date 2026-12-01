@@ -13,7 +13,8 @@ Namespace VBClasses
                                        "IMU_Basics", "Motion_Basics", "HeartBeat_Basics",
                                        "Edge_Basics", "Delaunay_FeatureLess", "FeatureLess_Basics",
                                        "StableDepth_Basics", "StableGray_Basics", "Grid_Basics",
-                                       "Filter_Basics", "LeftRight_Brightness", "SteadyCam_Basics"})
+                                       "Filter_Basics", "LeftRight_Brightness", "RedColor_Basics",
+                                       "RedCloud_Basics", "SteadyCam_Basics"})
         Public Sub New()
             task.heartBeats = New HeartBeat_Basics
             task.colorizer = New DepthColorizer_Basics
@@ -38,6 +39,12 @@ Namespace VBClasses
             task.steadyCam = New SteadyCam_Basics
 
             HeartBeat_Basics.setHeartBeat()
+        End Sub
+        Public Shared Sub addAlgorithm(algName As String)
+            Select Case algName
+                Case "FeatureLess_Basics"
+                    task.fless = New FeatureLess_Basics
+            End Select
         End Sub
         Public Shared Sub RunTaskAlgorithms()
             If task.stableGray Is Nothing AndAlso task.gOptions.stableDepthRGB.Checked Then

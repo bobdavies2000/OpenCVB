@@ -116,7 +116,8 @@ Namespace VBClasses
 
 
 
-            If task.cpu.displayObjectName <> displayObject.traceName And task.cpu.displayObjectIndex >= 0 Then
+            If task.cpu.displayObjectName <> displayObject.traceName And task.cpu.displayObjectIndex >= 0 And
+                task.cpu.displayObjectIndex < cpu.activeObjects.Count Then
                 displayObject = cpu.activeObjects(task.cpu.displayObjectIndex)
             End If
 
@@ -167,7 +168,7 @@ Namespace VBClasses
             If task.gOptions.showMyDst0.Checked = False Then task.labels(0) = task.resolutionDetails
             If task.gOptions.showMyDst1.Checked = False Then task.labels(1) = task.depthAndDepthRange.Replace(vbCrLf, "")
         End Sub
-        Private Sub pixelViewerOrGIFProcessing(src As Mat, dst1 As Mat, dst2 As Mat, dst3 As Mat)
+        Private Shared Sub pixelViewerOrGIFProcessing(src As Mat, dst1 As Mat, dst2 As Mat, dst3 As Mat)
             If task.pixelViewerOn Then
                 If task.PixelViewer IsNot Nothing Then
                     task.PixelViewer.viewerForm.Visible = True

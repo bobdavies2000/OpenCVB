@@ -667,46 +667,6 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedCloud_CellHistogram : Inherits TaskParent
-        Dim redC As New RedCloud_Basics
-        Dim redColor As New RedColor_Basics
-        Public Sub New()
-            desc = "Display the histogram of the RedCloud cells."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            If heartbeatLTX() Then
-                redColor.Run(src)
-
-                redC.Run(src)
-                labels(2) = redC.labels(2)
-
-                Dim depths As New List(Of Single)
-                For Each rc In redC.rcList
-                    depths.Add(rc.depthAvg)
-                Next
-
-                Dim maxval = depths.Max
-                Static maxDepth = Math.Ceiling(maxval)
-                maxDepth = Math.Ceiling(maxval)
-                For Each rc In redC.rcList
-                    rc.ID = Math.Floor(task.histogramBins * rc.depthAvg / maxDepth)
-                Next
-
-                redC.rcMap.SetTo(0)
-                For Each rc In redC.rcList
-                    If rc.ID = 0 Then Continue For
-                    DrawTour(redC.rcMap(rc.rect), rc.contoursEx, New cv.Scalar(rc.ID), -1)
-                Next
-
-                dst2 = ApplyPal(redC.rcMap, 0)
-            End If
-        End Sub
-    End Class
-
-
-
-
-
     Public Class RedCloud_DepthTiers : Inherits TaskParent
         Public rcMap As cv.Mat
         Public rcList = New List(Of rcData)
@@ -954,7 +914,7 @@ Namespace VBClasses
             task.gOptions.setHistogramBins(100)
             plot.createHistogram = True
             plot.removeZeroEntry = True
-            desc = "Display the histogram of the RedCloud cells."
+            desc = "Display the histogram of the depth values of the RedColor cells."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             dst2 = task.redColor.dst2
@@ -1024,6 +984,46 @@ Namespace VBClasses
             rcListLast = New List(Of rcData)(task.redC.rcList)
             rcMapLast = task.redC.rcMap.Clone
             rcIndexLast = task.redC.rcIndex.Clone
+        End Sub
+    End Class
+
+
+
+
+
+
+    Public Class XR_RedCloud_CellHistogram : Inherits TaskParent
+        Dim redC As New RedCloud_Basics
+        Dim redColor As New RedColor_Basics
+        Public Sub New()
+            desc = "Display the histogram of the RedCloud cells."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            redColor.Run(src)
+
+            redC.Run(src)
+            labels(2) = redC.labels(2)
+
+            Dim depths As New List(Of Single)
+            For Each rc In redC.rcList
+                depths.Add(rc.depthAvg)
+            Next
+
+            Dim maxval = depths.Max
+            Static maxDepth = Math.Ceiling(maxval)
+            maxDepth = Math.Ceiling(maxval)
+            If maxDepth = 0 Then Exit Sub
+            For Each rc In redC.rcList
+                rc.ID = Math.Floor(task.histogramBins * rc.depthAvg / maxDepth)
+            Next
+
+            redC.rcMap.SetTo(0)
+            For Each rc In redC.rcList
+                If rc.ID = 0 Then Continue For
+                DrawTour(redC.rcMap(rc.rect), rc.contoursEx, New cv.Scalar(rc.ID), -1)
+            Next
+
+            dst2 = ApplyPal(redC.rcMap, 0)
         End Sub
     End Class
 End Namespace
