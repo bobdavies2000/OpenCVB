@@ -14,6 +14,7 @@ Namespace VBClasses
             desc = "Use EdgeLines to find edges/lines but without using motionMask directly"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
+            fless.Run(task.gray)
             If src.Channels <> 1 Then src = task.gray
 
             Dim cppData(src.Total - 1) As Byte
@@ -42,7 +43,7 @@ Namespace VBClasses
                 Dim r = ValidateRect(rects(i))
                 Dim mask = rcMap(r)
                 Dim rc = New rcData(mask, r, index) With {.index = rcList.Count}
-                rc.ID = task.fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = fless.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rcList.Add(rc)
                 dst2(rc.rect).SetTo(task.scalarColors(rc.ID), rc.mask)
             Next

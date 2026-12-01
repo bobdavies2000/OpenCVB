@@ -69,12 +69,14 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public prepEdges As New RedPrep_Basics
+        Dim fLess As New FeatureLess_Basics
         Public Sub New()
-            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             task.gOptions.stableDepthRGB.Checked = True
             desc = "Restrict the floodfill for depth data to the featureless regions."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
+            fLess.Run(task.gray)
+
             prepEdges.Run(src)
             dst0 = prepEdges.dst2.Clone
             dst1 = task.depthmask.Clone
@@ -122,13 +124,14 @@ Namespace VBClasses
         Public options As New Options_RedCloud
         Dim reduction As New Reduction_BasicsParmInput
         Public runSelectCell As Boolean = True
+        Dim fLess As New FeatureLess_Basics
         Public Sub New()
-            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             reduction.reductionFactor = 50
             desc = "Build contours for each cell"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
+            fLess.Run(task.gray)
 
             redCore.Run(src)
             labels(3) = redCore.labels(3)
@@ -199,13 +202,14 @@ Namespace VBClasses
         Public options As New Options_RedCloud
         Dim reduction As New Reduction_BasicsParmInput
         Public runSelectCell As Boolean = True
+        Dim fLess As New FeatureLess_Basics
         Public Sub New()
-            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             reduction.reductionFactor = 50
             desc = "Build contours for each cell"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
+            fLess.Run(task.gray)
 
             If task.quarterBeat Then
                 reduction.Run(task.gray)
@@ -426,9 +430,9 @@ Namespace VBClasses
         Public rcMap As New cv.Mat(dst1.Size, MatType.CV_8U, 0)
         Dim rcListLast As New List(Of rcData)
         Public fLessBricks As New List(Of cv.Rect)
+        Dim fLess As New FeatureLess_Basics
         Public Sub New()
             If task.edges Is Nothing Then task.edges = New Edge_Basics
-            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             desc = "Identify regions by depth."
         End Sub
         Public Shared Function MyFinder(myList As List(Of rcData), id As Integer) As rcData
@@ -439,6 +443,8 @@ Namespace VBClasses
             Return Nothing
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
+            fLess.Run(task.gray)
+
             rcListLast = New List(Of rcData)(rcList)
 
             rcMap.SetTo(0)
@@ -521,15 +527,17 @@ Namespace VBClasses
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim ptList As New List(Of cv.Point2f)
         Dim facetList As New List(Of List(Of cv.Point))
+        Dim fLess As New FeatureLess_Basics
         Public Sub New()
             If task.edges Is Nothing Then task.edges = New Edge_Basics
-            If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             task.MaxZmeters = 20
             task.gOptions.stableDepthRGB.Checked = True
             If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
             desc = "Create a Delaunay map using the RedCloud maxDist points."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
+            fLess.Run(task.gray)
+
             Static myHeartBeat As Boolean
             If heartbeatLTX() Then myHeartBeat = True
             If task.almostHeartBeat Or task.firstPass Then

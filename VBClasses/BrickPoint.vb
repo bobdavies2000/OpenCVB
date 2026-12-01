@@ -337,7 +337,7 @@ Namespace VBClasses
             desc = "Compare Contour_Finder to XR_BrickPoint_FeatureLess"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            fLess.Run(src)
+            fLess.Run(task.gray)
 
             contours.Run(src)
             dst2 = ShowAddweighted(contours.dst2, fLess.dst3, labels(2)).Clone

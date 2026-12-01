@@ -601,6 +601,7 @@ Namespace VBClasses
 
     Public Class Delaunay_FeatureLess : Inherits TaskParent
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public rcInput As New List(Of rcData)
         Public ptList As New List(Of cv.Point2f)
         Public ptLatest As New List(Of cv.Point2f)
         Public facetList As New List(Of List(Of cv.Point))
@@ -611,10 +612,15 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             If heartbeatLTX() Or ptList.Count <= 2 Then
-                snapshotList = New List(Of rcData)(task.fless.rcList)
+                If standalone Then
+                    Static fLess As New FeatureLess_Basics
+                    fLess.Run(task.gray)
+                    rcInput = New List(Of rcData)(fLess.rcList)
+                End If
+                snapshotList = New List(Of rcData)(rcInput)
 
                 ptList.Clear()
-                For Each rc In task.fless.rcList
+                For Each rc In rcInput
                     ptList.Add(rc.maxDist)
                 Next
 
@@ -624,7 +630,7 @@ Namespace VBClasses
                     FillConvexPoly(rcMap, facetList(i), i + 1, LineTypes.Link4)
                 Next
 
-                For Each rc In task.fless.rcList
+                For Each rc In rcInput
                     If rc.contour.Count = 0 Then Continue For
                     rc.ID = rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                     DrawTour(rcMap(rc.rect), rc.contour, rc.ID, -1)
@@ -632,7 +638,7 @@ Namespace VBClasses
 
                 dst2 = ApplyPal(rcMap, 0)
 
-                labels(2) = CStr(task.fless.rcList.Count) + " cells in the rcMap"
+                labels(2) = CStr(rcInput.Count) + " cells in the rcMap"
 
                 Dim mm = GetMinMax(rcMap)
                 edges.Run(rcMap * 255 / mm.maxVal)

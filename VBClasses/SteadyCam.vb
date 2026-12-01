@@ -214,14 +214,15 @@ Namespace VBClasses
 
 
     Public Class SteadyCam_MapTest : Inherits TaskParent
+        Dim fLess As New FeatureLess_Basics
         Public Sub New()
-                        If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             labels(2) = "Testing the SteadyCam translation "
             desc = "Testing the steadyCam translation from the current frame to the heartbeat map."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            If heartbeatLTX() Then dst2 = task.fless.delaunayFless.dst2
-            For Each pt In task.fless.delaunayFless.ptList
+            fLess.Run(task.gray)
+            dst2 = fLess.delaunayFless.dst2
+            For Each pt In fLess.delaunayFless.ptList
                 Dim ptx = WarpAffine_Basics.WarpPoint(pt, task.steadyCam.inverseM)
                 ptx = validatePoint(ptx)
                 Circle(dst2, ptx, task.DotSize, black, -1)

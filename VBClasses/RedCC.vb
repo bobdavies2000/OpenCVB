@@ -25,8 +25,8 @@ Namespace VBClasses
         Dim redC As New RedCloud_Basics
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Dim fLess As New FeatureLess_Basics
         Public Sub New()
-                        If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             dst1 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
             desc = "Combine the RedColor_NoDepth1 with the RedCloud_Basics output."
         End Sub
@@ -38,6 +38,8 @@ Namespace VBClasses
             Return Nothing
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
+            fLess.Run(task.gray)
+
             redC.Run(src)
             dst1.SetTo(0)
             For Each rc In redC.rcList
@@ -125,8 +127,8 @@ Namespace VBClasses
         Dim redC As New RedCloud_Basics
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Dim fLess As New FeatureLess_Basics
         Public Sub New()
-                        If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             desc = "Combine the RedColor_NoDepth1 with the RedCloud_Basics output."
         End Sub
         Public Shared Function rcFinder(myList As List(Of rcData), id As Integer) As rcData
@@ -137,6 +139,8 @@ Namespace VBClasses
             Return Nothing
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
+            fLess.Run(task.gray)
+
             redNoDepth.Run(src)
             redC.Run(src)
 
@@ -221,8 +225,8 @@ Namespace VBClasses
         Dim redC As New RedCloud_Basics
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Dim fLess As New FeatureLess_Basics
         Public Sub New()
-                        If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             dst1 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
             desc = "Combine the RedColor_NoDepth1 with the RedCloud_Basics output."
         End Sub
@@ -234,6 +238,8 @@ Namespace VBClasses
             Return Nothing
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
+            fLess.Run(task.gray)
+
             redC.Run(src)
             dst1.SetTo(0)
             For Each rc In redC.rcList
@@ -286,8 +292,8 @@ Namespace VBClasses
         Dim rcListLast As New List(Of rcData)
         Dim rcMapLast As cv.Mat
         Dim rcLists As New List(Of List(Of Integer))
+        Dim fLess As New FeatureLess_Basics
         Public Sub New()
-                        If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
@@ -302,6 +308,8 @@ Namespace VBClasses
             Return Nothing
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
+            fLess.Run(task.gray)
+
             rcListLast = New List(Of rcData)(rcList)
             rcMapLast = rcMap.Clone
 
@@ -403,14 +411,16 @@ Namespace VBClasses
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim rcListLast As New List(Of rcData)
         Dim rcMapLast As cv.Mat
+        Dim fLess As New FeatureLess_Basics
         Public Sub New()
-                        If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
             desc = "Identify each cell using color"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
+            fLess.Run(task.gray)
+
             If heartbeatLTX() Then dst1 = task.fless.delaunayFless.dst2
 
             rcListLast = New List(Of rcData)(rcList)
@@ -949,8 +959,8 @@ Namespace VBClasses
     Public Class RedCC_Core : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Dim fLess As New FeatureLess_Basics
         Public Sub New()
-                        If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
             desc = "Use CalcHist on FeatureLess_Tracker cells to merge Color8U floodfill regions."
         End Sub
@@ -967,6 +977,8 @@ Namespace VBClasses
             Return displayStr
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
+            fLess.Run(task.gray)
+
             Dim lastMap = rcMap.Clone
 
             Dim rc As rcData
@@ -1140,8 +1152,8 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public rcIndex As New Mat(dst2.Size, MatType.CV_8U, 0)
+        Dim fLess As New FeatureLess_Basics
         Public Sub New()
-                        If task.fless Is Nothing Then TaskAlgorithms.addAlgorithm("FeatureLess_Basics")
             desc = "Cursor.ai: Build a RedColor cell for each connected region of a Color8U color class."
         End Sub
         Public Shared Function idClick(rcList As List(Of rcData), rcMap As cv.Mat) As String
@@ -1168,6 +1180,8 @@ Namespace VBClasses
             Return ""
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
+            fLess.Run(task.gray)
+
             If src.Channels <> 1 Then src = task.color8U.dst2
 
             Dim histogram As New Mat
