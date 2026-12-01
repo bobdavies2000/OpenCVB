@@ -8,19 +8,18 @@ Namespace VBClasses
         Dim ranges() As Rangef = {New Rangef(0.1, task.MaxZmeters)}
         Dim contours As New Contour_Core
         Public Sub New()
-            If standalone Then task.gOptions.showMyDst1.Checked = True
             task.gOptions.HistBinBar.Value = classCount
             desc = "Create contours for each depth tier (default is 0.5m)."
         End Sub
-        Public Sub displayCell(rclist As List(Of rcData), rcIndex As cv.Mat)
+        Public Function displayCell(rclist As List(Of rcData), rcIndex As cv.Mat) As Integer
             Static saveClickPoint As cv.Point = task.clickPoint
             If task.mouseClickFlag Then saveClickPoint = task.clickPoint
             Dim id = rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
             Static saveID As Byte = id
-            If id <> saveID Then task.clickPoint = saveClickPoint
             Dim index = rcIndex.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+            If id <> saveID And task.mouseClickFlag = False Then task.clickPoint = saveClickPoint
             task.rcD = Nothing
-            If index < rclist.Count Then
+            If index < rclist.Count And id > 0 Then
                 task.rcD = rclist(index)
                 InRange(contours.rcMap, task.rcD.ID, task.rcD.ID, dst3)
                 task.color.SetTo(white, dst3)
@@ -28,13 +27,19 @@ Namespace VBClasses
                 task.clickPoint = task.rcD.maxDist
                 saveID = id
             End If
-            labels(3) = "The cell with index " + CStr(index) + " is shown below. Above are the cell's details."
-        End Sub
+            If id = 0 Then
+                labels(3) = "Cell with ID = 0 found..."
+                InRange(dst1, 0, 0, dst3)
+            Else
+                labels(3) = "The cell with index " + CStr(index) + " is shown below. Above are the cell's details."
+            End If
+            Return index
+        End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
             If src.Type <> MatType.CV_32F Then src = task.pcSplit(2)
 
             Dim histogram = New Mat(New Size(1, classCount), MatType.CV_32F, 0)
-            For i = 0 To classCount - 1
+            For i = 1 To classCount - 1
                 histogram.Set(Of Single)(0, i, i + 1)
             Next
 
@@ -47,7 +52,8 @@ Namespace VBClasses
             rcIndex = contours.rcIndex
             rcMap = contours.rcMap.Clone
 
-            displayCell(rcList, rcIndex)
+            Dim index = displayCell(rcList, rcIndex)
+            If index = 0 Then dst3.SetTo(0)
 
             labels(2) = "Depth range: 0.1 to " + task.MaxZmeters.ToString(fmt0) + " with " +
                         CStr(classCount) + " depth tiers.  " + CStr(rcList.Count) + " cells found."

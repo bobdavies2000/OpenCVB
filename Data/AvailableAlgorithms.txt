@@ -162,6 +162,7 @@ Edge_DiffZ_CPP
 Edge_EndPoints
 Edge_Laplacian
 Edge_LeftRight
+Edge_RedCloud
 Edge_ResizeAdd
 Edge_RGB
 Edge_Sobel

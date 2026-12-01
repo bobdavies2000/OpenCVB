@@ -1755,4 +1755,31 @@ Namespace VBClasses
             labels(3) = CStr(ptList.Count) + " end points found"
         End Sub
     End Class
+
+
+
+
+
+    Public Class Edge_RedCloud : Inherits TaskParent
+        Public Sub New()
+            If task.redC Is Nothing Then task.redC = New RedCloud_Basics
+            labels(3) = "CV_8U image of edges in the rcList."
+            dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
+            dst2 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+            dst3 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+            desc = "Get the edges from the RedCloud output"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            dst1 = dst2.Clone
+
+            dst2.SetTo(0)
+            For Each rc In task.redC.rcList
+                DrawTour(dst2, rc.contour, white, task.lineWidth)
+            Next
+
+            dst3.SetTo(0)
+            dst3 = dst2 And dst1
+            labels(2) = task.redC.labels(2)
+        End Sub
+    End Class
 End Namespace
