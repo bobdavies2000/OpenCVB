@@ -82,7 +82,7 @@ Namespace VBClasses
             rcList.Add(New rcData)
             For Each rc In sortList.Values
                 rc.index = rcList.Count
-                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rcList.Add(rc)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
                 rcIndex(rc.rect).SetTo(rc.index, rc.mask)
@@ -283,7 +283,7 @@ Namespace VBClasses
 
                         If count > task.minCellSize Then
                             Dim rc = New rcData(src(rect), rect, index) With {.ID = index, .index = index}
-                            Dim ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                            Dim ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                             mask(rect).SetTo(ID, rc.mask)
                             rc.ID = ID
                             If updateAge Then rc.age = 2
@@ -874,7 +874,7 @@ Namespace VBClasses
 
                         If count > task.minCellSize Then
                             Dim rc = New rcData(src(rect), rect, index) With {.ID = index, .index = index}
-                            Dim ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                            Dim ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                             mask(rect).SetTo(ID, rc.mask)
                             rc.ID = ID
                             sortList.Add(rc.pixels, rc)

@@ -62,7 +62,6 @@ Namespace VBClasses
         Dim indexList As New List(Of Integer)
         Public delaunay As New Delaunay_Basics
         Public Sub New()
-            delaunay.useFeatures = True
             desc = "Use M in SteadyCam_Basics to track points."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)

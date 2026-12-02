@@ -98,7 +98,7 @@ Namespace VBClasses
             rcList.Clear()
             rcList.Add(New rcData)
             For Each rc In tmpList
-                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rc.index = rcList.Count
                 rcList.Add(rc)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
@@ -156,7 +156,7 @@ Namespace VBClasses
 
             Dim rcSorted As New List(Of rcData)(sortList.Values)
             For Each rc In sortList.Values
-                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rc.index = rcSorted.Count
                 rcSorted.Add(rc)
             Next
@@ -193,7 +193,7 @@ Namespace VBClasses
             For Each rc In sortList.Values
                 If rc.index < 0 Then Continue For
                 rc.index = rcList.Count
-                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rcList.Add(rc)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
             Next
@@ -262,7 +262,7 @@ Namespace VBClasses
             rcList.Clear()
             rcList.Add(New rcData)
             For Each rc In sortList.Values
-                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rc.index = rcList.Count
                 rcList.Add(rc)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
@@ -319,7 +319,7 @@ Namespace VBClasses
             Next
 
             For Each rc In task.redColor.rcList
-                Dim id = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                Dim id = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 If id < rcLists.Count Then rcLists(id).Add(rc.index)
             Next
 
@@ -363,9 +363,9 @@ Namespace VBClasses
                         End If
                     End If
 
-                    Dim idLast = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                    Dim idLast = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                     If idLast = rc.ID Then
-                        Dim val2 = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDStable.Y, rc.maxDStable.X)
+                        Dim val2 = task.dReference.dst2.Get(Of Byte)(rc.maxDStable.Y, rc.maxDStable.X)
                         If val2 <> idLast Then rc.maxDStable = rc.maxDist
                         rc.age = rcLast.age + 1
                         If rc.age >= 1000 Then rc.age = 10
@@ -433,7 +433,7 @@ Namespace VBClasses
             For Each rc In task.redColor.rcList
                 Dim ptx = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.M)
                 ptx = validatePoint(ptx)
-                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
 
                 Line(dst3, rc.maxDist, ptx, white, task.lineWidth)
                 rcList.Add(rc)
@@ -1228,7 +1228,7 @@ Namespace VBClasses
             rcList.Add(New rcData)
             For Each rc In sortList.Values
                 rc.index = rcList.Count
-                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rcList.Add(rc)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
                 rcIndex(rc.rect).SetTo(rc.index, rc.mask)

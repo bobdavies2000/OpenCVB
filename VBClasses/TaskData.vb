@@ -87,6 +87,7 @@ Namespace VBClasses
         Public imuBasics As IMU_Basics
         Public leftRightBrightness As LeftRight_Brightness
         Public lines As Line_Basics
+        Public dReference As Grid_ReferenceMap
 
         Public motion As Motion_Basics
         Public colorizer As DepthColorizer_Basics
@@ -130,7 +131,6 @@ Namespace VBClasses
         Public gridROIclicked As Integer
         Public depthDiffMeters As Single ' bricks > than this value are depth edges - in meters
         Public quads(3) As cv.Rect
-
 
         Public lowResColor As New Mat
         Public lowResDepth As New Mat

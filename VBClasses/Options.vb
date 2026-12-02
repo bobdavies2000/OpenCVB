@@ -7494,12 +7494,22 @@ Namespace VBClasses
         Public resyncThreshold As Double = 0.95
         Public agastThreshold As Integer = 20
         Public pixelThreshold As Integer = 8
-        Public minDistance As Integer = 25
+        Public minDistance As Integer
         Public Sub New()
             If sliders.Setup(traceName) Then
                 If task.cols <= 336 Then minDistance = 10 ' small image, small distances
-                sliders.setupTrackBar("blockSize", 0, 100, blockSize)
-                sliders.setupTrackBar("Min Distance", 0, 100, minDistance)
+                Select Case task.cols
+                    Case 1920, 960, 1280
+                        minDistance = 100
+                    Case 672, 640
+                        minDistance = 50
+                    Case 480
+                        minDistance = 30
+                    Case Else
+                        minDistance = 15
+                End Select
+                sliders.setupTrackBar("blockSize", 1, 100, blockSize)
+                sliders.setupTrackBar("Min Distance", 1, 100, minDistance)
                 sliders.setupTrackBar("Depth Difference Threshold (mm)", 1, 1000, 100)
                 sliders.setupTrackBar("Quality Level", 1, 100, quality * 100)
                 sliders.setupTrackBar("k X1000", 1, 1000, k * 1000)
@@ -7512,7 +7522,7 @@ Namespace VBClasses
             resyncThreshold = options.resyncThreshold
             agastThreshold = options.agastThreshold
 
-            Static minSlider = OptionParent.FindSlider("Min Distance")
+            Static distanceSlider = OptionParent.FindSlider("Min Distance")
             Static diffSlider = OptionParent.FindSlider("Depth Difference Threshold (mm)")
             Static qualitySlider = OptionParent.FindSlider("Quality Level")
             Static kSlider = OptionParent.FindSlider("k X1000")
@@ -7525,7 +7535,7 @@ Namespace VBClasses
             pixelThreshold = thresholdSlider.value
 
             task.depthDiffMeters = diffSlider.value / 1000
-            minDistance = minSlider.value
+            minDistance = distanceSlider.value
             blockSize = blockSlider.value
         End Sub
     End Class

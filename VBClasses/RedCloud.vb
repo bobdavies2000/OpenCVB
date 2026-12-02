@@ -138,7 +138,7 @@ Namespace VBClasses
 
             rcList.Clear()
             For Each rc In redCore.rcList
-                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rc.index = rcList.Count
                 rcList.Add(rc)
             Next
@@ -228,7 +228,7 @@ Namespace VBClasses
             For Each rc In redCore.rcList
                 If rc.age = 1 Then unMatched += 1 Else matchCount += 1
                 matchAverage += rc.age
-                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rc.index = rcList.Count
                 If rc.pixels < task.minCellSize Then Continue For
                 rcList.Add(rc)
@@ -478,7 +478,7 @@ Namespace VBClasses
                 rc.index = rcList.Count
                 Dim pt = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.inverseM)
                 pt = validatePoint(pt)
-                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(pt.Y, pt.X)
+                rc.ID = task.dReference.dst2.Get(Of Byte)(pt.Y, pt.X)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
                 rc.pixels = CountNonZero(rc.mask)
                 rcList.Add(rc)
@@ -555,14 +555,14 @@ Namespace VBClasses
                     rcMap.SetTo(0)
                     facetList = Delaunay_Basics.buildFacets(ptList)
                     For i = 0 To facetList.Count - 1
-                        Dim index = fLess.delaunayFless.rcMap.Get(Of Byte)(ptList(i).Y, ptList(i).X)
+                        Dim index = task.dReference.dst2.Get(Of Byte)(ptList(i).Y, ptList(i).X)
                         FillConvexPoly(rcMap, facetList(i), index, LineTypes.Link4)
                     Next
 
                     For Each rc In redC.rcList
                         If rc.contour.Count = 0 Then Continue For
                         DrawTour(dst2(rc.rect), rc.contoursEx, task.scalarColors(rc.ID), -1)
-                        rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                        rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                         DrawTour(rcMap(rc.rect), rc.contoursEx, rc.ID, -1)
                         DrawTour(dst2(rc.rect), rc.contoursEx, black, task.lineWidth)
                     Next
@@ -1278,7 +1278,6 @@ Namespace VBClasses
         Dim diff As New Diff_Basics
         Dim accum As New AddWeighted_Accumulate
         Public Sub New()
-
             desc = "Identify the unstable cells in the RedCloud_CellHistogram"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -1294,6 +1293,70 @@ Namespace VBClasses
 
             Threshold(dst2, dst0, 0, 255, cv.ThresholdTypes.Binary)
             dst3.SetTo(0, dst0)
+        End Sub
+    End Class
+
+
+
+
+    Public Class RedCloud_BasicsNew : Inherits TaskParent
+        Public rcList As New List(Of rcData)
+        Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public rcIndex As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public classCount As Integer = 10 ' can be set externally as well.
+        Dim ranges() As Rangef = {New Rangef(0.1, task.MaxZmeters)}
+        Dim contours As New Contour_Core
+        Dim refer As New Delaunay_ReferenceMap
+        Public Sub New()
+            task.gOptions.HistBinBar.Value = classCount
+            desc = "Create contours for each depth tier (default is 0.5m)."
+        End Sub
+        Public Function displayCell(rclist As List(Of rcData), rcIndex As cv.Mat) As Integer
+            Static saveClickPoint As cv.Point = task.clickPoint
+            If task.mouseClickFlag Then saveClickPoint = task.clickPoint
+            Dim id = rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+            Static saveID As Byte = id
+            Dim index = rcIndex.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+            If id <> saveID And task.mouseClickFlag = False Then task.clickPoint = saveClickPoint
+            task.rcD = Nothing
+            If index < rclist.Count And id > 0 Then
+                task.rcD = rclist(index)
+                InRange(contours.rcMap, task.rcD.ID, task.rcD.ID, dst3)
+                task.color.SetTo(white, dst3)
+                SetTrueText(task.rcD.displayCell, 1)
+                task.clickPoint = task.rcD.maxDist
+                saveID = id
+            End If
+            If id = 0 Then
+                labels(3) = "Cell with ID = 0 found..."
+                InRange(dst1, 0, 0, dst3)
+            Else
+                labels(3) = "The cell with index " + CStr(index) + " is shown below. Above are the cell's details."
+            End If
+            Return index
+        End Function
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If src.Type <> MatType.CV_32F Then src = task.pcSplit(2)
+
+            Dim histogram = New Mat(New Size(1, classCount), MatType.CV_32F, 0)
+            For i = 1 To classCount - 1
+                histogram.Set(Of Single)(0, i, i + 1)
+            Next
+
+            CalcBackProject({src}, {0}, histogram, dst0, ranges)
+            dst0.ConvertTo(dst1, MatType.CV_8U)
+            dst2 = ApplyPal(dst1)
+
+            contours.Run(dst1)
+            rcList = New List(Of rcData)(contours.rcList)
+            rcIndex = contours.rcIndex
+            rcMap = contours.rcMap.Clone
+
+            Dim index = displayCell(rcList, rcIndex)
+            If index = 0 Then dst3.SetTo(0)
+
+            labels(2) = "Depth range: 0.1 to " + task.MaxZmeters.ToString(fmt0) + " with " +
+                        CStr(classCount) + " depth tiers.  " + CStr(rcList.Count) + " cells found."
         End Sub
     End Class
 End Namespace

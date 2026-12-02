@@ -434,4 +434,46 @@ Namespace VBClasses
             Next
         End Sub
     End Class
+
+
+
+
+    Public Class Grid_ReferenceMap : Inherits TaskParent
+        Dim rectList(16 - 1) As cv.Rect
+        Public Sub New()
+            dst2 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+            Dim w = task.workRes.Width \ 4, h = task.workRes.Height \ 4
+
+            rectList(0) = New cv.Rect(0, 0, w, h)
+            rectList(1) = New cv.Rect(w, 0, w, h)
+            rectList(2) = New cv.Rect(w * 2, 0, w, h)
+            rectList(3) = New cv.Rect(w * 3, 0, w, h)
+
+            rectList(4) = New cv.Rect(0, h, w, h)
+            rectList(5) = New cv.Rect(w, h, w, h)
+            rectList(6) = New cv.Rect(w * 2, h, w, h)
+            rectList(7) = New cv.Rect(w * 3, h, w, h)
+
+            rectList(8) = New cv.Rect(0, 2 * h, w, h)
+            rectList(9) = New cv.Rect(w, 2 * h, w, h)
+            rectList(10) = New cv.Rect(w * 2, 2 * h, w, h)
+            rectList(11) = New cv.Rect(w * 3, 2 * h, w, h)
+
+            rectList(12) = New cv.Rect(0, 3 * h, w, h)
+            rectList(13) = New cv.Rect(w, 3 * h, w, h)
+            rectList(14) = New cv.Rect(w * 2, 3 * h, w, h)
+            rectList(15) = New cv.Rect(w * 3, 3 * h, w, h)
+            desc = "Create a reference map for grid-based processing."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If task.optionsChanged Then
+                Dim incr = Math.Floor(255 \ rectList.Length)
+                dst2.SetTo(0)
+                For i = 0 To rectList.Length - 1
+                    dst2(rectList(i)).SetTo(incr * i + 1)
+                Next
+                dst3 = ApplyPal(dst2)
+            End If
+        End Sub
+    End Class
 End Namespace

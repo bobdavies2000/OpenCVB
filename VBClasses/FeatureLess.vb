@@ -2167,7 +2167,7 @@ Namespace VBClasses
                 Dim ptx = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.M)
                 ptx = validatePoint(ptx)
                 Line(dst3, rc.maxDist, ptx, white, task.lineWidth)
-                rc.ID = fLess.delaunayFless.rcMap.Get(Of Byte)(ptx.Y, ptx.X)
+                rc.ID = task.dReference.dst2.Get(Of Byte)(ptx.Y, ptx.X)
                 rcList.Add(rc)
                 dst0(rc.rect).SetTo(rc.ID, rc.mask)
             Next

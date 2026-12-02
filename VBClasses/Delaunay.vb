@@ -4,13 +4,20 @@ Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class Delaunay_Basics : Inherits TaskParent
         Public ptList As New List(Of Point2f)
-        Public useFeatures As Boolean
         Public facetList As New List(Of List(Of cv.Point))
         Public Sub New()
-            If standalone Then useFeatures = True
             dst3 = New Mat(dst2.Size(), MatType.CV_8U, 0)
             desc = "Subdivide an image based on ptList."
         End Sub
+        Public Shared Function featureSamples(src As cv.Mat) As List(Of cv.Point2f)
+            Static feat As New Feature_Basics
+            feat.Run(src)
+            Dim pointList As New List(Of cv.Point2f)
+            For Each pt In feat.ptlist
+                pointList.Add(New cv.Point2f(pt.X, pt.Y))
+            Next
+            Return pointList
+        End Function
         Public Shared Function buildFacets(ptList As List(Of cv.Point2f)) As List(Of List(Of cv.Point))
             Static subdiv As New Subdiv2D
             subdiv.InitDelaunay(New cv.Rect(0, 0, task.workRes.Width, task.workRes.Height))
@@ -32,14 +39,7 @@ Namespace VBClasses
             Return facetList
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
-            If useFeatures Then
-                Static feat As New Feature_Basics
-                feat.Run(src)
-                ptList.Clear()
-                For Each pt In feat.ptlist
-                    ptList.Add(New cv.Point2f(pt.X, pt.Y))
-                Next
-            End If
+            If standalone Then ptList = featureSamples(src)
 
             facetList = buildFacets(ptList)
             For i = 0 To facetList.Count - 1
@@ -606,25 +606,23 @@ Namespace VBClasses
         Public ptLatest As New List(Of cv.Point2f)
         Public facetList As New List(Of List(Of cv.Point))
         Public snapshotList As New List(Of rcData)
-        Dim edges As New Edge_Basics
         Public Sub New()
             desc = "Use the featureless cells to build a map covering the entire image."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             If heartbeatLTX() Or ptList.Count <= 2 Then
-                If standalone Then
-                    Static fLess As New FeatureLess_Basics
-                    fLess.Run(task.gray)
-                    rcInput = New List(Of rcData)(fLess.rcList)
+                ptList = Delaunay_Basics.featureSamples(src)
+
+                If rcInput.Count > 0 Then
+                    snapshotList = New List(Of rcData)(rcInput)
+
+                    ptList.Clear()
+                    For Each rc In rcInput
+                        ptList.Add(rc.maxDist)
+                    Next
+
+                    rcMap.SetTo(0)
                 End If
-                snapshotList = New List(Of rcData)(rcInput)
-
-                ptList.Clear()
-                For Each rc In rcInput
-                    ptList.Add(rc.maxDist)
-                Next
-
-                rcMap.SetTo(0)
                 facetList = Delaunay_Basics.buildFacets(ptList)
                 For i = 0 To facetList.Count - 1
                     FillConvexPoly(rcMap, facetList(i), i + 1, LineTypes.Link4)
@@ -639,16 +637,38 @@ Namespace VBClasses
                 dst2 = ApplyPal(rcMap, 0)
 
                 labels(2) = CStr(rcInput.Count) + " cells in the rcMap"
-
-                Dim mm = GetMinMax(rcMap)
-                edges.Run(rcMap * 255 / mm.maxVal)
-                dst3 = edges.dst2
             End If
 
             ptLatest.Clear()
             For i = 0 To ptList.Count - 1
                 ptLatest.Add(WarpAffine_Basics.WarpPoint(ptList(i), task.steadyCam.M))
             Next
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class Delaunay_ReferenceMap : Inherits TaskParent
+        Dim ptList As New List(Of cv.Point2f)
+        Dim facetList As New List(Of List(Of cv.Point))
+        Public Sub New()
+            dst2 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+            desc = "Run once: Create a map used to connect cells that are close."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If task.optionsChanged Then
+                Dim ptList = Delaunay_Basics.featureSamples(src)
+
+                facetList = Delaunay_Basics.buildFacets(ptList)
+                For i = 0 To ptList.Count - 1
+                    FillConvexPoly(dst2, facetList(i), i + 1, LineTypes.Link4)
+                Next
+
+                dst3 = ApplyPal(dst2)
+                labels(2) = CStr(ptList.Count) + " cells in the reference map"
+            End If
         End Sub
     End Class
 End Namespace
