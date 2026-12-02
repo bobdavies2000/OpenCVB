@@ -1027,4 +1027,273 @@ Namespace VBClasses
             dst2 = ApplyPal(redC.rcMap, 0)
         End Sub
     End Class
+
+
+
+
+
+    Public Class RedCloud_Histogram : Inherits TaskParent
+        Public histogram As New cv.Mat
+        Public sectionMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public ranges As New List(Of Rangef)
+        Public Const sectionCount As Integer = 10
+        Const histBins As Integer = 100
+        Const gapFraction As Single = 0.02F ' bins under this fraction of the peak are empty gaps
+        Dim plotHist As New PlotBar_Basics
+        Private Structure DepthSpan
+            Dim minDepth As Single
+            Dim maxDepth As Single
+            Dim startBin As Integer
+            Dim endBin As Integer
+            Sub New(startBin As Integer, endBin As Integer, minRange As Single, incr As Single)
+                Me.startBin = startBin
+                Me.endBin = endBin
+                minDepth = minRange + startBin * incr
+                maxDepth = minRange + (endBin + 1) * incr
+            End Sub
+        End Structure
+        Public Sub New()
+            plotHist.removeZeroEntry = False
+            plotHist.addLabels = False
+            labels(2) = "Depth divided into X sections"
+            desc = "Cursor.ai: Build a histogram of the depth data and split it into X sections at the largest gaps."
+        End Sub
+        Private Shared Function SmoothHistogram(hist As Single()) As Single()
+            Dim smooth(hist.Length - 1) As Single
+            For i = 0 To hist.Length - 1
+                Dim total = hist(i)
+                Dim n = 1
+                If i > 0 Then
+                    total += hist(i - 1)
+                    n += 1
+                End If
+                If i < hist.Length - 1 Then
+                    total += hist(i + 1)
+                    n += 1
+                End If
+                smooth(i) = total / n
+            Next
+            Return smooth
+        End Function
+        Private Shared Function BuildSpans(smooth As Single(), minRange As Single, incr As Single) As List(Of DepthSpan)
+            Dim spans As New List(Of DepthSpan)
+            Dim peak = smooth.Max()
+            If peak <= 0 Then Return spans
+
+            Dim floor = peak * gapFraction
+            Dim inRun = False
+            Dim runStart = 0
+            For i = 0 To smooth.Length - 1
+                If smooth(i) > floor Then
+                    If Not inRun Then
+                        inRun = True
+                        runStart = i
+                    End If
+                ElseIf inRun Then
+                    spans.Add(New DepthSpan(runStart, i - 1, minRange, incr))
+                    inRun = False
+                End If
+            Next
+            If inRun Then spans.Add(New DepthSpan(runStart, smooth.Length - 1, minRange, incr))
+            If spans.Count = 0 Then spans.Add(New DepthSpan(0, smooth.Length - 1, minRange, incr))
+            Return spans
+        End Function
+        Private Shared Function SplitSpan(span As DepthSpan, smooth As Single(), minRange As Single, incr As Single) As DepthSpan()
+            Dim cutDepth = (span.minDepth + span.maxDepth) / 2
+            Dim bestValley = -1
+            Dim bestScore = 0.0F
+            If span.endBin > span.startBin + 1 Then
+                For b = span.startBin + 1 To span.endBin - 1
+                    Dim leftMax = 0.0F
+                    For j = span.startBin To b - 1
+                        If smooth(j) > leftMax Then leftMax = smooth(j)
+                    Next
+                    Dim rightMax = 0.0F
+                    For j = b + 1 To span.endBin
+                        If smooth(j) > rightMax Then rightMax = smooth(j)
+                    Next
+                    Dim shoulder = Math.Min(leftMax, rightMax)
+                    Dim score = shoulder - smooth(b)
+                    If shoulder > 0 AndAlso score > bestScore AndAlso smooth(b) <= shoulder * 0.75F Then
+                        bestScore = score
+                        bestValley = b
+                    End If
+                Next
+            End If
+            If bestValley >= 0 Then cutDepth = minRange + (bestValley + 0.5F) * incr
+            If cutDepth <= span.minDepth Or cutDepth >= span.maxDepth Then
+                cutDepth = (span.minDepth + span.maxDepth) / 2
+            End If
+
+            Dim cutBin = CInt(Math.Floor((cutDepth - minRange) / incr))
+            If cutBin < span.startBin Then cutBin = span.startBin
+            If cutBin > span.endBin Then cutBin = span.endBin
+
+            Dim left As DepthSpan
+            left.minDepth = span.minDepth
+            left.maxDepth = cutDepth
+            left.startBin = span.startBin
+            left.endBin = Math.Max(span.startBin, cutBin - 1)
+
+            Dim right As DepthSpan
+            right.minDepth = cutDepth
+            right.maxDepth = span.maxDepth
+            right.startBin = Math.Min(span.endBin, cutBin)
+            right.endBin = span.endBin
+            Return {left, right}
+        End Function
+        Private Shared Sub FitToCount(spans As List(Of DepthSpan), smooth As Single(), minRange As Single, incr As Single)
+            While spans.Count > sectionCount
+                Dim best = 0
+                Dim bestGap = Single.MaxValue
+                For i = 0 To spans.Count - 2
+                    Dim gap = spans(i + 1).minDepth - spans(i).maxDepth
+                    If gap < bestGap Then
+                        bestGap = gap
+                        best = i
+                    End If
+                Next
+                Dim merged = spans(best)
+                merged.maxDepth = spans(best + 1).maxDepth
+                merged.endBin = spans(best + 1).endBin
+                spans(best) = merged
+                spans.RemoveAt(best + 1)
+            End While
+
+            Dim guard = 0
+            While spans.Count < sectionCount And guard < sectionCount
+                guard += 1
+                Dim best = -1
+                Dim bestWidth = 0.001F
+                For i = 0 To spans.Count - 1
+                    Dim width = spans(i).maxDepth - spans(i).minDepth
+                    If width > bestWidth Then
+                        bestWidth = width
+                        best = i
+                    End If
+                Next
+                If best < 0 Then Exit While
+                Dim parts = SplitSpan(spans(best), smooth, minRange, incr)
+                spans(best) = parts(0)
+                spans.Insert(best + 1, parts(1))
+            End While
+        End Sub
+        Private Shared Sub CloseGaps(spans As List(Of DepthSpan), minRange As Single, maxRange As Single)
+            If spans.Count = 0 Then Exit Sub
+            Dim first = spans(0)
+            first.minDepth = minRange
+            spans(0) = first
+            For i = 0 To spans.Count - 2
+                Dim mid = (spans(i).maxDepth + spans(i + 1).minDepth) / 2
+                Dim left = spans(i)
+                Dim right = spans(i + 1)
+                left.maxDepth = mid
+                right.minDepth = mid
+                spans(i) = left
+                spans(i + 1) = right
+            Next
+            Dim last = spans(spans.Count - 1)
+            last.maxDepth = maxRange
+            spans(spans.Count - 1) = last
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If src.Type <> MatType.CV_32F Then src = task.pcSplit(2)
+            If src Is Nothing OrElse src.Empty Then Exit Sub
+
+            Dim maxZ = task.MaxZmeters
+            If maxZ <= 0 Then Exit Sub
+
+            ' Keep valid depth, and nothing farther than MaxZmeters.
+            Dim withinMax As New cv.Mat
+            InRange(src, 0, maxZ, withinMax)
+            Dim histMask As New cv.Mat
+            If task.depthmask IsNot Nothing AndAlso task.depthmask.Size = src.Size AndAlso
+                CountNonZero(task.depthmask) > 0 Then
+                BitwiseAnd(task.depthmask, withinMax, histMask)
+            Else
+                InRange(src, 0.001F, maxZ, histMask)
+            End If
+            If CountNonZero(histMask) = 0 Then Exit Sub
+
+            Dim mm = GetMinMax(src, histMask)
+            Dim minRange = CSng(mm.minVal)
+            Dim maxRange = CSng(Math.Min(mm.maxVal, CDbl(maxZ)))
+            If Single.IsNaN(minRange) OrElse Single.IsInfinity(minRange) Then Exit Sub
+            If Single.IsNaN(maxRange) OrElse Single.IsInfinity(maxRange) Then Exit Sub
+            If minRange >= maxZ OrElse maxRange - minRange < 0.001F Then Exit Sub
+
+            Dim incr = (maxRange - minRange) / histBins
+            CalcHist({src}, {0}, histMask, histogram, 1, {histBins}, {New Rangef(minRange, maxRange)})
+
+            Dim histArray(histBins - 1) As Single
+            histogram.GetArray(Of Single)(histArray)
+            Dim smooth = SmoothHistogram(histArray)
+            Dim spans = BuildSpans(smooth, minRange, incr)
+            If spans.Count = 0 Then Exit Sub
+            FitToCount(spans, smooth, minRange, incr)
+            CloseGaps(spans, minRange, maxRange)
+
+            ranges.Clear()
+            sectionMap.SetTo(0)
+            strOut = "Depth sections in meters" + vbCrLf
+            For i = 0 To spans.Count - 1
+                ranges.Add(New Rangef(spans(i).minDepth, spans(i).maxDepth))
+                Dim mask As New cv.Mat
+                InRange(src, spans(i).minDepth, spans(i).maxDepth, mask)
+                sectionMap.SetTo(i + 1, mask)
+                strOut += CStr(i + 1).PadLeft(2) + "  " + spans(i).minDepth.ToString(fmt2) + "m to " +
+                          spans(i).maxDepth.ToString(fmt2) + "m" + vbCrLf
+            Next
+            If task.noDepthMask IsNot Nothing AndAlso task.noDepthMask.Size = sectionMap.Size Then
+                sectionMap.SetTo(0, task.noDepthMask)
+            End If
+            dst2 = ApplyPal(sectionMap, 0)
+            SetTrueText(strOut, 1)
+
+            plotHist.Run(histogram)
+            dst3 = plotHist.dst2.Clone()
+            Dim depthSpan = maxRange - minRange
+            For i = 0 To spans.Count - 2
+                Dim x = CInt(dst3.Width * (spans(i).maxDepth - minRange) / depthSpan)
+                x = Math.Max(0, Math.Min(dst3.Width - 1, x))
+                Line(dst3, New cv.Point(x, 0), New cv.Point(x, dst3.Height), yellow, task.lineWidth)
+            Next
+            For i = 0 To spans.Count - 1
+                Dim x0 = CInt(dst3.Width * (spans(i).minDepth - minRange) / depthSpan)
+                Dim x1 = CInt(dst3.Width * (spans(i).maxDepth - minRange) / depthSpan)
+                If x1 - x0 > 14 Then SetTrueText(CStr(i + 1), New cv.Point(Math.Max(0, x0 + 2), 4), 3)
+            Next
+
+            labels(2) = CStr(spans.Count) + " depth sections split at the largest histogram gaps"
+            labels(3) = "Depth histogram " + minRange.ToString(fmt2) + "m to " + maxRange.ToString(fmt2) +
+                        "m. Yellow lines are the section boundaries."
+        End Sub
+    End Class
+
+
+
+
+    Public Class RedCloud_Instability : Inherits TaskParent
+        Dim redC As New RedCloud_CellHistogram
+        Dim diff As New Diff_Basics
+        Dim accum As New AddWeighted_Accumulate
+        Public Sub New()
+
+            desc = "Identify the unstable cells in the RedCloud_CellHistogram"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            redC.Run(src)
+            dst3 = redC.dst2
+            labels(3) = redC.labels(2)
+
+            CvtColor(redC.dst2, dst1, cv.ColorConversionCodes.BGR2GRAY)
+            diff.Run(dst1)
+
+            accum.Run(diff.dst2)
+            dst2 = accum.dst2
+
+            Threshold(dst2, dst0, 0, 255, cv.ThresholdTypes.Binary)
+            dst3.SetTo(0, dst0)
+        End Sub
+    End Class
 End Namespace

@@ -3,17 +3,19 @@ Namespace VBClasses
     Public Class FeatureLess_Basics : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst1.Size, MatType.CV_8U, 0)
-        Dim rcListLast As New List(Of rcData)
         Public fLessBricks As New List(Of cv.Rect)
         Public delaunayFless As New Delaunay_FeatureLess
         Dim edges As New Edge_Sobel
         Public Sub New()
             desc = "Identify featureless regions."
         End Sub
-        Public Shared Function MyFinder(myList As List(Of rcData), id As Integer) As rcData
+        Public Shared Function MyFinder(rcList As List(Of rcData), id As Integer) As rcData
             If id = 0 Then Return Nothing
-            For Each rc In myList
-                If rc.ID = id Then Return myList(rc.index)
+
+            For Each rc In rcList
+                If rc.ID = id and rc.index < rcList.Count Then
+                    Return rcList(rc.index)
+                End If
             Next
             Return Nothing
         End Function
@@ -22,7 +24,8 @@ Namespace VBClasses
             delaunayFless.Run(src)
             edges.Run(src)
 
-            rcListLast = New List(Of rcData)(rcList)
+            Dim rcListLast = New List(Of rcData)(rcList)
+            Dim rcmapLast = rcMap.Clone
 
             rcMap.SetTo(0)
             fLessBricks.Clear()
@@ -53,33 +56,37 @@ Namespace VBClasses
             rcList.Clear()
             rcList.Add(New rcData) ' placeholder for zero...
             rcMap.SetTo(0)
+            Dim usedList As New List(Of Integer)
             For Each rc In sortList.Values
                 rc.index = rcList.Count
-                Dim pt = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.inverseM)
-                pt = validatePoint(pt)
-                rc.ID = delaunayFless.rcMap.Get(Of Byte)(pt.Y, pt.X)
+                rc.ID = rcmapLast.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                If rc.ID = 0 Or heartbeatX() Then rc.ID = rc.index
+                If usedList.Contains(rc.ID) Then rc.ID = (rc.ID + rcListLast.Count) Mod 255
+                usedList.Add(rc.ID)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
                 rc.pixels = CountNonZero(rc.mask)
                 rcList.Add(rc)
             Next
 
-            For Each rc In rcList
-                If rc.index = 0 Then Continue For
+            Dim tmpList = New List(Of rcData)(rcList)
+            rcList.Clear()
+            For Each rc In tmpList
                 If rc.motionPixels = 0 Then
                     Dim rclast = MyFinder(rcListLast, rc.ID)
                     If rclast IsNot Nothing Then
-                        rc.age = rclast.age + 1
+                        rc = rclast
+                        rc.age += 1
                         If rc.age >= 1000 Then rc.age = 10
-                        rc.maxDStable = rclast.maxDStable
                     End If
                 End If
+                rcList.Add(rc)
             Next
 
             dst2 = ApplyPal(rcMap, 0)
 
             For Each rc In rcList
                 If rc.index = 0 Then Continue For
-                SetTrueText(CStr(rc.ID), rc.maxDist)
+                SetTrueText(CStr(rc.ID), rc.maxDStable)
             Next
 
             Dim rcNext = MyFinder(rcList, rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X))

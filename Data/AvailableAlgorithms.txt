@@ -626,7 +626,9 @@ RedCloud_Contours1
 RedCloud_Core
 RedCloud_DepthTiers
 RedCloud_Features
+RedCloud_Histogram
 RedCloud_Identify
+RedCloud_Instability
 RedColor_Basics
 RedColor_BasicsMerge
 RedColor_Consolidate
