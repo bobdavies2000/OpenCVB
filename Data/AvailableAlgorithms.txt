@@ -634,6 +634,7 @@ RedCloud_Identify
 RedCloud_Instability
 RedColor_Basics
 RedColor_BasicsMerge
+RedColor_Color8U
 RedColor_Consolidate
 RedColor_DepthBoundaries
 RedColor_FloodMask
