@@ -293,6 +293,7 @@ Namespace VBClasses
         Dim rcMapLast As cv.Mat
         Dim rcLists As New List(Of List(Of Integer))
         Dim fLess As New FeatureLess_Basics
+        Dim delaunayFless As New Delaunay_FeatureLess
         Public Sub New()
             If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
@@ -309,6 +310,7 @@ Namespace VBClasses
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
             fLess.Run(task.gray)
+            delaunayFless.Run(src)
 
             rcListLast = New List(Of rcData)(rcList)
             rcMapLast = rcMap.Clone
@@ -354,7 +356,7 @@ Namespace VBClasses
                 rc.index = rcList.Count
                 Dim rcLast = rcFinder(rcListLast, rc.ID)
                 If rcLast IsNot Nothing Then
-                    Dim rcSnap = rcFinder(fLess.delaunayFless.snapshotList, rc.ID)
+                    Dim rcSnap = rcFinder(delaunayFless.snapshotList, rc.ID)
                     If rcSnap IsNot Nothing Then
                         Dim ptx = WarpAffine_Basics.WarpPoint(rcSnap.maxDStable, task.steadyCam.inverseM)
                         If ptx = validatePoint(ptx) Then
@@ -378,7 +380,7 @@ Namespace VBClasses
 
             dst2 = ApplyPal(rcMap, 0)
 
-            For Each rc In fLess.delaunayFless.snapshotList
+            For Each rc In delaunayFless.snapshotList
                 Dim pt = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.inverseM)
                 Circle(dst2, pt, task.DotSize + 2, black, -1)
                 Circle(dst2, pt, task.DotSize, task.highlight, -1)
@@ -421,7 +423,7 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             fLess.Run(task.gray)
 
-            If heartbeatLTX() Then dst1 = fLess.delaunayFless.dst2
+            If heartbeatLTX() Then dst1 = task.dReference.dst2
 
             rcListLast = New List(Of rcData)(rcList)
             rcMapLast = rcMap.Clone

@@ -1480,8 +1480,10 @@ Namespace VBClasses
 
             For Each rc In rcList
                 If rc.ID = 0 Then Continue For
-                rc.ID = knn.result(rc.index, 0)
-                SetTrueText(CStr(rc.ID), rc.maxDist)
+                If rc.index < knn.result.GetUpperBound(0) Then
+                    rc.ID = knn.result(rc.index, 0)
+                    SetTrueText(CStr(rc.ID), rc.maxDist)
+                End If
             Next
         End Sub
     End Class
@@ -2174,7 +2176,7 @@ Namespace VBClasses
 
             dst2 = ApplyPal(dst0, 0)
 
-            WarpAffine(fLess.delaunayFless.dst2, dst3, task.steadyCam.M, src.Size, InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(0))
+            WarpAffine(task.dReference.dst2, dst3, task.steadyCam.M, src.Size, InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(0))
 
             labels(2) = CStr(task.redColor.rcList.Count) + " were mapped to " + CStr(fLess.delaunayFless.ptList.Count) + " cells"
             labels(3) = CStr(task.redColor.rcList.Count) + " cells were found"
@@ -2246,7 +2248,7 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             fLess.Run(task.gray)
 
-            dst1 = fLess.delaunayFless.dst2
+            dst1 = task.dReference.dst2
             If fLess.rcList.Count = 0 Then Exit Sub
 
             If task.heartBeatLT Or fLess.delaunayFless.snapshotList.Count < 2 Then dst3 = fLess.dst3

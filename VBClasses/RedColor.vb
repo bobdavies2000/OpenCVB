@@ -598,7 +598,7 @@ Namespace VBClasses
 
             Dim lastList As New List(Of rcData)(task.redColor.rcList)
             dst2 = task.redColor.dst2
-            dst3 = fLess.delaunayFless.dst2
+            dst3 = task.dReference.dst2
             labels(2) = task.redColor.labels(2)
 
             Dim usedList As New SortedList(Of Integer, Byte)(New compareAllowIdenticalInteger)

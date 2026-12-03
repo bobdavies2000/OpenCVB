@@ -1821,7 +1821,7 @@ Namespace VBClasses
 
                 For Each pt In matchList
                     Dim index = dst0.Get(Of Byte)(pt.Y, pt.X)
-                    Circle(dst1, ptOriginal(index - 1), task.DotSize + 2, task.highlight, -1)
+                    If index < ptOriginal.Count Then Circle(dst1, ptOriginal(index), task.DotSize + 2, task.highlight, -1)
                 Next
             End If
         End Sub

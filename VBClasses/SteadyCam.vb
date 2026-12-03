@@ -221,7 +221,7 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             fLess.Run(task.gray)
-            dst2 = fLess.delaunayFless.dst2
+            dst2 = task.dReference.dst2
             For Each pt In fLess.delaunayFless.ptList
                 Dim ptx = WarpAffine_Basics.WarpPoint(pt, task.steadyCam.inverseM)
                 ptx = validatePoint(ptx)
