@@ -9,8 +9,11 @@ Namespace VBClasses
         Public Sub New()
             desc = "Cursor.ai: Build a RedColor cell for each connected region of a Color8U color class."
         End Sub
-        Public Shared Function idClick(rcList As List(Of rcData), rcMap As cv.Mat) As String
-            Dim rctmp = XR_RedCC_Basics.rcFinder(rcList, rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X))
+        Public Shared Function getRectPlus(rc As rcData) As cv.Rect
+            Return ValidateRect(New cv.Rect(rc.rect.X - 2, rc.rect.Y - 2, rc.rect.Width + 4, rc.rect.Height + 4))
+        End Function
+        Public Shared Function idClick(rcList As List(Of rcData), map As cv.Mat) As String
+            Dim rctmp = XR_RedCC_Basics.rcFinder(rcList, map.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X))
             If rctmp IsNot Nothing Then
                 task.clickPoint = rctmp.maxDist
                 task.rcD = rctmp
@@ -79,7 +82,7 @@ Namespace VBClasses
             rcList.Add(New rcData)
             For Each rc In sortList.Values
                 rc.index = rcList.Count
-                rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = task.color8U.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rcList.Add(rc)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
                 rcIndex(rc.rect).SetTo(rc.index, rc.mask)
@@ -88,10 +91,8 @@ Namespace VBClasses
             dst2 = ApplyPal(rcMap, 0)
             dst3 = rcMap
 
-            If standaloneTest() Then
-                Dim clickText = RedColor_Basics.indexClick(rcList, rcIndex)
-                SetTrueText(clickText, 3)
-            End If
+            strOut = RedColor_Basics.indexClick(rcList, rcIndex)
+            SetTrueText(strOut, 3)
 
             labels(2) = CStr(rcList.Count - 1) + " cells with " + CStr(colorCount) + " Color8U colors."
             labels(3) = task.color8U.labels(3)

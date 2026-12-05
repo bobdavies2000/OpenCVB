@@ -73,11 +73,12 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
 
             If task.rcD Is Nothing Then Exit Sub
             Dim rc = task.rcD
-            Dim rectPlus = ValidateRect(New cv.Rect(rc.rect.X - 1, rc.rect.Y - 1, rc.rect.Width + 2, rc.rect.Height + 2))
-            If rectPlus.Width = 0 Then Exit Sub
+            Dim rectPlus As cv.Rect = RedCloud_Basics.getRectPlus(rc)
 
             dst1(rectPlus).SetTo(0)
             dst1(rc.rect).SetTo(255, rc.mask)
@@ -85,9 +86,6 @@ Namespace VBClasses
             dst1(rc.rect).SetTo(0, rc.mask)
 
             If standaloneTest() Then
-                dst2 = task.redC.dst2
-                labels(2) = task.redC.labels(2)
-
                 dst3.SetTo(0)
                 dst3.SetTo(white, dst1)
             End If
@@ -107,11 +105,12 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
+            dst2 = task.redColor.dst2
+            labels(2) = task.redColor.labels(2)
 
             If task.rcD Is Nothing Then Exit Sub
             Dim rc = task.rcD
-            Dim rectPlus = ValidateRect(New cv.Rect(rc.rect.X - 1, rc.rect.Y - 1, rc.rect.Width + 2, rc.rect.Height + 2))
-            If rectPlus.Width = 0 Then Exit Sub
+            Dim rectPlus As cv.Rect = RedColor_Basics.getRectPlus(rc)
 
             dst1(rectPlus).SetTo(0)
             dst1(rc.rect).SetTo(255, rc.mask)
@@ -119,12 +118,10 @@ Namespace VBClasses
             dst1(rc.rect).SetTo(0, rc.mask)
 
             If standaloneTest() Then
-                dst2 = task.redColor.dst2
-                labels(2) = task.redColor.labels(2)
-
                 dst3.SetTo(0)
                 dst3(rc.rect).SetTo(white, dst1(rc.rect))
                 Rectangle(dst2, rectPlus, task.highlight, task.lineWidth)
+                SetTrueText(task.redColor.strOut, 3)
             End If
         End Sub
     End Class

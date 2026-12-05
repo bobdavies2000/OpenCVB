@@ -82,40 +82,39 @@ Namespace VBClasses
             Dim histarray(0) As Single
             If task.motion.motionSort.Count = 0 Then Exit Sub ' no change!
 
-            Dim newList As New List(Of rcData)
+            Dim newList As New List(Of rcData)({New rcData})
             dst2.SetTo(0)
             If edgeLine.rcList.Count Then
                 Dim ranges1 = New Rangef() {New Rangef(0, edgeLine.rcList.Count)}
-                CalcHist({dst2}, {0}, task.motion.motionMask, histogram,
-                                1, {edgeLine.rcList.Count}, ranges1)
+                CalcHist({dst2}, {0}, task.motion.motionMask, histogram, 1, {edgeLine.rcList.Count}, ranges1)
                 histogram.GetArray(Of Single)(histarray)
 
                 For i = 1 To histarray.Length - 1
                     If histarray(i) = 0 Then
-                        Dim rc = edgeLine.rcList(i - 1)
-                        rc.ID = newList.Count + 1
+                        Dim rc = edgeLine.rcList(i)
+                        rc.index = newList.Count
                         newList.Add(rc)
 
-                        If rc.contour IsNot Nothing Then rcDataDraw(rc)
+                        rcDataDraw(rc)
                     End If
                 Next
             End If
             Dim removed = edgeLine.rcList.Count - newList.Count
+            If removed < 0 Then removed = 0
 
             edgeLine.Run(src)
             If edgeLine.classCount = 0 Then Exit Sub
 
             Dim ranges2 = New Rangef() {New Rangef(0, edgeLine.classCount)}
-            CalcHist({edgeLine.dst2}, {0}, task.motion.motionMask, histogram,
-                            1, {edgeLine.classCount}, ranges2)
+            CalcHist({edgeLine.dst2}, {0}, task.motion.motionMask, histogram, 1, {edgeLine.classCount}, ranges2)
             histogram.GetArray(Of Single)(histarray)
 
             Dim count As Integer
             For Each rc In edgeLine.rcList
-                If rc.ID > 0 And rc.ID < 255 Then
-                    If histarray(rc.ID - 1) > 0 And rc.contour.Count > 0 Then
+                If rc.index < histarray.Length Then
+                    If histarray(rc.index) > 0 And rc.contour.Count > 0 Then
                         count += 1
-                        rc.ID = newList.Count + 1
+                        rc.index = newList.Count
                         newList.Add(rc)
 
                         rcDataDraw(rc)

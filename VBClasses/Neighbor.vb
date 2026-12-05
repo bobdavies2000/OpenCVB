@@ -22,7 +22,7 @@ Namespace VBClasses
                 Dim histogram As New Mat
                 Dim bins = task.redC.rcList.Count
                 Dim ranges = {New Rangef(0, bins + 1)}
-                Dim rectPlus = ValidateRect(New cv.Rect(rc.rect.X - 1, rc.rect.Y - 1, rc.rect.Width + 2, rc.rect.Height + 2))
+                Dim rectPlus As cv.Rect = RedCloud_Basics.getRectPlus(rc)
                 CalcHist({task.redC.rcMap(rectPlus)}, {0}, dilate.dst1(rectPlus), histogram, 1, {bins}, ranges)
 
                 Dim histArray(bins) As Single
@@ -57,36 +57,38 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
+            dst2 = task.redColor.dst2
+            labels(2) = task.redColor.labels(2)
+            strOut = RedColor_Basics.indexClick(task.redColor.rcList, task.redColor.rcIndex)
+            SetTrueText(strOut, 3)
 
-            If task.rcD IsNot Nothing Then
-                dst1.SetTo(0)
-                dilate.Run(emptyMat) ' task.rcd is the input...
+            If task.rcD Is Nothing Then Exit Sub
+            dst1.SetTo(0)
+            dilate.Run(emptyMat) ' task.rcd is the input...
 
-                Dim rc = task.rcD
-                Dim histogram As New Mat
-                Dim bins = task.redColor.rcList.Count
-                Dim ranges = {New Rangef(0, bins + 1)}
-                Dim rectPlus = ValidateRect(New cv.Rect(rc.rect.X - 1, rc.rect.Y - 1, rc.rect.Width + 2, rc.rect.Height + 2))
-                CalcHist({task.redColor.rcMap(rectPlus)}, {0}, dilate.dst1(rectPlus), histogram, 1, {bins}, ranges)
+            Dim rc = task.rcD
+            Dim histogram As New Mat
+            Dim bins = task.redColor.rcList.Count
+            Dim ranges = {New Rangef(0, bins + 1)}
+            Dim rectPlus As cv.Rect = RedColor_Basics.getRectPlus(rc)
+            CalcHist({task.redColor.rcIndex(rectPlus)}, {0}, dilate.dst1(rectPlus), histogram, 1, {bins}, ranges)
 
-                Dim histArray(bins) As Single
-                histogram.GetArray(Of Single)(histArray)
-                dst1(rc.rect).SetTo(rc.ID, rc.mask)
-                For i = 1 To bins - 1
-                    If histArray(i) > 0 Then
-                        Dim rcNext = task.redColor.rcList(i)
-                        dst1(rcNext.rect).SetTo(rcNext.ID, rcNext.mask)
-                    End If
-                Next
-            End If
+            Dim histArray(bins) As Single
+            histogram.GetArray(Of Single)(histArray)
+            dst1(rc.rect).SetTo(rc.index, rc.mask)
+            For i = 1 To bins - 1
+                If histArray(i) > 0 Then
+                    Dim rcNext = task.redColor.rcList(i)
+                    dst1(rcNext.rect).SetTo(rcNext.index, rcNext.mask)
+                    Exit For
+                End If
+            Next
 
             If standaloneTest() Then
-                Dim clickText = RedColor_Basics.indexClick(task.redColor.rcList, task.redColor.rcIndex)
-                SetTrueText(clickText, 3)
-
-                dst2 = task.redColor.dst2
-                labels(2) = task.redColor.labels(2)
                 dst3 = ApplyPal(dst1, 0)
+                Rectangle(dst2, rectPlus, task.highlight, task.lineWidth)
+                Rectangle(dst3, rectPlus, task.highlight, task.lineWidth)
+                SetTrueText(task.redColor.strOut, 3)
             End If
         End Sub
     End Class

@@ -11,6 +11,9 @@ Namespace VBClasses
             task.gOptions.HistBinBar.Value = classCount
             desc = "Create contours for each depth tier (default is 0.5m)."
         End Sub
+        Public Shared Function getRectPlus(rc As rcData) As cv.Rect
+            Return ValidateRect(New cv.Rect(rc.rect.X - 2, rc.rect.Y - 2, rc.rect.Width + 4, rc.rect.Height + 4))
+        End Function
         Public Function displayCell(rclist As List(Of rcData), rcIndex As cv.Mat) As Integer
             Static saveClickPoint As cv.Point = task.clickPoint
             If task.mouseClickFlag Then saveClickPoint = task.clickPoint
