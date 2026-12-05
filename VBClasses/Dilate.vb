@@ -64,7 +64,7 @@ Namespace VBClasses
 
 
 
-    Public Class Dilate_Mask : Inherits TaskParent
+    Public Class Dilate_MaskDepth : Inherits TaskParent
         Dim options As New Options_Dilate
         Public Sub New()
             If task.redC Is Nothing Then task.redC = New RedCloud_Basics
@@ -76,13 +76,12 @@ Namespace VBClasses
 
             If task.rcD Is Nothing Then Exit Sub
             Dim rc = task.rcD
-            rc.rectPlus = ValidateRect(New cv.Rect(rc.rect.X - 1, rc.rect.Y - 1, rc.rect.Width + 2, rc.rect.Height + 2))
-            If rc.rectPlus.Width = 0 Then Exit Sub
-            task.rcD.rectPlus = rc.rectPlus
+            Dim rectPlus = ValidateRect(New cv.Rect(rc.rect.X - 1, rc.rect.Y - 1, rc.rect.Width + 2, rc.rect.Height + 2))
+            If rectPlus.Width = 0 Then Exit Sub
 
-            dst1(rc.rectPlus).SetTo(0)
+            dst1(rectPlus).SetTo(0)
             dst1(rc.rect).SetTo(255, rc.mask)
-            Cv2.Dilate(dst1(rc.rectPlus), dst1(rc.rectPlus), options.element)
+            Cv2.Dilate(dst1(rectPlus), dst1(rectPlus), options.element)
             dst1(rc.rect).SetTo(0, rc.mask)
 
             If standaloneTest() Then
@@ -91,6 +90,41 @@ Namespace VBClasses
 
                 dst3.SetTo(0)
                 dst3.SetTo(white, dst1)
+            End If
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class Dilate_MaskColor : Inherits TaskParent
+        Dim options As New Options_Dilate
+        Public Sub New()
+            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            dst1 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
+            desc = "Dilate a mask to capture the surrounding pixels."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            options.Run()
+
+            If task.rcD Is Nothing Then Exit Sub
+            Dim rc = task.rcD
+            Dim rectPlus = ValidateRect(New cv.Rect(rc.rect.X - 1, rc.rect.Y - 1, rc.rect.Width + 2, rc.rect.Height + 2))
+            If rectPlus.Width = 0 Then Exit Sub
+
+            dst1(rectPlus).SetTo(0)
+            dst1(rc.rect).SetTo(255, rc.mask)
+            Cv2.Dilate(dst1(rectPlus), dst1(rectPlus), options.element)
+            dst1(rc.rect).SetTo(0, rc.mask)
+
+            If standaloneTest() Then
+                dst2 = task.redColor.dst2
+                labels(2) = task.redColor.labels(2)
+
+                dst3.SetTo(0)
+                dst3(rc.rect).SetTo(white, dst1(rc.rect))
+                Rectangle(dst2, rectPlus, task.highlight, task.lineWidth)
             End If
         End Sub
     End Class

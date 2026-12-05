@@ -126,7 +126,8 @@ Diff_RGBAccum
 Diff_Simple
 Diff_UnstableDepthAndColor
 Dilate_Basics
-Dilate_Mask
+Dilate_MaskColor
+Dilate_MaskDepth
 Disparity_Basics
 Disparity_PlotError
 Distance_Basics
@@ -509,6 +510,7 @@ MSER_Right
 MSER_SyntheticInput
 Neighbor_Basics
 Neighbor_BasicsOld
+Neighbor_Color
 Octree_Basics
 Octree_Rasterize
 OEX_CalcBackProject_Demo1

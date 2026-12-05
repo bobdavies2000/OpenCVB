@@ -316,7 +316,6 @@ Namespace VBClasses
             Public motionPixels As Single
             Public pixels As Integer
             Public rect As New cv.Rect(0, 0, 1, 1)
-            Public rectPlus As cv.Rect
             Public Sub New()
             End Sub
             Public Sub New(_mask As cv.Mat, _rect As cv.Rect, floodVal As Integer)
