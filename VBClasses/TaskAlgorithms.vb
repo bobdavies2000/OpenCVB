@@ -34,7 +34,7 @@ Namespace VBClasses
             task.filterBasics = New Filter_Basics
             task.leftRightBrightness = New LeftRight_Brightness
             task.steadyCam = New SteadyCam_Basics
-            task.dReference = New Grid_ReferenceMap
+            task.dReference = New grid_ReferenceMap
 
             HeartBeat_Basics.setHeartBeat()
         End Sub

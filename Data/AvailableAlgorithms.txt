@@ -280,6 +280,7 @@ GravityRGB_Vertical
 Grid_Basics
 Grid_FPS
 Grid_Rectangles
+Grid_Reference
 Grid_ReferenceMap
 Grid_SquaresOnly
 Grid_ValidateNabeMap

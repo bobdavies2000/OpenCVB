@@ -534,9 +534,9 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             fless.Run(task.gray)
-            CvtColor(fless.dst2, dst2, ColorConversionCodes.BGR2GRAY)
+            dst2 = fless.dst2
             sort.Run(dst2)
-            dst3 = sort.dst2
+            dst3 = sort.dst3
         End Sub
     End Class
 

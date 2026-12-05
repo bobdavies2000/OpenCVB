@@ -27,7 +27,8 @@ Namespace VBClasses
                 InRange(contours.rcMap, task.rcD.ID, task.rcD.ID, dst3)
                 task.color.SetTo(white, dst3)
                 SetTrueText(task.rcD.displayCell, 1)
-                task.clickPoint = task.rcD.maxDist
+                ' task.clickPoint = task.rcD.maxDist
+                strOut = task.rcD.displayCell()
                 saveID = id
             End If
             If id = 0 Then

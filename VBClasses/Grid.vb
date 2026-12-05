@@ -476,4 +476,43 @@ Namespace VBClasses
             End If
         End Sub
     End Class
+
+
+
+
+    Public Class Grid_Reference : Inherits TaskParent
+        Public Sub New()
+            dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_32F)
+            dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_32F)
+            labels(2) = "A reference map that is 1 in the upper left and 255 in the lower right."
+            desc = "Create a reference map left to right and top to bottom."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If task.optionsChanged Then
+                For y = 0 To dst0.Height - 1
+                    dst0.Set(Of Single)(y, 0, y + 1)
+                Next
+                For x = 1 To dst0.Width - 1
+                    dst0.Col(0).CopyTo(dst0.Col(x))
+                Next
+
+                For x = 0 To dst0.Width - 1
+                    dst1.Set(Of Single)(0, x, x + 1)
+                Next
+                For y = 0 To dst1.Height - 1
+                    dst1.Row(0).CopyTo(dst1.Row(y))
+                Next
+
+                dst1 += dst0
+                Normalize(dst1, dst2, 1, 255, cv.NormTypes.MinMax)
+                dst2.ConvertTo(dst2, cv.MatType.CV_8U)
+            End If
+
+            If task.mouseClickFlag Then
+                Dim val = dst2.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+                strOut = CStr(val)
+            End If
+            SetTrueText(strOut, task.clickPoint, 3)
+        End Sub
+    End Class
 End Namespace

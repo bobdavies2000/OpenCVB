@@ -13,33 +13,36 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
 
-            If task.rcD IsNot Nothing Then
-                dst1.SetTo(0)
-                dilate.Run(emptyMat) ' task.rcd is the input...
+            If task.rcD Is Nothing Then Exit Sub
+            dst1.SetTo(0)
+            dilate.Run(emptyMat) ' task.rcd is the input...
 
-                Dim rc = task.rcD
-                Dim histogram As New Mat
-                Dim bins = task.redC.rcList.Count
-                Dim ranges = {New Rangef(0, bins + 1)}
-                Dim rectPlus As cv.Rect = RedCloud_Basics.getRectPlus(rc)
-                CalcHist({task.redC.rcMap(rectPlus)}, {0}, dilate.dst1(rectPlus), histogram, 1, {bins}, ranges)
+            Dim rc = task.rcD
+            Dim histogram As New Mat
+            Dim bins = task.redC.rcList.Count
+            Dim ranges = {New Rangef(0, bins + 1)}
+            Dim rectPlus As cv.Rect = RedCloud_Basics.getRectPlus(rc)
+            CalcHist({task.redC.rcIndex(rectPlus)}, {0}, dilate.dst1(rectPlus), histogram, 1, {bins}, ranges)
 
-                Dim histArray(bins) As Single
-                histogram.GetArray(Of Single)(histArray)
-                dst1(rc.rect).SetTo(rc.ID, rc.mask)
-                For i = 1 To bins - 1
-                    If histArray(i) > 0 Then
-                        Dim rcNext = task.redC.rcList(i)
-                        dst1(rcNext.rect).SetTo(rcNext.ID, rcNext.mask)
-                    End If
-                Next
-            End If
+            Dim histArray(bins) As Single
+            histogram.GetArray(Of Single)(histArray)
+            Debug.WriteLine("-----------------")
+            For i = 1 To bins - 1
+                If histArray(i) > 0 AndAlso i < task.redC.rcList.Count - 1 Then
+                    Dim rcNext = task.redC.rcList(i + 1)
+                    dst1(rcNext.rect).SetTo(rcNext.index, rcNext.mask)
+                    Debug.WriteLine(CStr(rcNext.index) + " and " + CStr(rc.ID))
+                End If
+            Next
 
             If standaloneTest() Then
-                dst2 = task.redC.dst2
-                labels(2) = task.redC.labels(2)
                 dst3 = ApplyPal(dst1, 0)
+                Rectangle(dst2, rectPlus, task.highlight, task.lineWidth)
+                Rectangle(dst3, rectPlus, task.highlight, task.lineWidth)
+                SetTrueText(task.redC.strOut, 3)
             End If
         End Sub
     End Class
@@ -75,12 +78,10 @@ Namespace VBClasses
 
             Dim histArray(bins) As Single
             histogram.GetArray(Of Single)(histArray)
-            dst1(rc.rect).SetTo(rc.index, rc.mask)
             For i = 1 To bins - 1
-                If histArray(i) > 0 Then
-                    Dim rcNext = task.redColor.rcList(i)
+                If histArray(i) > 0 AndAlso i < task.redColor.rcList.Count - 1 Then
+                    Dim rcNext = task.redColor.rcList(i + 1)
                     dst1(rcNext.rect).SetTo(rcNext.index, rcNext.mask)
-                    Exit For
                 End If
             Next
 

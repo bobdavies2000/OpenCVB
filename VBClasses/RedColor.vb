@@ -15,7 +15,7 @@ Namespace VBClasses
         Public Shared Function idClick(rcList As List(Of rcData), map As cv.Mat) As String
             Dim rctmp = XR_RedCC_Basics.rcFinder(rcList, map.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X))
             If rctmp IsNot Nothing Then
-                task.clickPoint = rctmp.maxDist
+                '  task.clickPoint = rctmp.maxDist
                 task.rcD = rctmp
                 ' Rectangle(task.color, task.rcD.rect, task.highlight, task.lineWidth)
                 task.color(task.rcD.rect).SetTo(white, task.rcD.mask)
@@ -89,7 +89,6 @@ Namespace VBClasses
             Next
 
             dst2 = ApplyPal(rcMap, 0)
-            dst3 = rcMap
 
             strOut = RedColor_Basics.indexClick(rcList, rcIndex)
             SetTrueText(strOut, 3)

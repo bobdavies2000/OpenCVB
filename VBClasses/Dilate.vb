@@ -80,10 +80,9 @@ Namespace VBClasses
             Dim rc = task.rcD
             Dim rectPlus As cv.Rect = RedCloud_Basics.getRectPlus(rc)
 
-            dst1(rectPlus).SetTo(0)
+            dst1.SetTo(0)
             dst1(rc.rect).SetTo(255, rc.mask)
             Cv2.Dilate(dst1(rectPlus), dst1(rectPlus), options.element)
-            dst1(rc.rect).SetTo(0, rc.mask)
 
             If standaloneTest() Then
                 dst3.SetTo(0)
@@ -112,15 +111,14 @@ Namespace VBClasses
             Dim rc = task.rcD
             Dim rectPlus As cv.Rect = RedColor_Basics.getRectPlus(rc)
 
-            dst1(rectPlus).SetTo(0)
+            dst1.SetTo(0)
             dst1(rc.rect).SetTo(255, rc.mask)
             Cv2.Dilate(dst1(rectPlus), dst1(rectPlus), options.element)
-            dst1(rc.rect).SetTo(0, rc.mask)
 
             If standaloneTest() Then
                 dst3.SetTo(0)
                 dst3(rc.rect).SetTo(white, dst1(rc.rect))
-                Rectangle(dst2, rectPlus, task.highlight, task.lineWidth)
+                Rectangle(dst3, rectPlus, task.highlight, task.lineWidth)
                 SetTrueText(task.redColor.strOut, 3)
             End If
         End Sub

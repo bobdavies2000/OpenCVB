@@ -358,8 +358,8 @@ Namespace VBClasses
                                         pt = rc.contour((i + 1) Mod count) + rc.rect.TopLeft
                                 End Select
 
-                                pts(j) = pt
-                                vec(j) = task.pointCloud.Get(Of cv.Vec3f)(pt.Y, pt.X)
+                                pts(j) = validatePoint(pt)
+                                vec(j) = task.pointCloud.Get(Of cv.Vec3f)(pts(j).Y, pts(j).X)
                                 If vec(j)(0) = 0 Or vec(j)(1) = 0 Or vec(j)(2) = 0 Then goodDepth = False
                             Next
 
