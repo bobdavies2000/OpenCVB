@@ -510,7 +510,9 @@ MSER_Detect
 MSER_Left
 MSER_Right
 MSER_SyntheticInput
+Neighbor_Basics
 Neighbor_Color
+Neighbor_UpdateAll
 Octree_Basics
 Octree_Rasterize
 OEX_CalcBackProject_Demo1

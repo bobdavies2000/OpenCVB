@@ -2,6 +2,56 @@ Imports OpenCvSharp
 Imports OpenCvSharp.Cv2
 Imports cv = OpenCvSharp
 Namespace VBClasses
+    Public Class Neighbor_Basics : Inherits TaskParent
+        Public rc As rcData
+        Public Sub New()
+            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            labels(3) = "rcData details are for the selected cell only."
+            dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
+            desc = "Limit the definition of neighbor to cells that actually touch."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            dst2 = task.redColor.dst2
+            labels(2) = task.redColor.labels(2)
+            strOut = RedColor_Basics.indexClick(task.redColor.rcList, task.redColor.rcIndex)
+            SetTrueText(strOut, 3)
+
+            If standalone Then rc = task.rcD
+            If rc Is Nothing Then Exit Sub
+
+            Dim histogram As New Mat
+            Dim bins = task.redColor.rcList.Count
+            Dim ranges = {New Rangef(0, bins + 1)} ' range excludes boundaries values.
+            dst1(rc.rect).SetTo(0)
+            DrawTour(dst1(rc.rect), rc.contour, white, task.lineWidth * 2)
+
+            CalcHist({task.redColor.rcIndex(rc.rect)}, {0}, dst1(rc.rect), histogram, 1, {bins}, ranges)
+
+            Dim histArray(bins) As Single
+            histogram.GetArray(Of Single)(histArray)
+            For i = 1 To bins - 1
+                If histArray(i) > 0 Then rc.nabeList.Add(i + 1)
+            Next
+
+            If standaloneTest() Then
+                dst1.SetTo(0)
+                For Each index In rc.nabeList
+                    Dim rcNext = task.redColor.rcList(index)
+                    dst1(rcNext.rect).SetTo(255, rcNext.mask)
+                Next
+
+                dst3.SetTo(0)
+                dst2.CopyTo(dst3, dst1)
+                Rectangle(dst2, rc.rect, task.highlight, task.lineWidth)
+                Rectangle(dst3, rc.rect, task.highlight, task.lineWidth)
+                SetTrueText(task.redColor.strOut, 3)
+            End If
+        End Sub
+    End Class
+
+
+
+
     Public Class Neighbor_Color : Inherits TaskParent
         Dim options As New Options_Dilate
         Dim dilate As New Dilate_Color
@@ -49,7 +99,6 @@ Namespace VBClasses
             End If
         End Sub
     End Class
-
 
 
 
@@ -281,6 +330,37 @@ Namespace VBClasses
                 Rectangle(dst2, rectPlus, task.highlight, task.lineWidth)
                 Rectangle(dst3, rectPlus, task.highlight, task.lineWidth)
                 SetTrueText(task.redC.strOut, 3)
+            End If
+        End Sub
+    End Class
+
+
+
+
+    Public Class Neighbor_UpdateAll : Inherits TaskParent
+        Dim neighbor As New Neighbor_Basics
+        Public Sub New()
+            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
+            labels(3) = "Click on any cell in the lower left to see their neighbors in the lower right."
+            desc = "Update the list of neighbors in rcData"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            dst2 = task.redColor.dst2
+            labels(2) = task.redColor.labels(2)
+
+            For Each rc In task.redColor.rcList
+                neighbor.rc = rc
+                neighbor.Run(emptyMat)
+            Next
+
+            If standalone And task.rcD IsNot Nothing Then
+                If heartbeatLTX() Then dst1.SetTo(0)
+                For Each index In task.rcD.nabeList
+                    Dim rcNext = task.redColor.rcList(index)
+                    dst1(rcNext.rect).SetTo(rcNext.ID, rcNext.mask)
+                Next
+                dst3 = ApplyPal(dst1)
             End If
         End Sub
     End Class

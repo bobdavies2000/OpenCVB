@@ -7,6 +7,7 @@ Namespace VBClasses
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public rcIndex As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public Sub New()
+            labels(1) = "Thin lines are real edges.  Thick lines are the result of gradient shading."
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
             If standalone Then task.gOptions.showMyDst1.Checked = True
             desc = "Cursor.ai: Build a RedColor cell for each connected region of a Color8U color class."

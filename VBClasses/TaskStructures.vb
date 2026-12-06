@@ -314,6 +314,7 @@ Namespace VBClasses
             Public maxDist As New cv.Point
             Public maxDStable As New cv.Point
             Public motionPixels As Single
+            Public nabeList As New List(Of Integer)
             Public pixels As Integer
             Public rect As New cv.Rect(0, 0, 1, 1)
             Public Sub New()
