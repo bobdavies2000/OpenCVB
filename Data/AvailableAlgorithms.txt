@@ -126,6 +126,7 @@ Diff_RGBAccum
 Diff_Simple
 Diff_UnstableDepthAndColor
 Dilate_Basics
+Dilate_Color
 Dilate_MaskColor
 Dilate_MaskDepth
 Disparity_Basics
@@ -509,8 +510,6 @@ MSER_Detect
 MSER_Left
 MSER_Right
 MSER_SyntheticInput
-Neighbor_Basics
-Neighbor_BasicsOld
 Neighbor_Color
 Octree_Basics
 Octree_Rasterize
@@ -1532,6 +1531,11 @@ XR_MSER_ReducedRGB
 XR_MSER_ROI
 XR_MSER_TestExample
 XR_MSER_TestSynthetic
+XR_Neighbor_Basics
+XR_Neighbor_BasicsRect
+XR_Neighbor_Depth
+XR_Neighbor_Depth1
+XR_Neighbor_DepthRect
 XR_OEX_BasicLinearTransforms
 XR_OEX_BasicLinearTransformsTrackBar
 XR_OEX_bgfg_segm

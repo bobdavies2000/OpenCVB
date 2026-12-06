@@ -97,6 +97,7 @@ Namespace VBClasses
 
     Public Class Dilate_MaskColor : Inherits TaskParent
         Dim options As New Options_Dilate
+        Public useMask As Boolean = True
         Public Sub New()
             If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
             dst1 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
@@ -114,11 +115,44 @@ Namespace VBClasses
             dst1.SetTo(0)
             dst1(rc.rect).SetTo(255, rc.mask)
             Cv2.Dilate(dst1(rectPlus), dst1(rectPlus), options.element)
+            If useMask Then dst1(task.rcD.rect).SetTo(0, task.rcD.mask)
 
             If standaloneTest() Then
                 dst3.SetTo(0)
                 dst3(rc.rect).SetTo(white, dst1(rc.rect))
                 Rectangle(dst3, rectPlus, task.highlight, task.lineWidth)
+                SetTrueText(task.redColor.strOut, 3)
+            End If
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class Dilate_Color : Inherits TaskParent
+        Dim options As New Options_Dilate
+        Public Sub New()
+            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            dst1 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
+            desc = "Dilate a mask to capture the surrounding pixels."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            options.Run()
+            dst2 = task.redColor.dst2
+            labels(2) = task.redColor.labels(2)
+
+            If task.rcD Is Nothing Then Exit Sub
+            Dim rc = task.rcD
+
+            dst1.SetTo(0)
+            dst1(rc.rect).SetTo(255, rc.mask)
+            Cv2.Dilate(dst1(rc.rect), dst1(rc.rect), options.element)
+
+            If standaloneTest() Then
+                dst3.SetTo(0)
+                dst3(rc.rect).SetTo(white, dst1(rc.rect))
+                Rectangle(dst3, rc.rect, task.highlight, task.lineWidth)
                 SetTrueText(task.redColor.strOut, 3)
             End If
         End Sub

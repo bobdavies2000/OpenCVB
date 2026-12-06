@@ -44,7 +44,7 @@ Namespace VBClasses
             Dim histArray(histogram.Rows - 1) As Single
             histogram.GetArray(Of Single)(histArray)
 
-            Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
+            Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalInteger)
             Dim colorCount As Integer
             For color = 0 To histArray.Length - 1
                 If histArray(color) < task.minCellSize Then Continue For
@@ -89,6 +89,13 @@ Namespace VBClasses
             Next
 
             dst2 = ApplyPal(rcMap, 0)
+
+            If standaloneTest() Then
+                dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
+                For Each rc In rcList
+                    DrawTour(dst3(rc.rect), rc.contour, white, task.lineWidth)
+                Next
+            End If
 
             strOut = RedColor_Basics.indexClick(rcList, rcIndex)
             SetTrueText(strOut, 3)
