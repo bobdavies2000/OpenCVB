@@ -7,6 +7,8 @@ Namespace VBClasses
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public rcIndex As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public Sub New()
+            dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
+            If standalone Then task.gOptions.showMyDst1.Checked = True
             desc = "Cursor.ai: Build a RedColor cell for each connected region of a Color8U color class."
         End Sub
         Public Shared Function getRectPlus(rc As rcData) As cv.Rect
@@ -91,16 +93,17 @@ Namespace VBClasses
             dst2 = ApplyPal(rcMap, 0)
 
             If standaloneTest() Then
-                dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
+                dst1.SetTo(0)
                 For Each rc In rcList
-                    DrawTour(dst3(rc.rect), rc.contour, white, task.lineWidth)
+                    DrawTour(dst1(rc.rect), rc.contour, white, task.lineWidth)
                 Next
             End If
 
             strOut = RedColor_Basics.indexClick(rcList, rcIndex)
             SetTrueText(strOut, 3)
 
-            labels(2) = CStr(rcList.Count - 1) + " cells with " + CStr(colorCount) + " Color8U colors."
+            labels(2) = "Below is the color8u output. " + CStr(rcList.Count - 1) + " cells were built from the " +
+                        CStr(colorCount) + " Color8U colors."
             labels(3) = task.color8U.labels(3)
         End Sub
     End Class

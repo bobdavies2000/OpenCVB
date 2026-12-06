@@ -1363,4 +1363,35 @@ Namespace VBClasses
                         CStr(classCount) + " depth tiers.  " + CStr(rcList.Count) + " cells found."
         End Sub
     End Class
+
+
+
+
+
+
+    Public Class RedCloud_PointCloud : Inherits TaskParent
+        Dim reduction As New Reduction_Basics
+        Dim redColor As New RedColor_Basics
+        Public Sub New()
+            labels(2) = "8-bit reduced depth"
+            task.gOptions.stableDepthRGB.Checked = True
+            desc = "Use reduction to smooth depth data"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If src.Type <> MatType.CV_32FC3 Then src = task.pcSplit(2)
+
+            src *= 255 / task.MaxZmeters
+            src.ConvertTo(dst0, MatType.CV_32S)
+            reduction.Run(dst0)
+            reduction.dst2.ConvertTo(dst2, MatType.CV_32F)
+
+            dst2.ConvertTo(dst2, MatType.CV_8U)
+            dst2 += 1
+            Dim mm = GetMinMax(dst2)
+
+            redColor.Run(dst2 * 255 / mm.maxVal)
+            dst3 = redColor.dst2
+            labels(3) = redColor.labels(2)
+        End Sub
+    End Class
 End Namespace

@@ -634,6 +634,7 @@ RedCloud_Features
 RedCloud_Histogram
 RedCloud_Identify
 RedCloud_Instability
+RedCloud_PointCloud
 RedColor_Basics
 RedColor_BasicsMerge
 RedColor_Color8U

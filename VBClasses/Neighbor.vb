@@ -36,7 +36,7 @@ Namespace VBClasses
             For i = 1 To bins - 1
                 If histArray(i) > 0 Then
                     Dim rcNext = task.redColor.rcList(i + 1)
-                    If histArray(i) / rcNext.pixels > 0.01 Then dst1(rcNext.rect).SetTo(255, rcNext.mask)
+                    dst1(rcNext.rect).SetTo(255, rcNext.mask)
                 End If
             Next
 
