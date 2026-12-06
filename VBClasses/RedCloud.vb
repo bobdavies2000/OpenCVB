@@ -731,7 +731,7 @@ Namespace VBClasses
             Dim usedTiers As New List(Of Integer)
             For Each index In depths
                 Dim rc = redC.rcList(index)
-                If rc.ID = 0 Then Continue For
+                If rc.ID = 0 Or maxVal = 0 Then Continue For
                 Dim ID = Math.Floor(task.histogramBins * rc.depthAvg / maxVal) + 1
                 redC.rcList(index).ID = ID
                 If usedTiers.Contains(ID) = False Then usedTiers.Add(ID)
@@ -743,7 +743,7 @@ Namespace VBClasses
                 redC.Run(src)
                 labels(2) = redC.labels(2)
 
-                Dim depths As New SortedList(Of Single, Integer)(New compareAllowIdenticalSingle)
+                Dim depths As New SortedList(Of Single, Integer)(New compareAllowIdenticalSingleInverted)
                 Dim maxDepth As Single
                 For Each rc In redC.rcList
                     depths.Add(rc.depthMin, rc.index)
