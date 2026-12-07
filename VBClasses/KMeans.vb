@@ -221,7 +221,7 @@ Namespace VBClasses
     Public Class KMeans_Edges : Inherits TaskParent
         Public km As New KMeans_Image
         Public classCount As Integer
-        Dim redC As New RedCloud_Basics
+        Dim redCloud As New RedCloud_Basics
         Public Sub New()
             If task.edges Is Nothing Then task.edges = New Edge_Basics
             labels(3) = "KMeans with edges output"
@@ -234,9 +234,9 @@ Namespace VBClasses
             dst3 = km.dst2 + 1
             classCount = km.classCount
 
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
         End Sub
     End Class
 

@@ -8,7 +8,7 @@ Namespace VBClasses
         Public showRectangles As Boolean = True
         Dim histTop As New Projection_HistTop
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             desc = "Find all the masks, rects, and counts in the input"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -16,10 +16,10 @@ Namespace VBClasses
                 histTop.Run(src)
                 src = histTop.dst2
 
-                dst2 = task.redColor.dst2
-                labels(2) = task.redColor.labels(2)
+                dst2 = task.redC.dst2
+                labels(2) = task.redC.labels(2)
 
-                redCellInput = task.redColor.rcList
+                redCellInput = task.redC.rcList
             End If
 
             Dim sortedCells As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
@@ -244,22 +244,22 @@ Namespace VBClasses
         Dim heat As New HeatMap_Basics
         Dim heatCell As New HeatMap_Basics
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             dst0 = New Mat(dst0.Size(), MatType.CV_32FC3, 0)
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels = {"", "Top View projection of the selected cell", "RedColor_Basics output - select a cell to project at right and above", "Side projection of the selected cell"}
             desc = "Create a top and side projection of the selected cell"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            dst2 = task.redColor.dst2
-            labels(2) = task.redColor.labels(2)
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
 
             heat.Run(src)
             dst1 = heat.dst2.Clone
             dst3 = heat.dst3.Clone
 
-            If task.redColor.rcList.Count > 0 Then
-                Dim rc = task.redColor.rcList(0) ' just pick the biggest cell for now...
+            If task.redC.rcList.Count > 0 Then
+                Dim rc = task.redC.rcList(0) ' just pick the biggest cell for now...
                 dst0.SetTo(0)
                 task.pointCloud(rc.rect).CopyTo(dst0(rc.rect), rc.mask)
             End If
@@ -332,15 +332,15 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             histTop.Run(src)
 
-            task.redColor.Run(histTop.dst3)
+            task.redC.Run(histTop.dst3)
 
-            objects.redCellInput = task.redColor.rcList
-            objects.dst2 = task.redColor.dst2
-            objects.labels(2) = task.redColor.labels(2)
+            objects.redCellInput = task.redC.rcList
+            objects.dst2 = task.redC.dst2
+            objects.labels(2) = task.redC.labels(2)
             objects.Run(histTop.dst2)
 
             dst2 = objects.dst2
-            labels(2) = task.redcolor.labels(2)
+            labels(2) = task.redC.labels(2)
             SetTrueText(objects.strOut, 3)
         End Sub
     End Class
@@ -362,15 +362,15 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             histSide.Run(src)
 
-            task.redColor.Run(histSide.dst3)
+            task.redC.Run(histSide.dst3)
 
-            objects.redCellInput = task.redColor.rcList
-            objects.dst2 = task.redColor.dst2
-            objects.labels(2) = task.redColor.labels(2)
+            objects.redCellInput = task.redC.rcList
+            objects.dst2 = task.redC.dst2
+            objects.labels(2) = task.redC.labels(2)
             objects.Run(histSide.dst2)
 
             dst2 = objects.dst2
-            labels(2) = task.redColor.labels(2)
+            labels(2) = task.redC.labels(2)
             SetTrueText(objects.strOut, 3)
         End Sub
     End Class

@@ -26,7 +26,7 @@ Namespace VBClasses
         Public ppy = task.calibData.leftIntrinsics.ppy
         Public fx = task.calibData.leftIntrinsics.fx
         Public fy = task.calibData.leftIntrinsics.fy
-        Public redC As RedCloud_Basics
+        Public redCloud As RedCloud_Basics
         Private Sub GLForm_Load(sender As Object, e As EventArgs) Handles Me.Load
             options = New Options_SharpGL
             options1 = New Options_GL
@@ -314,8 +314,8 @@ Namespace VBClasses
                     label = CStr(dataBuffer.Count) + " triangles were sent to OpenGL."
 
                 Case oCase.imageTriangles
-                    If redC Is Nothing Then redC = New RedCloud_Basics
-                    redC.Run(task.color)
+                    If redCloud Is Nothing Then redCloud = New RedCloud_Basics
+                    redCloud.Run(task.color)
 
                     Dim textureID As UInt32() = New UInt32(0) {} ' Array to hold the texture ID
                     Dim rgba As New cv.Mat
@@ -344,7 +344,7 @@ Namespace VBClasses
                     Dim vec(2) As cv.Vec3f
                     Dim pts(2) As cv.Point
                     Dim triangleCount As Integer
-                    For Each rc In redC.rcList
+                    For Each rc In redCloud.rcList
                         Dim count As Single = rc.contour.Count
                         For i = 0 To rc.contour.Count - 1
                             Dim goodDepth As Boolean = True

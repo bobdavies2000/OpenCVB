@@ -550,19 +550,19 @@ Namespace VBClasses
 
 
     Public Class XR_MaxDist_Basics : Inherits TaskParent
-        Dim redC As New RedCC_Core
+        Dim redCloud As New RedCC_Core
         Public Sub New()
             labels(3) = "Below left shows hullMask while below shows the contour mask."
             desc = "Display the cv.Point farthest from the edges of a mask."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
             dst3.SetTo(0)
             Dim index As Integer = 1
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 Dim rcTest = New rcData(rc.mask, rc.rect, index)
                 If rcTest.index >= 0 Then
                     dst3(rcTest.rect).SetTo(task.scalarColors(rc.ID), rcTest.mask)
@@ -578,7 +578,7 @@ Namespace VBClasses
 
 
     Public Class XR_MaxDist_NoRectangle : Inherits TaskParent
-        Dim redC As New RedCC_Core
+        Dim redCloud As New RedCC_Core
         Public Sub New()
             labels(3) = "Below left shows hullMask while below shows the contour mask."
             desc = "Does the mask need to have rectangle of zeros?  Answer: yes"
@@ -611,13 +611,13 @@ Namespace VBClasses
             Return rc
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
             Dim rcList As New List(Of rcData)
             dst3.SetTo(0)
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 ' This rcList will NOT use the rectangle of zeros (definitely need the rectangle!)
                 Dim rcTest = setCloudData(rc.mask, rc.rect, rcList.Count + 1, False)
                 If rcTest Is Nothing Then Continue For

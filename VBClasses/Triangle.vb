@@ -4,13 +4,13 @@ Namespace VBClasses
     Public Class Triangle_Basics : Inherits TaskParent
         Public triangles As New List(Of Point3f)
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             labels = {"", "", "RedColor_Basics output", "Selected contour - each pixel has depth"}
             desc = "Given a contour, convert that contour to a series of triangles"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            dst2 = task.redColor.dst2
-            labels(2) = task.redColor.labels(2)
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
 
             If task.rcD Is Nothing Then Exit Sub
 
@@ -86,16 +86,16 @@ Namespace VBClasses
     Public Class XR_Triangle_Cell : Inherits TaskParent
         Public triangles As New List(Of Point3f)
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels = {"", "", "RedFlood_List output", "Selected contour - each pixel has depth"}
             desc = "Given a contour, convert that contour to a series of triangles"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            dst2 = task.redColor.dst2
-            labels(2) = task.redColor.labels(2)
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
 
-            SetTrueText(task.redColor.strOut, 1)
+            SetTrueText(task.redC.strOut, 1)
 
             Dim rc = task.rcD
             If rc Is Nothing Then Exit Sub
@@ -147,17 +147,17 @@ Namespace VBClasses
     Public Class XR_Triangle_Mask : Inherits TaskParent
         Public triangles As New List(Of Point3f)
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels = {"", "", "RedFlood_List output", "Selected rc.mask - each pixel has depth. red dot is maxDist."}
             desc = "Given a RedCloud cell, resize it and show the points with depth."
         End Sub
 
         Public Overrides Sub RunAlg(src As cv.Mat)
-            dst2 = task.redColor.dst2
-            labels(2) = task.redColor.labels(2)
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
 
-            SetTrueText(task.redColor.strOut, 1)
+            SetTrueText(task.redC.strOut, 1)
 
             Dim rc = task.rcD
             If rc Is Nothing Then Exit Sub

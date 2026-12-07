@@ -423,12 +423,12 @@ Namespace VBClasses
 
 
     Public Class XR_SteadyM_Cells : Inherits TaskParent
-        Dim redC As New RedCC_Core
+        Dim redCloud As New RedCC_Core
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_32F, 0)
             labels(3) = "steadyCam version of redc.rcMap."
-            desc = "Use M in SteadyCam_Basics maintain the index for each redC cell."
+            desc = "Use M in SteadyCam_Basics maintain the index for each redCloud cell."
         End Sub
         Public Shared Function setAge(rcList As List(Of rcData), rcLastList As List(Of rcData), map As cv.Mat) As List(Of rcData)
             Dim usedList As New List(Of Integer)
@@ -463,25 +463,25 @@ Namespace VBClasses
             Return rcListStable
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
-            Dim rcLastList = New List(Of rcData)(redC.rcList)
+            Dim rcLastList = New List(Of rcData)(redCloud.rcList)
 
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
             If heartbeatLTX() Then
-                WarpAffine(redC.rcMap, dst0, task.steadyCam.M, dst0.Size, InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(0))
+                WarpAffine(redCloud.rcMap, dst0, task.steadyCam.M, dst0.Size, InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(0))
             End If
 
-            setAge(redC.rcList, rcLastList, dst0)
-            For Each rc In redC.rcList
+            setAge(redCloud.rcList, rcLastList, dst0)
+            For Each rc In redCloud.rcList
                 Dim ptSteady = validatePoint(WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.M))
                 Dim index = dst0.Get(Of Byte)(ptSteady.Y, ptSteady.X)
                 If index <> 0 Then rc.ID = index
             Next
 
             dst1.SetTo(0)
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 If rc.ID > 0 Then dst1(rc.rect).SetTo(rc.ID, rc.mask)
             Next
 

@@ -230,17 +230,17 @@ Namespace VBClasses
 
     Public Class LUT_RedC : Inherits TaskParent
         Dim sort3 As New Sort_3Channel
-        Dim redC As New RedCC_Core
+        Dim redCloud As New RedCC_Core
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
             desc = "Use LUT on the grayscale image after masking with rc.mask"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
-            SetTrueText(redC.strOut, 3)
+            SetTrueText(redCloud.strOut, 3)
 
             dst3.SetTo(0)
             Dim rc = task.rcD

@@ -233,15 +233,15 @@ Namespace VBClasses
     Public Class XR_Match_TraceRedC : Inherits TaskParent
         Dim frameList As New List(Of Mat)
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             dst0 = New Mat(dst0.Size(), MatType.CV_32S, 0)
             dst1 = New Mat(dst1.Size(), MatType.CV_32S, 0)
             dst2 = New Mat(dst2.Size(), MatType.CV_8U, Scalar.All(0))
             desc = "Track each RedCloud cell center to highlight zones of RedCloud cell instability.  Look for clusters of points in dst2."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            dst3 = task.redColor.dst2
-            labels(3) = task.redColor.labels(2)
+            dst3 = task.redC.dst2
+            labels(3) = task.redC.labels(2)
 
             If heartbeatX() Then dst2.SetTo(0)
             If task.optionsChanged Then frameList.Clear()
@@ -249,10 +249,10 @@ Namespace VBClasses
             dst0.SetTo(0)
             Dim points As New List(Of cv.Point)
 
-            For Each rc In task.redColor.rcList
+            For Each rc In task.redC.rcList
                 dst0.Set(Of Byte)(rc.maxDist.Y, rc.maxDist.X, 1)
             Next
-            labels(2) = CStr(task.redColor.rcList.Count) + " cells added"
+            labels(2) = CStr(task.redC.rcList.Count) + " cells added"
 
             frameList.Add(dst0.Clone)
             If frameList.Count >= task.fOptions.FrameHistoryCount.Value Then
@@ -692,15 +692,15 @@ Namespace VBClasses
     Public Class Match_RedC : Inherits TaskParent
         Dim matchFeat As New Match_Features
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             desc = "Create a stable RedC output image."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            dst2 = task.redColor.dst2
-            labels(2) = task.redColor.labels(2)
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
 
             matchFeat.ptList.Clear()
-            For Each rc In task.redColor.rcList
+            For Each rc In task.redC.rcList
                 matchFeat.ptList.Add(rc.maxDStable)
                 If rc.ID >= 10 Then Exit For
             Next
@@ -716,7 +716,7 @@ Namespace VBClasses
 
 
     Public Class XR_Match_ClickPoint : Inherits TaskParent
-        Dim redColor As New RedColor_Basics
+        Dim redC As New RedColor_Basics
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels(3) = "Once a second, the SteadyCam M factor is updated and this image will match the current cells."
@@ -729,25 +729,25 @@ Namespace VBClasses
             Return Nothing
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redColor.Run(src)
-            dst2 = redColor.dst2
-            labels(2) = redColor.labels(2) + "  Click on any featureless cell to track it."
+            redC.Run(src)
+            dst2 = redC.dst2
+            labels(2) = redC.labels(2) + "  Click on any featureless cell to track it."
 
             Static clickIndex As Integer
             If task.mouseClickFlag Then
-                clickIndex = redColor.rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+                clickIndex = redC.rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
             Else
                 clickIndex = 1
             End If
 
-            task.rcD = findCell(redColor.rcList, clickIndex)
-            If task.rcD Is Nothing Then task.rcD = redColor.rcList(1)
+            task.rcD = findCell(redC.rcList, clickIndex)
+            If task.rcD Is Nothing Then task.rcD = redC.rcList(1)
 
-            SetTrueText(RedCC_Core.displayCell(redColor.rcList, clickIndex) + vbCrLf + "tracking: " + task.clickPoint.ToString +
+            SetTrueText(RedCC_Core.displayCell(redC.rcList, clickIndex) + vbCrLf + "tracking: " + task.clickPoint.ToString +
                         vbCrLf + "Tracking cell " + CStr(clickIndex), 1)
 
             Rectangle(dst2, task.rcD.rect, task.highlight, task.lineWidth)
-            WarpAffine(redColor.rcMap, redColor.rcMap, task.steadyCam.M, src.Size, InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(0))
+            WarpAffine(redC.rcMap, redC.rcMap, task.steadyCam.M, src.Size, InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(0))
             WarpAffine(dst2, dst3, task.steadyCam.M, src.Size, InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(0))
         End Sub
     End Class

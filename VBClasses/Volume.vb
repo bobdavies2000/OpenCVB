@@ -3,19 +3,19 @@ Namespace VBClasses
     Public Class Volume_Basics : Inherits TaskParent
         Public rc As New rcData
         Public volume As Single
-        Dim redC As New RedCloud_Basics
+        Dim redCloud As New RedCloud_Basics
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
             desc = "Build a box containing all the 3D points of a RedCloud cell"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
-            SetTrueText(redC.strOut, 1)
+            SetTrueText(redCloud.strOut, 1)
             rc = task.rcD
-            If rc Is Nothing Then rc = redC.rcList(0)
+            If rc Is Nothing Then rc = redCloud.rcList(0)
             If rc.contour Is Nothing Then Exit Sub
 
             Dim xList As New List(Of Single)

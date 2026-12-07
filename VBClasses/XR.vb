@@ -253,7 +253,7 @@ Namespace VBClasses
 
     Public Class XR_Image_RedC : Inherits TaskParent
         Public images As New XR_Image_Series
-        Dim redC As New RedCC_Core
+        Dim redCloud As New RedCC_Core
         Dim reduction As New Reduction_Basics
         Public Sub New()
             task.fOptions.ReductionColor.Value = 50
@@ -267,9 +267,9 @@ Namespace VBClasses
 
             reduction.Run(dst1)
 
-            redC.Run(reduction.dst2)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(reduction.dst2)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
             InRange(dst1, 0, 0, dst0)
             dst2.SetTo(0, dst0)
@@ -909,7 +909,7 @@ Namespace VBClasses
         Dim bricks As New Brick_Basics
         Dim color8u As New Color8U_Basics
         Public brickList As New List(Of brickData)
-        Dim redC As New RedColor_Basics
+        Dim redCloud As New RedColor_Basics
         Public Sub New()
             If standalone Then task.gOptions.showMyDst0.Checked = True
             desc = "Attach an color8u Class To Each r."
@@ -921,14 +921,14 @@ Namespace VBClasses
 
             Dim _redC_cvt As New Mat
             CvtColor(color8u.dst3, _redC_cvt, ColorConversionCodes.BGR2GRAY)
-            redC.Run(_redC_cvt)
-            labels(2) = redC.labels(3)
-            dst2 = redC.dst2
+            redCloud.Run(_redC_cvt)
+            labels(2) = redCloud.labels(3)
+            dst2 = redCloud.dst2
 
             Dim count As Integer
             dst1.SetTo(0)
             For Each brick As brickData In bricks.brickList
-                If CountNonZero(redC.rcMap(brick.lRect)) And brick.rRect.Width > 0 Then
+                If CountNonZero(redCloud.rcMap(brick.lRect)) And brick.rRect.Width > 0 Then
                     dst2(brick.lRect).CopyTo(dst1(brick.rRect))
                     brick.colorClass = color8u.dst2.Get(Of Integer)
                     count += 1
@@ -948,20 +948,20 @@ Namespace VBClasses
     Public Class XR_RedColor_Hulls : Inherits TaskParent
         Public rclist As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_32F, 0)
-        Dim redC As New RedCC_Core
+        Dim redCloud As New RedCC_Core
         Public Sub New()
             labels = {"", "Cells where convexity defects failed", "", "Improved contour results Using OpenCV's ConvexityDefects"}
             desc = "Add hulls and improved contours using ConvexityDefects to each RedCloud cell"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
             Dim defectCount As Integer
             rcMap.SetTo(0)
             rclist.Clear()
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 If rc.contour IsNot Nothing AndAlso rc.contour.Count >= 3 Then
                     Dim defects As Vec4i() = Nothing
                     rc.contour = Convex_RedCDefects.checkDefects(rc.contour, defects)
@@ -987,7 +987,7 @@ Namespace VBClasses
 
 
     Public Class XR_RedColor_Lines : Inherits TaskParent
-        Dim redC As New RedCloud_Basics
+        Dim redCloud As New RedCloud_Basics
         Public Sub New()
             If task.lines Is Nothing Then task.lines = New Line_Basics
             dst3 = New Mat(dst3.Size(), MatType.CV_8U, 0)
@@ -1002,11 +1002,11 @@ Namespace VBClasses
                 If index > 10 Then Exit For
             Next
 
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
-            SetTrueText(redC.strOut, 3)
+            SetTrueText(redCloud.strOut, 3)
         End Sub
     End Class
 
@@ -1029,7 +1029,7 @@ Namespace VBClasses
         Private Shared Function findNearest(pt As cv.Point) As Integer
             Dim bestDistance As Single = Single.MaxValue
             Dim bestIndex As Integer
-            For Each rc In task.redColor.rcList
+            For Each rc In task.redC.rcList
                 Dim d = pt.DistanceTo(rc.maxDist)
                 If d < bestDistance Then
                     bestDistance = d
@@ -1041,12 +1041,12 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             track.Run(src)
             dst2 = track.dst2
-            If task.redColor.rcList.Count = 0 Then
+            If task.redC.rcList.Count = 0 Then
                 SetTrueText("No lines found to track.", 3)
                 Exit Sub
             End If
             Dim xList As New SortedList(Of Integer, Integer)(New compareAllowIdenticalIntegerInverted)
-            For Each rc In task.redColor.rcList
+            For Each rc In task.redC.rcList
                 If rc.ID = 0 Then Continue For
                 xList.Add(rc.rect.X, rc.ID)
             Next
@@ -1060,8 +1060,8 @@ Namespace VBClasses
                 While leftCenter.DistanceTo(rightCenter) < dst2.Width / 4
                     leftMost = task.msRNG.Next(minLeft, minRight)
                     rightmost = task.msRNG.Next(minLeft, minRight)
-                    leftCenter = task.redColor.rcList(leftMost).maxDist
-                    rightCenter = task.redColor.rcList(rightmost).maxDist
+                    leftCenter = task.redC.rcList(leftMost).maxDist
+                    rightCenter = task.redC.rcList(rightmost).maxDist
                     iterations += 1
                     If iterations > 10 Then Exit Sub
                 End While
@@ -1069,14 +1069,14 @@ Namespace VBClasses
 
             leftMost = findNearest(leftCenter) - 1
             rightmost = findNearest(rightCenter) - 1
-            If leftMost >= 0 And leftMost < task.redColor.rcList.Count And
-                    rightmost >= 0 And rightmost < task.redColor.rcList.Count Then
-                leftCenter = task.redColor.rcList(leftMost).maxDist
-                rightCenter = task.redColor.rcList(rightmost).maxDist
+            If leftMost >= 0 And leftMost < task.redC.rcList.Count And
+                    rightmost >= 0 And rightmost < task.redC.rcList.Count Then
+                leftCenter = task.redC.rcList(leftMost).maxDist
+                rightCenter = task.redC.rcList(rightmost).maxDist
 
                 Line(dst2, leftCenter, rightCenter, white, task.lineWidth, task.lineType)
             End If
-            labels(2) = task.redColor.labels(2)
+            labels(2) = task.redC.labels(2)
         End Sub
     End Class
 
@@ -1198,7 +1198,7 @@ Namespace VBClasses
     ''' Click a cell (task.rcD) when available to override the auto-picked subject.
     ''' </summary>
     Public Class XR_RedColor_Isolate : Inherits TaskParent
-        Dim redC As New RedColor_Basics
+        Dim redCloud As New RedColor_Basics
         Public Sub New()
             desc = "Cursor.ai: Isolate subject via RedColor cells: auto-pick center cell (non-background size); use selected cell if set."
         End Sub
@@ -1277,9 +1277,9 @@ Namespace VBClasses
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
             Dim bgr = If(src IsNot Nothing And src.Channels() = 3, src, task.color)
-            redC.Run(bgr)
+            redCloud.Run(bgr)
 
-            Dim subject = PickSubject(redC.rcMap, redC.rcList)
+            Dim subject = PickSubject(redCloud.rcMap, redCloud.rcList)
             If subject Is Nothing Then
                 dst2 = bgr.Clone
                 labels(2) = "Could not auto-pick a subject; try clicking a RedColor cell or adjust scene."
@@ -1287,7 +1287,7 @@ Namespace VBClasses
                 Exit Sub
             End If
 
-            Dim mask = CellMaskFull(redC.rcMap, subject)
+            Dim mask = CellMaskFull(redCloud.rcMap, subject)
             MorphClean(mask)
 
             dst2 = New Mat(bgr.Size(), MatType.CV_8UC3, New Scalar(245, 245, 245))
@@ -1311,7 +1311,7 @@ Namespace VBClasses
 
 
     Public Class XR_RedColor_FeatureLess : Inherits TaskParent
-        Public redC As New RedCC_Core
+        Public redCloud As New RedCC_Core
         Dim fLess As New XR_FeatureLess_BasicsOld
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
@@ -1323,11 +1323,11 @@ Namespace VBClasses
             dst3 = fLess.dst2
             labels(3) = fLess.labels(2)
 
-            redC.Run(dst3)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(dst3)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
-            SetTrueText(redC.strOut, 1)
+            SetTrueText(redCloud.strOut, 1)
         End Sub
     End Class
 
@@ -1337,16 +1337,16 @@ Namespace VBClasses
 
     Public Class XR_RedColor_Contour : Inherits TaskParent
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             If New Size(task.workRes.Width, task.workRes.Height) <> New Size(168, 94) Then task.fOptions.FrameHistoryCount.Value = 1
             desc = "Get stats on each RedColor cell."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            dst3 = task.redColor.dst2
-            labels(3) = task.redColor.labels(2)
+            dst3 = task.redC.dst2
+            labels(3) = task.redC.labels(2)
 
             dst2.SetTo(0)
-            For Each rc In task.redColor.rcList
+            For Each rc In task.redC.rcList
                 DrawTour(dst2(rc.rect), rc.contoursEx, task.scalarColors(rc.ID Mod 255), -1)
                 If task.rcD IsNot Nothing Then
                     If rc.ID = task.rcD.index Then DrawTour(dst2(rc.rect), rc.contoursEx, white, -1)
@@ -1406,7 +1406,7 @@ Namespace VBClasses
 
 
     Public Class XR_RedCC_SteadyCam : Inherits TaskParent
-        Dim redC As New RedCC_Core
+        Dim redCloud As New RedCC_Core
         Public Sub New()
             desc = "Build the RedC cells using the task.steadyCam output."
         End Sub
@@ -1416,10 +1416,10 @@ Namespace VBClasses
             Threshold(dst3, dst1, 0, 255, cv.ThresholdTypes.BinaryInv)
 
             task.color8U.dst2.SetTo(0, dst1)
-            redC.Run(task.color8U.dst2)
-            dst2 = redC.dst2
+            redCloud.Run(task.color8U.dst2)
+            dst2 = redCloud.dst2
             dst2.SetTo(0, dst1)
-            labels = redC.labels
+            labels = redCloud.labels
         End Sub
     End Class
 
@@ -1427,18 +1427,18 @@ Namespace VBClasses
 
 
     Public Class XR_RedCC_Smoothing : Inherits TaskParent
-        Dim redC As New RedCC_Core
+        Dim redCloud As New RedCC_Core
         Public Sub New()
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
             desc = "Reduce the rc.contours points if the distance to the next is < X"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redC.Run(src)
-            dst2 = redC.dst2.Clone
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2.Clone
+            labels(2) = redCloud.labels(2)
 
             dst1.SetTo(0)
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 If rc.pixels > 100 Then
                     Dim epsilon = 0.01 * Cv2.ArcLength(rc.contour, True)
                     Dim simplified() As Point = Cv2.ApproxPolyDP(rc.contour.ToArray, epsilon, True)
@@ -1454,18 +1454,18 @@ Namespace VBClasses
 
 
     Public Class XR_RedCC_Reliable : Inherits TaskParent
-        Dim redC As New RedCC_Core
+        Dim redCloud As New RedCC_Core
         Public Sub New()
             desc = "Display only those cells that are consistently present since the last heartbeat."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
             dst3.SetTo(0)
             Dim count As Integer
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 If rc.age > Math.Min(10, task.frameCount) Then
                     dst3(rc.rect).SetTo(task.scalarColors(rc.ID Mod 255), rc.mask)
                     count += 1
@@ -1480,19 +1480,19 @@ Namespace VBClasses
 
 
     Public Class XR_RedCC_Sizes : Inherits TaskParent
-        Dim redC As New RedCC_Core
+        Dim redCloud As New RedCC_Core
         Public Sub New()
             If standalone Then task.gOptions.DebugSlider.Value = 32
             desc = "Use the debug slider to display cells of X pixels or less."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
             If heartbeatX() Then dst3.SetTo(0)
             Dim count As Integer
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 If rc.pixels <= task.gOptions.DebugSlider.Value Then
                     Dim vec = dst2.Get(Of Vec3b)(rc.maxDist.Y, rc.maxDist.X)
                     dst3(rc.rect).SetTo(vec, rc.mask)
@@ -1511,26 +1511,26 @@ Namespace VBClasses
 
 
     Public Class XR_RedCC_Hulls : Inherits TaskParent
-        Dim redC As New RedCC_Core
+        Dim redCloud As New RedCC_Core
         Public rcList As New List(Of rcData)
         Public Sub New()
             dst1 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
             desc = "Display the hull for each cell."
         End Sub
         Public Overrides Sub RunAlg(src As Mat)
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
-            For i = 0 To redC.rcList.Count - 1
-                Dim rc = redC.rcList(i)
+            For i = 0 To redCloud.rcList.Count - 1
+                Dim rc = redCloud.rcList(i)
                 Dim hull = Cv2.ConvexHull(rc.contour.ToArray)
                 If hull IsNot Nothing Then FillPoly(dst1(rc.rect), {hull}, rc.ID)
             Next
 
-            rcList = New List(Of rcData)(redC.rcList)
+            rcList = New List(Of rcData)(redCloud.rcList)
             dst3 = ApplyPal(dst1)
-            labels(3) = CStr(redC.rcList.Count) + " hulls with the smallest on top."
+            labels(3) = CStr(redCloud.rcList.Count) + " hulls with the smallest on top."
         End Sub
     End Class
 
@@ -1540,7 +1540,7 @@ Namespace VBClasses
 
 
     Public Class XR_RedCC_TrackHull : Inherits TaskParent
-        Dim redC As New RedCC_Core
+        Dim redCloud As New RedCC_Core
         Dim lastCenter As cv.Point
         Public Sub New()
             task.gOptions.showMyDst1.Checked = True
@@ -1549,19 +1549,19 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             If heartbeatLTX() Then dst1.SetTo(0)
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
-            If redC.rcList.Count = 0 Then Exit Sub
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
+            If redCloud.rcList.Count = 0 Then Exit Sub
 
             dst0.SetTo(0)
-            For i = redC.rcList.Count - 1 To 0 Step -1
-                Dim rc = redC.rcList(i)
+            For i = redCloud.rcList.Count - 1 To 0 Step -1
+                Dim rc = redCloud.rcList(i)
                 Dim nextHull = Cv2.ConvexHull(rc.contour.ToArray)
                 If nextHull IsNot Nothing Then FillPoly(dst0(rc.rect), {nextHull}, rc.ID)
             Next
             If task.rcD Is Nothing Then Exit Sub
-            SetTrueText(RedCC_Core.displayCell(redC.rcList, redC.rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)), 1)
+            SetTrueText(RedCC_Core.displayCell(redCloud.rcList, redCloud.rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)), 1)
 
             dst3.SetTo(0)
             task.color(task.rcD.rect).SetTo(white, task.rcD.mask)
@@ -1581,7 +1581,7 @@ Namespace VBClasses
 
 
     Public Class XR_RedCC_NeighborHulls1 : Inherits TaskParent
-        Dim redC As New RedCC_Core
+        Dim redCloud As New RedCC_Core
         Dim clickPoint As cv.Point
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
@@ -1589,14 +1589,14 @@ Namespace VBClasses
             desc = "Find the neighbors for the selected cell."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
-            If redC.rcList.Count <= 2 Then Exit Sub
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
+            If redCloud.rcList.Count <= 2 Then Exit Sub
 
             dst0.SetTo(0)
-            For i = redC.rcList.Count - 1 To 0 Step -1
-                Dim rc = redC.rcList(i)
+            For i = redCloud.rcList.Count - 1 To 0 Step -1
+                Dim rc = redCloud.rcList(i)
                 Dim hull = Cv2.ConvexHull(rc.contour.ToArray)
                 If hull IsNot Nothing Then FillPoly(dst0(rc.rect), {hull}, rc.ID)
             Next
@@ -1606,7 +1606,7 @@ Namespace VBClasses
             index = dst0.Get(Of Integer)(clickPoint.Y, clickPoint.X)
             If index = 0 Then Exit Sub
 
-            Dim rcD = redC.rcList(index - 1)
+            Dim rcD = redCloud.rcList(index - 1)
             SetTrueText(rcD.displayCell() + vbCrLf, 1)
 
             Dim neighbors As New List(Of Integer)
@@ -1627,8 +1627,8 @@ Namespace VBClasses
             dst3.SetTo(0)
             dst3(rcD.rect).SetTo(task.scalarColors(rcD.index), rcD.mask)
             For i = 0 To neighbors.Count - 1
-                If neighbors(i) < redC.rcList.Count Then
-                    Dim rc = redC.rcList(neighbors(i) - 1)
+                If neighbors(i) < redCloud.rcList.Count Then
+                    Dim rc = redCloud.rcList(neighbors(i) - 1)
                     dst3(rc.rect).SetTo(task.scalarColors(rc.ID), rc.mask)
                 End If
             Next

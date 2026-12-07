@@ -21,7 +21,7 @@ Namespace VBClasses
     Public Class XR_PyrFilter_RedCloud : Inherits TaskParent
         Dim reduction As New Reduction_Basics
         Dim pyr As New PyrFilter_Basics
-        Dim redC As New RedCloud_Basics
+        Dim redCloud As New RedCloud_Basics
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels = {"", "", "RedFlood_List output", "PyrFilter output before reduction"}
@@ -33,11 +33,11 @@ Namespace VBClasses
 
             reduction.Run(dst3)
 
-            redC.Run(reduction.dst2)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(reduction.dst2)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
-            SetTrueText(redC.strOut, 1)
+            SetTrueText(redCloud.strOut, 1)
         End Sub
     End Class
 End Namespace

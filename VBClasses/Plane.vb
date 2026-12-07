@@ -180,7 +180,7 @@
 '            if heartbeatx() then  addW.src2.SetTo(0)
 
 '            Dim flatCount = 0
-'            For Each rc In plane.redC.rcList
+'            For Each rc In plane.redCloud.rcList
 '                If rc.depth < 1.0 Then Continue For ' close objects look like planes.
 '                Dim RMSerror As Double = 0
 '                Dim pixelCount = 0
@@ -245,7 +245,7 @@
 '            dst2 = plane.dst2
 
 '            dst3.SetTo(0)
-'            For Each rc In plane.redC.rcList
+'            For Each rc In plane.redCloud.rcList
 '                If plane.options.reuseRawDepthData = False Then buildCloudPlane(rc)
 '            Next
 '            If plane.options.reuseRawDepthData Then dst3 = task.pointCloud
@@ -334,7 +334,7 @@
 '    ' pyransac-3d on Github - https://github.com/leomariga/pyRANSAC-3D
 '    Public Class Plane_CellColor : Inherits TaskParent
 '        Public options As New Options_Plane
-'        Public redC As New RedColor_Basics
+'        Public redCloud As New RedColor_Basics
 '        Public Sub New()
 '            labels = {"", "", "RedCloud Cells", "Blue - normal is closest to the X-axis, green - to the Y-axis, and red - to the Z-axis"}
 '            desc = "Create a plane equation from the points in each RedCloud cell and color the cell with the direction of the normal"
@@ -360,13 +360,13 @@
 '        Public Overrides Sub RunAlg(src As cv.Mat)
 '            options.Run()
 
-'            redC.Run(src)
-'            dst2 = redC.dst2
-'            labels(2) = redC.labels(2)
+'            redCloud.Run(src)
+'            dst2 = redCloud.dst2
+'            labels(2) = redCloud.labels(2)
 
 '            dst3.SetTo(0)
 '            Dim newCells As New List(Of rcData)
-'            For Each rc In redC.rcList
+'            For Each rc In redCloud.rcList
 '                rc.eq = New Vec4f
 '                If options.useMaskPoints Then
 '                    rc.eq = Plane_Basics.fitDepthPlane(buildMaskPointEq(rc))
@@ -395,15 +395,15 @@
 '        Public ptList As New List(Of Point3f)
 '        Public ptList2D As New List(Of List(Of cv.Point))
 '        Dim needOutput As Boolean
-'        Public redC As New RedColor_Basics
+'        Public redCloud As New RedColor_Basics
 '        Public Sub New()
 '            labels = {"", "", "RedCloud Basics output - click to highlight a cell", ""}
 '            desc = "Detect if a some or all points in a RedCloud cell are in a plane."
 '        End Sub
 '        Public Overrides Sub RunAlg(src As cv.Mat)
-'            redC.Run(src)
-'            dst2 = redC.dst2
-'            labels(2) = redC.labels(2)
+'            redCloud.Run(src)
+'            dst2 = redCloud.dst2
+'            labels(2) = redCloud.labels(2)
 
 '            Dim rc = task.rcD
 
@@ -523,20 +523,20 @@
 '    Public Class Plane_Equation : Inherits TaskParent
 '        Public rc As New rcData
 '        Public justEquation As String
-'        Dim redC As New RedColor_Basics
+'        Dim redCloud As New RedColor_Basics
 '        Public Sub New()
 '            desc = "Compute the coefficients for an estimated plane equation given the rc contour"
 '        End Sub
 '        Public Overrides Sub RunAlg(src As cv.Mat)
 '            If standaloneTest() Then
-'                redC.Run(src)
-'                dst2 = redC.dst2
-'                labels(2) = redC.labels(2)
+'                redCloud.Run(src)
+'                dst2 = redCloud.dst2
+'                labels(2) = redCloud.labels(2)
 '                rc = task.rcD
 '                If rc Is Nothing Then SetTrueText("Select a cell in the image at left.")
 '            End If
 
-'            If rc Is Nothing Then rc = redC.rcList(0)
+'            If rc Is Nothing Then rc = redCloud.rcList(0)
 '            If rc.contour Is Nothing Then Exit Sub
 
 '            Dim offset = rc.contour.Count \ 4 - 1

@@ -2,7 +2,7 @@
 'Namespace VBClasses
 '    Public Class XR_Spectrum_X : Inherits TaskParent
 '        Public options As New Options_Spectrum
-'        Dim redC As New RedCC_Core
+'        Dim redCloud As New RedCC_Core
 '        Public Sub New()
 '            If standalone Then task.gOptions.displayDst1.Checked = True
 '            desc = "Given a RedCloud cell, create a spectrum that contains the depth ranges."
@@ -11,11 +11,11 @@
 '            options.Run()
 
 '            If standaloneTest() Then
-'                redC.Run(src)
-'                dst2 = redC.dst2
-'                labels(2) = redC.labels(2)
+'                redCloud.Run(src)
+'                dst2 = redCloud.dst2
+'                labels(2) = redCloud.labels(2)
 
-'                SetTrueText(redC.strOut, 1)
+'                SetTrueText(redCloud.strOut, 1)
 '            End If
 
 '            If heartbeatX() AndAlso task.rcD IsNot Nothing AndAlso task.rcD.mapID > 0 Then
@@ -34,7 +34,7 @@
 
 '    Public Class XR_Spectrum_Y : Inherits TaskParent
 '        Public options As New Options_Spectrum
-'        Dim redC As New RedCC_Core
+'        Dim redCloud As New RedCC_Core
 '        Public Sub New()
 '            If standalone Then task.gOptions.displayDst1.Checked = True
 '            desc = "Given a RedCloud cell, create a spectrum that contains the depth ranges."
@@ -43,11 +43,11 @@
 '            options.Run()
 
 '            If standaloneTest() Then
-'                redC.Run(src)
-'                dst2 = redC.dst2
-'                labels(2) = redC.labels(2)
+'                redCloud.Run(src)
+'                dst2 = redCloud.dst2
+'                labels(2) = redCloud.labels(2)
 
-'                SetTrueText(redC.strOut, 1)
+'                SetTrueText(redCloud.strOut, 1)
 '            End If
 
 '            If heartbeatX() AndAlso task.rcD IsNot Nothing AndAlso task.rcD.mapID > 0 Then
@@ -66,7 +66,7 @@
 
 '    Public Class XR_Spectrum_Z : Inherits TaskParent
 '        Public options As New Options_Spectrum
-'        Dim redC As New RedCC_Core
+'        Dim redCloud As New RedCC_Core
 '        Public Sub New()
 '            If standalone Then task.gOptions.displayDst1.Checked = True
 '            desc = "Given a RedCloud cell, create a spectrum that contains the depth ranges."
@@ -74,11 +74,11 @@
 '        Public Overrides Sub RunAlg(src As cv.Mat)
 '            options.Run()
 '            If standaloneTest() Then
-'                redC.Run(src)
-'                dst2 = redC.dst2
-'                labels(2) = redC.labels(2)
+'                redCloud.Run(src)
+'                dst2 = redCloud.dst2
+'                labels(2) = redCloud.labels(2)
 
-'                SetTrueText(redC.strOut, 1)
+'                SetTrueText(redCloud.strOut, 1)
 '            End If
 
 '            If heartbeatX() AndAlso task.rcD IsNot Nothing AndAlso task.rcD.mapID > 0 Then
@@ -102,7 +102,7 @@
 '        Dim specX As New XR_Spectrum_X
 '        Dim specY As New XR_Spectrum_Y
 '        Dim specZ As New XR_Spectrum_Z
-'        Dim redC As New RedCC_Core
+'        Dim redCloud As New RedCC_Core
 '        Public Sub New()
 '            If standalone Then task.gOptions.displayDst1.Checked = True
 '            desc = "Given a RedCloud cell, create a spectrum that contains the ranges for X, Y, and Z in the cv.Point cloud."
@@ -111,11 +111,11 @@
 '            options.Run()
 
 '            If standaloneTest() Then
-'                redC.Run(src)
-'                dst2 = redC.dst2
-'                labels(2) = redC.labels(2)
+'                redCloud.Run(src)
+'                dst2 = redCloud.dst2
+'                labels(2) = redCloud.labels(2)
 
-'                SetTrueText(redC.strOut, 1)
+'                SetTrueText(redCloud.strOut, 1)
 '            End If
 
 '            If heartbeatX() Then
@@ -141,7 +141,7 @@
 '        Dim options As New Options_Spectrum
 '        Dim gSpec As New XR_Spectrum_Gray
 '        Dim sCloud As New XR_Spectrum_Cloud
-'        Dim redC As New RedCC_Core
+'        Dim redCloud As New RedCC_Core
 '        Public Sub New()
 '            If standalone Then task.gOptions.displayDst1.Checked = True
 '            desc = "Given a RedCloud cell, create a spectrum that contains the ranges for X, Y, and Z in the cv.Point cloud."
@@ -150,11 +150,11 @@
 '            options.Run()
 
 '            If standaloneTest() Then
-'                redC.Run(src)
-'                dst2 = redC.dst2
-'                labels(2) = redC.labels(2)
+'                redCloud.Run(src)
+'                dst2 = redCloud.dst2
+'                labels(2) = redCloud.labels(2)
 
-'                SetTrueText(redC.strOut, 1)
+'                SetTrueText(redCloud.strOut, 1)
 '            End If
 
 '            If heartbeatX() Then
@@ -176,7 +176,7 @@
 '    Public Class XR_Spectrum_RGB : Inherits TaskParent
 '        Dim options As New Options_Spectrum
 '        Dim gSpec As New XR_Spectrum_Gray
-'        Dim redC As New RedCC_Core
+'        Dim redCloud As New RedCC_Core
 '        Public Sub New()
 '            If standalone Then task.gOptions.displayDst1.Checked = True
 '            desc = "Create a spectrum of the RGB values for a given RedCloud cell."
@@ -185,11 +185,11 @@
 '            options.Run()
 
 '            If standaloneTest() Then
-'                redC.Run(src)
-'                dst2 = redC.dst2
-'                labels(2) = redC.labels(2)
+'                redCloud.Run(src)
+'                dst2 = redCloud.dst2
+'                labels(2) = redCloud.labels(2)
 
-'                SetTrueText(redC.strOut, 1)
+'                SetTrueText(redCloud.strOut, 1)
 '            End If
 
 '            Dim splitMats() As Mat = Split(src)
@@ -218,7 +218,7 @@
 '    Public Class XR_Spectrum_CellZoom : Inherits TaskParent
 '        Dim proportion As New Resize_Proportional
 '        Dim breakdown As New XR_Spectrum_Breakdown
-'        Dim redC As New RedCloud_Basics
+'        Dim redCloud As New RedCloud_Basics
 '        Public Sub New()
 '            If standalone Then task.gOptions.displayDst1.Checked = True
 '            labels = {"", "Cell trimming information", "", "white is after trimming, gray is before trim, black is outside the cell mask."}
@@ -228,9 +228,9 @@
 '        Public Overrides Sub RunAlg(src As cv.Mat)
 '            breakdown.options.Run()
 
-'            redC.Run(src)
-'            dst2 = redC.dst2
-'            labels(2) = redC.labels(2)
+'            redCloud.Run(src)
+'            dst2 = redCloud.dst2
+'            labels(2) = redCloud.labels(2)
 
 '            If heartbeatX() Then
 '                breakdown.Run(src)
@@ -241,7 +241,7 @@
 '                strOut = breakdown.options.strOut
 '            End If
 
-'            SetTrueText(redC.strOut, 1)
+'            SetTrueText(redCloud.strOut, 1)
 '        End Sub
 '    End Class
 
@@ -256,16 +256,16 @@
 '        Public options As New Options_Spectrum
 '        Public buildMaskOnly As Boolean
 '        Dim proportion As New Resize_Proportional
-'        Dim redC As New RedCloud_Basics
+'        Dim redCloud As New RedCloud_Basics
 '        Public Sub New()
 '            desc = "Breakdown a cell if possible."
 '        End Sub
 '        Public Overrides Sub RunAlg(src As cv.Mat)
 '            options.Run()
 '            If standaloneTest() Then
-'                redC.Run(src)
-'                dst2 = redC.dst2
-'                labels(2) = redC.labels(2)
+'                redCloud.Run(src)
+'                dst2 = redCloud.dst2
+'                labels(2) = redCloud.labels(2)
 '            End If
 '            Exit Sub
 '            Dim rc = task.rcD
@@ -331,19 +331,19 @@
 
 '    Public Class XR_Spectrum_RedCloud : Inherits TaskParent
 '        Dim breakdown As New XR_Spectrum_Breakdown
-'        Dim redC As New RedCC_Core
+'        Dim redCloud As New RedCC_Core
 '        Public Sub New()
 '            desc = "Breakdown each cell in rclist."
 '        End Sub
 '        Public Overrides Sub RunAlg(src As cv.Mat)
 '            breakdown.options.Run()
 
-'            redC.Run(src)
-'            dst2 = redC.dst2
-'            labels(2) = redC.labels(2)
+'            redCloud.Run(src)
+'            dst2 = redCloud.dst2
+'            labels(2) = redCloud.labels(2)
 
 '            dst3.SetTo(0)
-'            For Each task.rcD In redC.rcList
+'            For Each task.rcD In redCloud.rcList
 '                breakdown.Run(src)
 '                dst3(task.rcD.rect).SetTo(task.scalarColors(task.rcD.index Mod 255), task.rcD.mask)
 '            Next
@@ -381,7 +381,7 @@
 '    Public Class XR_Spectrum_Gray : Inherits TaskParent
 '        Dim options As New Options_Spectrum
 '        Public typeSpec As String = "GrayScale"
-'        Dim redC As New RedCC_Core
+'        Dim redCloud As New RedCC_Core
 '        Public Sub New()
 '            If standalone Then task.gOptions.displayDst1.Checked = True
 '            desc = "Given a RedCloud cell, create a spectrum that contains the color ranges."
@@ -389,11 +389,11 @@
 '        Public Overrides Sub RunAlg(src As cv.Mat)
 '            options.Run()
 
-'            redC.Run(src)
-'            dst2 = redC.dst2
-'            labels(2) = redC.labels(2)
+'            redCloud.Run(src)
+'            dst2 = redCloud.dst2
+'            labels(2) = redCloud.labels(2)
 
-'            SetTrueText(redC.strOut, 1)
+'            SetTrueText(redCloud.strOut, 1)
 '            If task.rcD IsNot Nothing Then
 '                Dim input = src(task.rcD.rect)
 '                If input.Type <> MatType.CV_8U Then CvtColor(input, input, ColorConversionCodes.BGR2GRAY)

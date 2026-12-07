@@ -163,7 +163,7 @@ Namespace VBClasses
 
     ' https://github.com/brian-xu/FractalDimension/blob/master/FractalDimension.py
     Public Class XR_Fractal_Dimension : Inherits TaskParent
-        Dim redC As New RedCC_Core
+        Dim redCloud As New RedCC_Core
         Public Sub New()
             dst3 = New Mat(dst3.Size(), MatType.CV_8U, Scalar.All(0))
             labels = {"", "", "RedFlood_List output - select any region.", "The selected region (as a square)"}
@@ -207,9 +207,9 @@ Namespace VBClasses
             Return d
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
             dst3.SetTo(0)
             If task.rcD Is Nothing Then Exit Sub

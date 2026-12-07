@@ -6,7 +6,7 @@ Namespace VBClasses
         ' 2) create an entry in taskdata.vb - i.e. task.colorizer
         ' 3) add 'task.<new task algorithm name> = new <new task algorithm name> to the constructor below.
         ' 4) add 'task.<new task algorithm name>.run(src) in 'RunTaskAlgorithm' below...
-        ' NOTE: task.redColor is not a task algorithm at this time.
+        ' NOTE: task.redC is not a task algorithm at this time.
         '       if task.redcolor is built, only then is it run in RunTaskAlgorithms.
         Public algTasks As New List(Of String)({
                                        "DepthColorizer_Basics", "IMU_GMatrix", "Gravity_Basics",
@@ -34,7 +34,7 @@ Namespace VBClasses
             task.filterBasics = New Filter_Basics
             task.leftRightBrightness = New LeftRight_Brightness
             task.steadyCam = New SteadyCam_Basics
-            task.dReference = New grid_ReferenceMap
+            task.dReference = New Grid_ReferenceMap
 
             HeartBeat_Basics.setHeartBeat()
         End Sub
@@ -130,8 +130,8 @@ Namespace VBClasses
             task.histBinList = {task.histogramBins, task.histogramBins, task.histogramBins}
 
             If task.edges IsNot Nothing Then task.edges.Run(task.gray.Clone)
-            If task.redColor IsNot Nothing Then task.redColor.Run(task.color.Clone)
             If task.redC IsNot Nothing Then task.redC.Run(task.color.Clone)
+            If task.redCloud IsNot Nothing Then task.redCloud.Run(task.color.Clone)
         End Sub
     End Class
 End Namespace

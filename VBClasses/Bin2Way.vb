@@ -75,7 +75,7 @@ Namespace VBClasses
 
     Public Class XR_Bin2Way_RedC : Inherits TaskParent
         Dim bin2 As New Bin2Way_Gradation
-        Dim redC As New RedColor_Basics
+        Dim redCloud As New RedColor_Basics
         Public Sub New()
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
             desc = "Identify 4 gradations of light and combine them for input to RedColor"
@@ -83,16 +83,16 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             bin2.Run(src)
 
-            redC.Run(bin2.dst3)
-            labels(2) = redC.labels(2)
+            redCloud.Run(bin2.dst3)
+            labels(2) = redCloud.labels(2)
 
             dst1.SetTo(0)
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 dst1(rc.rect).SetTo(rc.ID, rc.mask)
             Next
 
             dst2 = ApplyPal(dst1, 0)
-            SetTrueText(redC.strOut, 3)
+            SetTrueText(redCloud.strOut, 3)
         End Sub
     End Class
 
@@ -176,7 +176,7 @@ Namespace VBClasses
             flood.inputRemoved = Not bin2.mats.mat(0)
             flood.Run(bin2.mats.mat(0))
             dst2 = flood.dst2
-            labels(2) = CStr(task.redColor.rcList.Count) + " cells were identified"
+            labels(2) = CStr(task.redC.rcList.Count) + " cells were identified"
         End Sub
     End Class
 
@@ -197,7 +197,7 @@ Namespace VBClasses
             flood.inputRemoved = Not bin2.mats.mat(3)
             flood.Run(bin2.mats.mat(3))
             dst2 = flood.dst2
-            labels(2) = CStr(task.redColor.rcList.Count) + " cells were identified"
+            labels(2) = CStr(task.redC.rcList.Count) + " cells were identified"
         End Sub
     End Class
 

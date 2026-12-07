@@ -51,16 +51,16 @@ Namespace VBClasses
 
 
     Public Class Resize_Proportional : Inherits TaskParent
-        Dim redC As New RedCC_Core
+        Dim redCloud As New RedCC_Core
         Public Sub New()
             desc = "Resize the input but keep the results proportional to the original."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             If standaloneTest() Then
-                redC.Run(src)
-                dst2 = redC.dst2
-                labels(2) = redC.labels(2)
-                SetTrueText(redC.strOut, 3)
+                redCloud.Run(src)
+                dst2 = redCloud.dst2
+                labels(2) = redCloud.labels(2)
+                SetTrueText(redCloud.strOut, 3)
                 If task.rcD IsNot Nothing Then src = src(task.rcD.rect)
             End If
 

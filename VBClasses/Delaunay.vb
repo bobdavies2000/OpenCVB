@@ -521,14 +521,14 @@ Namespace VBClasses
         Public facetList As New List(Of List(Of cv.Point))
         Dim subdiv As New Subdiv2D
         Public Sub New()
-            If standalone Then If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If standalone Then If task.redC Is Nothing Then task.redC = New RedColor_Basics
             dst3 = New Mat(dst2.Size(), MatType.CV_32SC1, 0)
             desc = "Subdivide an image based on the points provided."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             If heartbeatX() And standaloneTest() Then
                 inputPoints.Clear()
-                For Each rc In task.redColor.rcList
+                For Each rc In task.redC.rcList
                     inputPoints.Add(rc.maxDist)
                 Next
             End If
@@ -563,7 +563,7 @@ Namespace VBClasses
         Public ptList As New List(Of cv.Point2f)
         Dim subdiv As New Subdiv2D
         Public Sub New()
-            If standalone Then If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If standalone Then If task.redC Is Nothing Then task.redC = New RedColor_Basics
             dst2 = New Mat(dst2.Size(), MatType.CV_8U, Scalar.All(0))
             labels(3) = "CV_8U map of Delaunay cells"
             desc = "Subdivide an image based on the points provided."
@@ -571,7 +571,7 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             If heartbeatX() And standaloneTest() Then
                 ptList.Clear()
-                For Each rc In task.redColor.rcList
+                For Each rc In task.redC.rcList
                     ptList.Add(New cv.Point2f(rc.maxDist.X, rc.maxDist.Y))
                 Next
             End If

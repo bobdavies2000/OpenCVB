@@ -5,7 +5,7 @@ Namespace VBClasses
         Dim binSplit(0) As Integer
         Public classCount As Integer
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)
             If standalone Then task.gOptions.showMyDst1.Checked = True
             desc = "Run RedColor for each gradation from light to dark."
@@ -32,11 +32,11 @@ Namespace VBClasses
             dst3 = ApplyPal(dst2)
 
             If standalone Then
-                task.redColor.Run(dst2)
-                labels(2) = task.redColor.labels(2)
-                dst2 = task.redColor.dst2
+                task.redC.Run(dst2)
+                labels(2) = task.redC.labels(2)
+                dst2 = task.redC.dst2
 
-                SetTrueText(task.redColor.strOut, 1)
+                SetTrueText(task.redC.strOut, 1)
             End If
             labels(3) = CStr(classCount) + " classes in the motion-adjusted gray image."
         End Sub

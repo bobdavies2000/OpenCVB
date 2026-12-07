@@ -174,7 +174,7 @@ Namespace VBClasses
             dst2 = flood.dst2
             dst3 = flood.dst3
 
-            SetTrueText(task.redColor.strOut, 1)
+            SetTrueText(task.redC.strOut, 1)
         End Sub
     End Class
 
@@ -252,7 +252,7 @@ Namespace VBClasses
         Public inputRemoved As New Mat
         Public showSelected As Boolean = True
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             labels(3) = "The inputRemoved mask is used to limit how much of the image is processed."
             desc = "Floodfill by color as usual."
         End Sub
@@ -263,12 +263,12 @@ Namespace VBClasses
 
             src.SetTo(0, inputRemoved)
 
-            labels(2) = task.redColor.labels(2)
-            dst2 = task.redColor.dst2.SetTo(0, inputRemoved)
+            labels(2) = task.redC.labels(2)
+            dst2 = task.redC.dst2.SetTo(0, inputRemoved)
 
-            labels(2) = $"{task.redColor.rcList.Count} cells identified"
+            labels(2) = $"{task.redC.rcList.Count} cells identified"
 
-            If showSelected Then SetTrueText(task.redColor.strOut, 3)
+            If showSelected Then SetTrueText(task.redC.strOut, 3)
         End Sub
     End Class
 
@@ -279,7 +279,7 @@ Namespace VBClasses
         Dim fLess As New XR_FeatureLess_DepthFull
         Dim edges As New Edge_Basics
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             desc = "Match flooded cells with FeatureLess clusters"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -287,15 +287,15 @@ Namespace VBClasses
             dst2 = fLess.dst2
             labels(2) = fLess.labels(2)
 
-            dst3 = task.redColor.dst2
-            labels(3) = task.redColor.labels(2)
+            dst3 = task.redC.dst2
+            labels(3) = task.redC.labels(2)
 
             Dim _edges_cvt As New Mat
             CvtColor(dst2, _edges_cvt, ColorConversionCodes.BGR2GRAY)
             edges.Run(_edges_cvt)
             dst3.SetTo(white, edges.dst2)
 
-            SetTrueText(task.redColor.strOut, 1)
+            SetTrueText(task.redC.strOut, 1)
         End Sub
     End Class
 

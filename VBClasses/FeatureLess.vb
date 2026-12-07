@@ -2153,7 +2153,7 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
             desc = "Track the FeatureLess cells points."
@@ -2178,8 +2178,8 @@ Namespace VBClasses
 
             WarpAffine(task.dReference.dst2, dst3, task.steadyCam.M, src.Size, InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(0))
 
-            labels(2) = CStr(task.redColor.rcList.Count) + " were mapped to " + CStr(fLess.delaunayFless.ptList.Count) + " cells"
-            labels(3) = CStr(task.redColor.rcList.Count) + " cells were found"
+            labels(2) = CStr(task.redC.rcList.Count) + " were mapped to " + CStr(fLess.delaunayFless.ptList.Count) + " cells"
+            labels(3) = CStr(task.redC.rcList.Count) + " cells were found"
         End Sub
     End Class
 

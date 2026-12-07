@@ -203,10 +203,10 @@ Namespace VBClasses
 
 
     Public Class RedPrep_MapList : Inherits TaskParent
-        Public redColor As New RedColor_Basics
+        Public redC As New RedColor_Basics
         Public redMap As New RedPrep_Map
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             desc = "Run RedColor_Basics with the output of the RedPrep_Map.rcMap"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -214,11 +214,11 @@ Namespace VBClasses
             dst1 = redMap.rcMap.Clone
             labels(2) = redMap.labels(2)
 
-            redColor.Run(redMap.rcMap)
+            redC.Run(redMap.rcMap)
 
-            dst2 = redColor.dst2
+            dst2 = redC.dst2
             dst2.SetTo(0, task.noDepthMask)
-            labels(2) = redColor.labels(2)
+            labels(2) = redC.labels(2)
         End Sub
     End Class
 End Namespace

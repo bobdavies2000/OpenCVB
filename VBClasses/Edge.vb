@@ -854,7 +854,7 @@ Namespace VBClasses
         Public mats As New Mat_4Click
         Public Sub New()
             If task.edges Is Nothing Then task.edges = New Edge_Basics
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             labels(2) = "Canny Edges (0), RedCloud output (1), RedCloud Edges(2), 0 And'd with 2"
             labels(3) = "Cell boundaries that are also real edges."
             desc = "Identify cell boundaries that are also edges."
@@ -862,12 +862,12 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             mats.mat(0) = task.edges.dst2
 
-            edges.Run(task.redColor.dst2)
+            edges.Run(task.redC.dst2)
             mats.mat(1) = edges.dst2
-            labels(3) = task.redColor.labels(2)
+            labels(3) = task.redC.labels(2)
 
             Dim _edges_cvt As New Mat
-            CvtColor(task.redColor.dst2, _edges_cvt, ColorConversionCodes.BGR2GRAY)
+            CvtColor(task.redC.dst2, _edges_cvt, ColorConversionCodes.BGR2GRAY)
             edges.Run(_edges_cvt)
             mats.mat(2) = edges.dst2
 
@@ -1762,7 +1762,7 @@ Namespace VBClasses
 
     Public Class Edge_RedCloud : Inherits TaskParent
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedCloud_Basics
+            If task.redCloud Is Nothing Then task.redCloud = New RedCloud_Basics
             labels(3) = "CV_8U image of edges in the rcList."
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             dst2 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
@@ -1773,13 +1773,13 @@ Namespace VBClasses
             dst1 = dst2.Clone
 
             dst2.SetTo(0)
-            For Each rc In task.redC.rcList
+            For Each rc In task.redCloud.rcList
                 DrawTour(dst2, rc.contour, white, task.lineWidth)
             Next
 
             dst3.SetTo(0)
             dst3 = dst2 And dst1
-            labels(2) = task.redC.labels(2)
+            labels(2) = task.redCloud.labels(2)
         End Sub
     End Class
 End Namespace

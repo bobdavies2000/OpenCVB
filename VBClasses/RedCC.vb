@@ -1,18 +1,18 @@
 Imports OpenCvSharp : Imports OpenCvSharp.Cv2 : Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class RedCC_Basics : Inherits TaskParent
-        Dim redC As New RedCloud_Basics
+        Dim redCloud As New RedCloud_Basics
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             desc = "Create maps of the RedCloud_Basics and RedColor_Basics"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
-            dst3 = task.redColor.dst2
-            labels(3) = task.redColor.labels(2)
+            dst3 = task.redC.dst2
+            labels(3) = task.redC.labels(2)
         End Sub
     End Class
 
@@ -22,7 +22,7 @@ Namespace VBClasses
 
     Public Class XR_RedCC_Basics : Inherits TaskParent
         Dim redNoDepth As New RedColor_NoDepth1
-        Dim redC As New RedCloud_Basics
+        Dim redCloud As New RedCloud_Basics
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_Basics
@@ -40,9 +40,9 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             fLess.Run(task.gray)
 
-            redC.Run(src)
+            redCloud.Run(src)
             dst1.SetTo(0)
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 DrawTour(dst1(rc.rect), rc.contoursEx, cv.Scalar.All(255), -1)
             Next
 
@@ -55,7 +55,7 @@ Namespace VBClasses
                 sortList.Add(rc.pixels, rc)
             Next
 
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 If rc.ID <= 0 Then Continue For
                 sortList.Add(rc.pixels, rc)
             Next
@@ -113,7 +113,7 @@ Namespace VBClasses
                 If rc.depthAvg > 0 Then SetTrueText(rc.depthMin.ToString(fmt3) + "m", rc.maxDStable, 2)
             Next
 
-            labels(2) = CStr(rcList.Count) + " cells found from RedC.rcList/NoDepth.rcList: " + CStr(redC.rcList.Count) + "/" +
+            labels(2) = CStr(rcList.Count) + " cells found from RedC.rcList/NoDepth.rcList: " + CStr(redCloud.rcList.Count) + "/" +
                         CStr(redNoDepth.rcList.Count)
         End Sub
     End Class
@@ -124,7 +124,7 @@ Namespace VBClasses
 
     Public Class XR_RedCC_BasicsOld : Inherits TaskParent
         Dim redNoDepth As New RedColor_NoDepth1
-        Dim redC As New RedCloud_Basics
+        Dim redCloud As New RedCloud_Basics
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_Basics
@@ -142,14 +142,14 @@ Namespace VBClasses
             fLess.Run(task.gray)
 
             redNoDepth.Run(src)
-            redC.Run(src)
+            redCloud.Run(src)
 
             Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
             For Each rc In redNoDepth.rcList
                 If rc.ID = 0 Then Continue For
                 sortList.Add(rc.pixels, rc)
             Next
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 If rc.ID = 0 Then Continue For
                 sortList.Add(rc.pixels, rc)
             Next
@@ -211,7 +211,7 @@ Namespace VBClasses
                 End If
             Next
 
-            labels(2) = CStr(rcList.Count) + " cells found from RedC/NoDepth: " + CStr(redC.rcList.Count) + "/" +
+            labels(2) = CStr(rcList.Count) + " cells found from RedC/NoDepth: " + CStr(redCloud.rcList.Count) + "/" +
                         CStr(redNoDepth.rcList.Count) + ".  Zero depths are not shown."
         End Sub
     End Class
@@ -222,7 +222,7 @@ Namespace VBClasses
 
     Public Class RedCC_Simple : Inherits TaskParent
         Dim redNoDepth As New RedColor_NoDepth1
-        Dim redC As New RedCloud_Basics
+        Dim redCloud As New RedCloud_Basics
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_Basics
@@ -240,9 +240,9 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             fLess.Run(task.gray)
 
-            redC.Run(src)
+            redCloud.Run(src)
             dst1.SetTo(0)
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 DrawTour(dst1(rc.rect), rc.contoursEx, cv.Scalar.All(255), -1)
             Next
 
@@ -254,7 +254,7 @@ Namespace VBClasses
                 If rc.ID = 0 Then Continue For
                 sortList.Add(rc.pixels, rc)
             Next
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 If rc.ID = 0 Then Continue For
                 sortList.Add(rc.pixels, rc)
             Next
@@ -277,7 +277,7 @@ Namespace VBClasses
                 If rc.depthAvg > 0 Then SetTrueText(rc.depthMin.ToString(fmt3) + "m", rc.maxDStable, 2)
             Next
 
-            labels(2) = CStr(rcList.Count) + " cells found from RedC/NoDepth: " + CStr(redC.rcList.Count) + "/" +
+            labels(2) = CStr(rcList.Count) + " cells found from RedC/NoDepth: " + CStr(redCloud.rcList.Count) + "/" +
                         CStr(redNoDepth.rcList.Count) + ".  Zero depths are not shown."
         End Sub
     End Class
@@ -295,7 +295,7 @@ Namespace VBClasses
         Dim fLess As New FeatureLess_Basics
         Dim delaunayFless As New Delaunay_FeatureLess
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
             labels(3) = "The heartbeat maxDStable is show. The line is travel distance to the current maxDStable."
@@ -320,7 +320,7 @@ Namespace VBClasses
                 rcLists.Add(New List(Of Integer))
             Next
 
-            For Each rc In task.redColor.rcList
+            For Each rc In task.redC.rcList
                 Dim id = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 If id < rcLists.Count Then rcLists(id).Add(rc.index)
             Next
@@ -331,7 +331,7 @@ Namespace VBClasses
                 Dim rect As New cv.Rect
                 mask.SetTo(0)
                 For Each index In rcLists(i)
-                    Dim rc = task.redColor.rcList(index)
+                    Dim rc = task.redC.rcList(index)
                     If rect.Width = 0 Then
                         rect = rc.rect
                         mask(rc.rect).SetTo(255, rc.mask)
@@ -388,7 +388,7 @@ Namespace VBClasses
                 If rcCurr IsNot Nothing Then SetTrueText(CStr(rcCurr.age), pt, 2)
             Next
 
-            labels(2) = CStr(task.redColor.rcList.Count) + " were mapped to " + CStr(rcList.Count) + " cells " +
+            labels(2) = CStr(task.redC.rcList.Count) + " were mapped to " + CStr(rcList.Count) + " cells " +
                         "without using depth data."
 
             If task.firstPass Then If rcList.Count > 1 Then task.clickPoint = rcList(1).maxDist
@@ -415,7 +415,7 @@ Namespace VBClasses
         Dim rcMapLast As cv.Mat
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
             desc = "Identify each cell using color"
@@ -432,7 +432,7 @@ Namespace VBClasses
             dst3.SetTo(0)
             rcList.Clear()
             rcList.Add(New rcData) ' placeholder for zero...
-            For Each rc In task.redColor.rcList
+            For Each rc In task.redC.rcList
                 Dim ptx = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.M)
                 ptx = validatePoint(ptx)
                 rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
@@ -457,8 +457,8 @@ Namespace VBClasses
             Next
 
             dst2 = ApplyPal(rcMap, 0)
-            labels(2) = CStr(task.redColor.rcList.Count) + " were mapped to " + CStr(fLess.delaunayFless.ptList.Count) + " cells"
-            labels(3) = CStr(task.redColor.rcList.Count) + " cells were found"
+            labels(2) = CStr(task.redC.rcList.Count) + " were mapped to " + CStr(fLess.delaunayFless.ptList.Count) + " cells"
+            labels(3) = CStr(task.redC.rcList.Count) + " cells were found"
 
             Dim rctmp = XR_RedCC_Basics.rcFinder(rcList, rcMapLast.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X))
             If rctmp IsNot Nothing Then
@@ -572,7 +572,7 @@ Namespace VBClasses
 
             mergeList.Clear()
             Dim rcD = task.rcD
-            If rcD Is Nothing OrElse nabe.redC.rcList.Count <= 1 Then
+            If rcD Is Nothing OrElse nabe.redCloud.rcList.Count <= 1 Then
                 dst3 = nabe.dst3
                 labels(3) = "No selected cell to merge."
                 Exit Sub
@@ -624,19 +624,19 @@ Namespace VBClasses
 
 
     Public Class RedCC_Depth : Inherits TaskParent
-        Dim redColor As New RedColor_Basics
+        Dim redC As New RedColor_Basics
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
             dst0 = New Mat(dst0.Size(), MatType.CV_8U, Scalar.All(0))
             desc = "Cursor.ai: Display the depth of each cell using the same colors as the DepthColorizer_Basics"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redColor.Run(src)
-            dst2 = redColor.dst2
+            redC.Run(src)
+            dst2 = redC.dst2
 
             dst0.SetTo(0)
             Dim depthCount As Integer
-            For Each rc In redColor.rcList
+            For Each rc In redC.rcList
                 Dim depth8u = CByte(Math.Min(255, rc.depthAvg * 255.0 / task.MaxZmeters))
                 dst0(rc.rect).SetTo(depth8u, rc.mask)
                 depthCount += 1
@@ -645,9 +645,9 @@ Namespace VBClasses
             ApplyColorMap(dst0, dst2, task.colorMapDepth)
             dst2.SetTo(0, task.noDepthMask)
 
-            If redColor.rcList.Count > 1 Then task.rcD = redColor.rcList(1)
+            If redC.rcList.Count > 1 Then task.rcD = redC.rcList(1)
             If task.rcD Is Nothing Then
-                SetTrueText(RedCC_Core.displayCell(redColor.rcList, redColor.rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)), 1)
+                SetTrueText(RedCC_Core.displayCell(redC.rcList, redC.rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)), 1)
 
                 SetTrueText(task.rcD.displayCell() + vbCrLf + "Mean depth = " + task.rcD.depthAvg.ToString(fmt2) + "m", 1)
                 task.color(task.rcD.rect).SetTo(white, task.rcD.mask)
@@ -665,7 +665,7 @@ Namespace VBClasses
 
 
     Public Class RedCC_CellLines : Inherits TaskParent
-        Dim redC As New RedCC_Core
+        Dim redCloud As New RedCC_Core
         Public Sub New()
             If task.lines Is Nothing Then task.lines = New Line_Basics
             desc = "Find any lines connected to a cell contour."
@@ -673,16 +673,16 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             If task.lines.lpList.Count = 0 Then Exit Sub
 
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
             Dim histogram As New Mat
             Dim bins = task.lines.lpList.Count
             Dim ranges = {New Rangef(0, bins)}
             Dim histArray(bins) As Single
             dst3 = dst2.Clone
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 Dim tmp = task.lines.dst1(rc.rect).Clone
                 CalcHist({tmp}, {0}, rc.mask, histogram, 1, {bins}, ranges)
                 histogram.GetArray(Of Single)(histArray)
@@ -706,7 +706,7 @@ Namespace VBClasses
 
 
     Public Class XR_RedCC_DepthMerge : Inherits TaskParent
-        Public redC As New RedCC_Core
+        Public redCloud As New RedCC_Core
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public Sub New()
             labels(3) = "rcMap version of cells"
@@ -725,21 +725,21 @@ Namespace VBClasses
             Return parent(i)
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redC.Run(src)
-            dst2 = redC.dst2
-            dst3 = redC.dst3
-            labels(2) = redC.labels(2)
-            labels(3) = redC.labels(3)
-            Dim n = redC.rcList.Count
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            dst3 = redCloud.dst3
+            labels(2) = redCloud.labels(2)
+            labels(3) = redCloud.labels(3)
+            Dim n = redCloud.rcList.Count
             If n = 0 Then Exit Sub
 
-            rcMap = redC.rcMap
+            rcMap = redCloud.rcMap
             dst3 = dst2.Clone
             Exit Sub
 
             Dim minZ(n - 1) As Single, maxZ(n - 1) As Single
             For i = 1 To n - 1
-                Dim mmZ = cellDepthRange(redC.rcList(i))
+                Dim mmZ = cellDepthRange(redCloud.rcList(i))
                 minZ(i) = CSng(mmZ.minVal)
                 maxZ(i) = CSng(mmZ.maxVal)
             Next
@@ -748,9 +748,9 @@ Namespace VBClasses
             For i = 0 To n - 1
                 nabes(i) = New HashSet(Of Integer)
             Next
-            Dim w = redC.rcMap.Width, h = redC.rcMap.Height
+            Dim w = redCloud.rcMap.Width, h = redCloud.rcMap.Height
             Dim mapData(w * h - 1) As Byte
-            redC.rcMap.GetArray(Of Byte)(mapData)
+            redCloud.rcMap.GetArray(Of Byte)(mapData)
             For y = 0 To h - 1
                 Dim row = y * w
                 For x = 0 To w - 1
@@ -794,7 +794,7 @@ Namespace VBClasses
             For i = 1 To n - 1
                 Dim root = findRoot(parent, i)
                 If groups.ContainsKey(root) = False Then groups(root) = New List(Of rcData)
-                groups(root).Add(redC.rcList(i))
+                groups(root).Add(redCloud.rcList(i))
             Next
 
             Dim sorted As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
@@ -814,7 +814,7 @@ Namespace VBClasses
             Next
 
             Dim mm = cellDepthRange(task.rcD)
-            strOut = RedCC_Core.displayCell(redC.rcList, redC.rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X))
+            strOut = RedCC_Core.displayCell(redCloud.rcList, redCloud.rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X))
             SetTrueText(strOut + "Mean depth = " + task.rcD.depthAvg.ToString(fmt2) + "m" + vbCrLf +
                         "Depth range = " + mm.minVal.ToString(fmt2) + " to " +
                         mm.maxVal.ToString(fmt2) + "m", 1)
@@ -822,7 +822,7 @@ Namespace VBClasses
             Rectangle(dst3, task.rcD.rect, task.highlight, task.lineWidth)
             Circle(dst3, task.rcD.maxDist, task.DotSize + 1, white, -1)
 
-            labels(3) = CStr(redC.rcList.Count) + " cells after merging neighbors of " +
+            labels(3) = CStr(redCloud.rcList.Count) + " cells after merging neighbors of " +
                     CStr(n) + " color cells with overlapping depth"
         End Sub
     End Class
@@ -832,7 +832,7 @@ Namespace VBClasses
 
     Public Class RedCC_Features : Inherits TaskParent
         Dim feat As New Feature_Basics
-        Dim redC As New RedCC_Core
+        Dim redCloud As New RedCC_Core
         Public Sub New()
             If task.lines Is Nothing Then task.lines = New Line_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
@@ -840,9 +840,9 @@ Namespace VBClasses
             desc = "Find the features in a RedC cell."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
             feat.Run(src)
             dst3 = feat.dst2
@@ -862,25 +862,25 @@ Namespace VBClasses
 
 
     Public Class RedCC_NeighborHist : Inherits TaskParent
-        Public redC As New XR_RedCC_Basics
+        Public redCloud As New XR_RedCC_Basics
         Public neighbors As New List(Of rcData)
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
             desc = "Use rect intersections to find the neighbors."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            Dim rcListLast = New List(Of rcData)(redC.rcList)
+            Dim rcListLast = New List(Of rcData)(redCloud.rcList)
 
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
-            If redC.rcList.Count = 0 Then Exit Sub
-            If task.rcD Is Nothing Then task.rcD = redC.rcList(0)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
+            If redCloud.rcList.Count = 0 Then Exit Sub
+            If task.rcD Is Nothing Then task.rcD = redCloud.rcList(0)
 
-            Dim index As Integer = redC.rcMap.Get(Of Byte)(task.rcD.maxDist.Y, task.rcD.maxDist.X)
+            Dim index As Integer = redCloud.rcMap.Get(Of Byte)(task.rcD.maxDist.Y, task.rcD.maxDist.X)
 
             neighbors.Clear()
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 If task.rcD.rect.IntersectsWith(rc.rect) Then neighbors.Add(rc)
             Next
             SetTrueText(task.rcD.displayCell() + vbCrLf, 1)
@@ -963,7 +963,7 @@ Namespace VBClasses
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             desc = "Use CalcHist on FeatureLess_Tracker cells to merge Color8U floodfill regions."
         End Sub
         Public Shared Function displayCell(rclist As List(Of rcData), clickIndex As Integer) As String
@@ -985,23 +985,23 @@ Namespace VBClasses
 
             Dim rc As rcData
             If standaloneTest() Then
-                dst3 = task.redColor.dst2.Clone
+                dst3 = task.redC.dst2.Clone
                 For Each rc In fLess.rcList
                     If rc.ID = 0 Then Continue For
                     DrawTour(dst3(rc.rect), rc.contoursEx, task.highlight, task.lineWidth)
                 Next
             End If
 
-            Dim ranges() As Rangef = {New Rangef(0, task.redColor.rcList.Count)}
+            Dim ranges() As Rangef = {New Rangef(0, task.redC.rcList.Count)}
             Dim histogram As New Mat
 
-            Dim rcOwner(task.redColor.rcList.Count - 1) As Integer
+            Dim rcOwner(task.redC.rcList.Count - 1) As Integer
             Dim histArray() As Single = Nothing
 
             For Each rc In fLess.rcList
                 If rc.ID = 0 Then Continue For
 
-                CalcHist({task.redColor.rcMap(rc.rect)}, {0}, rc.mask, histogram, 1, {task.redColor.rcList.Count}, ranges)
+                CalcHist({task.redC.rcMap(rc.rect)}, {0}, rc.mask, histogram, 1, {task.redC.rcList.Count}, ranges)
                 histogram.GetArray(Of Single)(histArray)
 
                 For i = 1 To histArray.Length - 1
@@ -1012,10 +1012,10 @@ Namespace VBClasses
             rcMap.SetTo(0)
             For Each rc In fLess.rcList
                 If rc.ID = 0 Then Continue For
-                For i = 1 To task.redColor.rcList.Count - 1
+                For i = 1 To task.redC.rcList.Count - 1
                     If rcOwner(i) = 0 Then Continue For
                     If rcOwner(i) = rc.ID Then
-                        Dim rcTuple = task.redColor.rcList(i)
+                        Dim rcTuple = task.redC.rcList(i)
                         rc.rect = rc.rect.Union(rcTuple.rect)
                         rcMap(rcTuple.rect).SetTo(rcOwner(i), rcTuple.mask)
                     End If
@@ -1039,7 +1039,7 @@ Namespace VBClasses
 
             dst2 = ApplyPal(rcMap, 0)
 
-            labels(2) = CStr(task.redColor.rcList.Count) + " input cells merged into the " +
+            labels(2) = CStr(task.redC.rcList.Count) + " input cells merged into the " +
                         CStr(rcList.Count - 1) + " featureless cells."
         End Sub
     End Class
@@ -1049,7 +1049,7 @@ Namespace VBClasses
 
     Public Class XR_RedCC_FeatureLessTestSingle : Inherits TaskParent
         Dim flood As New RedCC_FloodToRC
-        Dim redC As New XR_RedCC_Basics
+        Dim redCloud As New XR_RedCC_Basics
         Public merged As New rcData
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
@@ -1060,15 +1060,15 @@ Namespace VBClasses
             dst2 = flood.dst2
             labels(2) = flood.labels(2)
 
-            redC.Run(src)
+            redCloud.Run(src)
             dst3 = dst2.Clone
 
-            If redC.rcList.Count = 0 OrElse flood.rcList.Count = 0 Then
+            If redCloud.rcList.Count = 0 OrElse flood.rcList.Count = 0 Then
                 labels(3) = "No FeatureLess or flood cells to merge."
                 Exit Sub
             End If
 
-            Dim flRc = redC.rcList(1)
+            Dim flRc = redCloud.rcList(1)
             Dim histogram As New Mat
             Dim ranges() As Rangef = {New Rangef(0, 256)}
             CalcHist({flood.rcMap(flRc.rect)}, {0}, flRc.mask, histogram, 1, {256}, ranges)
@@ -1109,7 +1109,7 @@ Namespace VBClasses
 
 
     Public Class RedCC_Neighbors : Inherits TaskParent
-        Dim redC As New XR_RedCC_Basics
+        Dim redCloud As New XR_RedCC_Basics
         Dim rcTarget As rcData
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
@@ -1118,26 +1118,26 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             Static lastFrame As Integer = -1
             If lastFrame < task.frameCount Then
-                redC.Run(task.gray)
-                dst2 = ApplyPal(redC.rcMap, 0)
-                labels(2) = redC.labels(2)
+                redCloud.Run(task.gray)
+                dst2 = ApplyPal(redCloud.rcMap, 0)
+                labels(2) = redCloud.labels(2)
                 rcTarget = task.rcD
             End If
 
             Dim histogram As New cv.Mat
-            Dim ranges() As Rangef = {New Rangef(0, redC.rcList.Count)}
+            Dim ranges() As Rangef = {New Rangef(0, redCloud.rcList.Count)}
             Rectangle(dst2, rcTarget.rect, task.highlight, task.lineWidth)
             dst1.SetTo(0)
             dst2(rcTarget.rect).CopyTo(dst1(rcTarget.rect))
-            CalcHist({redC.rcMap(rcTarget.rect)}, {0}, rcTarget.mask, histogram, 1,
-                     {redC.rcList.Count}, ranges)
+            CalcHist({redCloud.rcMap(rcTarget.rect)}, {0}, rcTarget.mask, histogram, 1,
+                     {redCloud.rcList.Count}, ranges)
             Dim histArray(histogram.Rows - 1) As Single
             histogram.GetArray(Of Single)(histArray)
 
             dst3.SetTo(0)
             For i = 1 To histArray.Length - 1
                 If histArray(i) > 0 Then
-                    For Each rc In redC.rcList
+                    For Each rc In redCloud.rcList
                         If rc.ID = i Then
                             DrawTour(dst3(rc.rect), rc.contour, white, task.lineWidth)
                         End If

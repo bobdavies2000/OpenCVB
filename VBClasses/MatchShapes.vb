@@ -64,18 +64,18 @@ Namespace VBClasses
         Public rc As New rcData
         Dim options As New Options_MatchShapes
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             labels(3) = "All the shapes that match since the last heartbeat."
-            desc = "Find similar shapes in the redC cells."
+            desc = "Find similar shapes in the redCloud cells."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
             Dim selectMsg = "select any cell to match its shape to other cells"
 
             If standalone Then
-                dst2 = task.redColor.dst2.Clone
-                labels(2) = task.redColor.labels(2)
-                If task.redColor.rcList.Count = 0 Or task.rcD Is Nothing Then
+                dst2 = task.redC.dst2.Clone
+                labels(2) = task.redC.labels(2)
+                If task.redC.rcList.Count = 0 Or task.rcD Is Nothing Then
                     SetTrueText(selectMsg, 3)
                     Exit Sub
                 End If
@@ -83,7 +83,7 @@ Namespace VBClasses
 
             Static rcListLast As New List(Of rcData)
             if heartbeatx() Then
-                rcListLast = New List(Of rcData)(task.redColor.rcList)
+                rcListLast = New List(Of rcData)(task.redC.rcList)
                 dst3.SetTo(0)
             End If
 
@@ -128,7 +128,7 @@ Namespace VBClasses
 
     Public Class XR_MatchShapes_Hulls : Inherits TaskParent
         Dim options As New Options_MatchShapes
-        Dim redC As New XR_RedColor_Hulls
+        Dim redCloud As New XR_RedColor_Hulls
         Public Sub New()
             OptionParent.FindSlider("Match Threshold %").Value = 3
             labels = {"", "", "Output of XR_RedColor_Hulls", "All RedCloud cells that matched the selected cell with the current settings are below."}
@@ -137,13 +137,13 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
 
-            redC.Run(src)
-            dst2 = redC.dst2
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
             if heartbeatx() then  dst3.SetTo(0)
 
             If task.rcD IsNot Nothing Then
                 Dim rcX = task.rcD
-                For Each rc In redC.rclist
+                For Each rc In redCloud.rclist
                     If rc.contour.Count = 0 Or rcX.contour.Count = 0 Then Continue For
                     Dim matchVal = MatchShapes(rcX.contour, rc.contour, options.matchOption)
                     If matchVal < options.matchThreshold Then DrawTour(dst3(rc.rect), rc.contour, white, -1)
@@ -165,7 +165,7 @@ Namespace VBClasses
     Public Class XR_MatchShapes_Contours : Inherits TaskParent
         Dim options As New Options_MatchShapes
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             OptionParent.FindSlider("Match Threshold %").Value = 3
             labels = {"", "", "Output of RedFlood_List", "All RedCloud cells that matched the selected cell with the current settings are below."}
             desc = "Find all RedCloud contours similar to the one selected.  Use sliders and radio buttons to see impact."
@@ -173,16 +173,16 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
 
-            dst2 = task.redColor.dst2
-            labels(2) = task.redColor.labels(2)
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
 
             If heartbeatx() then  dst3.SetTo(0)
-            SetTrueText(task.redColor.strOut, 1)
+            SetTrueText(task.redC.strOut, 1)
 
             Dim rcX = task.rcD
             If task.rcD Is Nothing Then Exit Sub
-            If rcX Is Nothing Then rcX = task.redColor.rcList(0)
-            For Each rc In task.redColor.rcList
+            If rcX Is Nothing Then rcX = task.redC.rcList(0)
+            For Each rc In task.redC.rcList
                 If rc.contour Is Nothing Then Continue For
                 Dim matchVal = MatchShapes(rcX.contour, rc.contour, options.matchOption)
                 If matchVal < options.matchThreshold Then DrawTour(dst3(rc.rect), rc.contour, white, -1)
@@ -205,7 +205,7 @@ Namespace VBClasses
         Public bestCell As Integer
         Dim rc As New rcData
         Dim options As New Options_MatchShapes
-        Dim redC As New XR_RedColor_Hulls
+        Dim redCloud As New XR_RedColor_Hulls
         Public Sub New()
             labels = {"", "", "Output of XR_RedColor_Hulls", "Cells similar to selected cell"}
             desc = "MatchShapes: Find all the reasonable matches (< 1.0 for matchVal)"
@@ -214,9 +214,9 @@ Namespace VBClasses
             options.Run()
 
             If standaloneTest() Then
-                redC.Run(task.color)
-                If redC.rclist.Count = 0 Then Exit Sub
-                dst2 = redC.dst2
+                redCloud.Run(task.color)
+                If redCloud.rclist.Count = 0 Then Exit Sub
+                dst2 = redCloud.dst2
                 rc = task.rcD
             End If
 
@@ -225,7 +225,7 @@ Namespace VBClasses
                 similarCells.Clear()
 
                 Dim minMatch As Single = Single.MaxValue
-                For Each rc2 In redC.rclist
+                For Each rc2 In redCloud.rclist
                     If rc.contour.Count = 0 Or rc2.contour.Count = 0 Then Continue For
                     If Math.Abs(rc2.maxDist.Y - rc.maxDist.Y) > options.maxYdelta Then Continue For
                     Dim matchVal = MatchShapes(rc.contour, rc2.contour, options.matchOption)

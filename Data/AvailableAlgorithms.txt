@@ -645,10 +645,12 @@ RedColor_DepthBoundaries
 RedColor_FloodMask
 RedColor_LeftRight
 RedColor_MapHoles
+RedColor_MovingEdges
 RedColor_NoDepth1
 RedColor_Phase1
 RedColor_Phase2
 RedColor_Phase3
+RedColor_UnstableCells
 RedPrep_Basics
 RedPrep_Core
 RedPrep_Edges_CPP

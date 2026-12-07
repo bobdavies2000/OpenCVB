@@ -3,13 +3,13 @@ Imports OpenCvSharp.Cv2 : Imports OpenCvSharp : Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class Smoothing_Basics : Inherits TaskParent
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
             desc = "ApproxPoly is an interior and hull is an exterior"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            dst2 = task.redColor.dst2
-            labels(2) = task.redColor.labels(2)
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
 
             If task.rcD IsNot Nothing Then
                 Dim neighborMask As New cv.Mat

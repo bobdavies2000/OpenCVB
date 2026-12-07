@@ -406,16 +406,16 @@ Namespace VBClasses
     Public Class XR_Contour_Compare : Inherits TaskParent
         Public options As New Options_Contours
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             desc = "Compare findContours options - ApproxSimple, ApproxNone, etc."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
 
-            dst2 = task.redColor.dst2
-            labels(2) = task.redColor.labels(2)
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
 
-            SetTrueText(task.redColor.strOut, 3)
+            SetTrueText(task.redC.strOut, 3)
             If task.rcD Is Nothing Then Exit Sub
             Dim tmp = task.rcD.mask.Clone
 
@@ -437,7 +437,7 @@ Namespace VBClasses
     Public Class XR_Contour_Smoothing : Inherits TaskParent
         Dim options As New Options_Contours2
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels(3) = "The white outline is the truest contour while the red is the selected approximation."
             desc = "Compare contours of the selected cell.  Approximation has a lot fewer points."
@@ -445,11 +445,11 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
 
-            dst2 = task.redColor.dst2
-            If task.redColor.rcList.Count <= 1 Then Exit Sub
+            dst2 = task.redC.dst2
+            If task.redC.rcList.Count <= 1 Then Exit Sub
 
             Dim rc = task.rcD
-            If rc Is Nothing Then rc = task.redColor.rcList(1)
+            If rc Is Nothing Then rc = task.redC.rcList(1)
             If rc.contour Is Nothing Then Exit Sub
 
             dst1.SetTo(0)
@@ -1542,13 +1542,13 @@ Namespace VBClasses
     Public Class Contour_Irregular : Inherits TaskParent
         Public contours As New List(Of rcData)
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedCloud_Basics
+            If task.redCloud Is Nothing Then task.redCloud = New RedCloud_Basics
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
             desc = "Find the uneven contours"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             Dim sortedList As New SortedList(Of Single, rcData)(New compareAllowIdenticalSingleInverted)
-            For Each rc In task.redC.rcList
+            For Each rc In task.redCloud.rcList
                 sortedList.Add(CountNonZero(Not rc.mask), rc)
             Next
 

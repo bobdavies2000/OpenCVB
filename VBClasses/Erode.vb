@@ -103,7 +103,7 @@ Namespace VBClasses
     Public Class Erode_MorphClose : Inherits TaskParent
         Dim options As New Options_Dilate
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedCloud_Basics
+            If task.redCloud Is Nothing Then task.redCloud = New RedCloud_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             dst1 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
             desc = "Erode and then dilate with MorphologyEx on the input image."
@@ -111,9 +111,9 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
 
-            dst2 = task.redC.dst2
-            labels(2) = task.redC.labels(2)
-            task.redC.displayCell(task.redC.rcList, task.redC.rcIndex)
+            dst2 = task.redCloud.dst2
+            labels(2) = task.redCloud.labels(2)
+            task.redCloud.displayCell(task.redCloud.rcList, task.redCloud.rcIndex)
             If task.rcD Is Nothing Then Exit Sub
 
             dst1.SetTo(0)

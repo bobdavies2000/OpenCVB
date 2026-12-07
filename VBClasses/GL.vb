@@ -581,9 +581,9 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             strOut = task.sharpGL.RunTriangles(oCase.imageTriangles, Nothing)
 
-            dst2 = task.sharpGL.redC.dst2
-            dst3 = task.sharpGL.redC.dst3
-            labels(2) = task.sharpGL.redC.labels(2)
+            dst2 = task.sharpGL.redCloud.dst2
+            dst3 = task.sharpGL.redCloud.dst3
+            labels(2) = task.sharpGL.redCloud.labels(2)
         End Sub
     End Class
 

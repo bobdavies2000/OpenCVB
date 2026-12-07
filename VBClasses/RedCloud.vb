@@ -69,7 +69,7 @@ Namespace VBClasses
 
 
     Public Class RedCloud_BasicsOld : Inherits TaskParent
-        Dim redColor As New RedColor_BasicsMerge
+        Dim redC As New RedColor_BasicsMerge
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public prepEdges As New RedPrep_Basics
@@ -85,11 +85,11 @@ Namespace VBClasses
             dst0 = prepEdges.dst2.Clone
             dst1 = task.depthmask.Clone
             dst1.SetTo(0, dst0)
-            redColor.floodMask = task.noDepthMask.Clone
-            redColor.Run(dst1)
+            redC.floodMask = task.noDepthMask.Clone
+            redC.Run(dst1)
 
             Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
-            For Each rc In redColor.rcList
+            For Each rc In redC.rcList
                 If rc.ID = 0 Then Continue For
                 sortList.Add(rc.pixels, rc)
             Next
@@ -272,21 +272,21 @@ Namespace VBClasses
 
 
     Public Class XR_RedCloud_KNN : Inherits TaskParent
-        Dim redC As New RedCloud_Basics
+        Dim redCloud As New RedCloud_Basics
         Dim knn As New KNN_Basics
         Public hulls As New List(Of List(Of cv.Point))
         Public Sub New()
             desc = "Identify corners in contours using KNN with the rect corners."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
             dst3.SetTo(0)
             hulls.Clear()
             Dim listOfPoints = New List(Of List(Of cv.Point))
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 If rc.contour.Count = 0 Then Continue For
                 knn.trainInput.Clear()
                 For Each pt In rc.contour
@@ -312,21 +312,21 @@ Namespace VBClasses
 
 
     Public Class XR_RedCloud_Matches : Inherits TaskParent
-        Dim redC As New RedCloud_Contours1
+        Dim redCloud As New RedCloud_Contours1
         Public rcList As New List(Of rcData)
         Public Sub New()
             task.fOptions.ReductionColor.Value = 120
             desc = "Display the RedCloud cells that matched to the previous frame."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redC.Run(src)
-            labels(2) = redC.labels(2).Replace("new cells", "new cells (white)")
+            redCloud.Run(src)
+            labels(2) = redCloud.labels(2).Replace("new cells", "new cells (white)")
 
             dst3.SetTo(0)
             dst2.SetTo(0)
             rcList.Clear()
-            For Each rc In redC.rcList
-                If rc.age >= redC.options.ageThreshold Or rc.age = task.frameCount Then
+            For Each rc In redCloud.rcList
+                If rc.age >= redCloud.options.ageThreshold Or rc.age = task.frameCount Then
                     dst2(rc.rect).SetTo(task.scalarColors(rc.ID Mod 255), rc.mask)
                     dst3(rc.rect).SetTo(task.scalarColors(rc.ID Mod 255), rc.mask)
                     rcList.Add(rc)
@@ -336,8 +336,8 @@ Namespace VBClasses
             Next
 
             If task.rcD IsNot Nothing Then Rectangle(dst2, task.rcD.rect, task.highlight, task.lineWidth)
-            SetTrueText(redC.strOut, 3)
-            labels(3) = CStr(rcList.Count) + " matched cells below with > " + CStr(redC.options.ageThreshold) + " age"
+            SetTrueText(redCloud.strOut, 3)
+            labels(3) = CStr(rcList.Count) + " matched cells below with > " + CStr(redCloud.options.ageThreshold) + " age"
         End Sub
     End Class
 
@@ -346,7 +346,7 @@ Namespace VBClasses
 
 
     Public Class XR_RedCloud_MotionFilter : Inherits TaskParent
-        Dim redC As New RedCloud_Basics
+        Dim redCloud As New RedCloud_Basics
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Dim pcMotion As New Motion_CloudPixel
@@ -357,16 +357,16 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             pcMotion.Run(emptyMat)
 
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
             dst1.SetTo(0)
             dst0.CopyTo(dst1, pcMotion.dst2)
 
             Dim histogram As New Mat
-            Dim ranges() As Rangef = New Rangef() {New Rangef(0, redC.rcList.Count + 1)}
-            CalcHist({dst1}, {0}, New Mat, histogram, 1, {redC.rcList.Count}, ranges)
+            Dim ranges() As Rangef = New Rangef() {New Rangef(0, redCloud.rcList.Count + 1)}
+            CalcHist({dst1}, {0}, New Mat, histogram, 1, {redCloud.rcList.Count}, ranges)
 
             Dim count = CountNonZero(histogram)
             SetTrueText(CStr(count) + " cells had motion.", 3)
@@ -378,7 +378,7 @@ Namespace VBClasses
 
             Dim rcMotionCells As New List(Of Integer)
             For i = 1 To histArray.Length - 1
-                Dim rc = redC.rcList(i - 1)
+                Dim rc = redCloud.rcList(i - 1)
                 If histArray(i) > rc.pixels / 10 Then rcMotionCells.Add(i)
             Next
 
@@ -386,7 +386,7 @@ Namespace VBClasses
             rcMap.SetTo(0)
             rcList.Clear()
             rcList.Add(New rcData)
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 If rc.age > 1 Then
                     If rcMotionCells.Contains(rc.ID) = False Then
                         dst3(rc.rect).SetTo(task.scalarColors(rc.ID), rc.mask)
@@ -404,7 +404,7 @@ Namespace VBClasses
 
 
     Public Class XR_RedCloud_Motion : Inherits TaskParent
-        Dim redC As New RedCloud_Basics
+        Dim redCloud As New RedCloud_Basics
         Dim addw As New AddWeighted_Basics
         Dim pcMotion As New Motion_CloudPixel
         Public Sub New()
@@ -414,9 +414,9 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             pcMotion.Run(emptyMat)
-            redC.Run(src)
-            dst1 = redC.dst2
-            labels(1) = redC.labels(2)
+            redCloud.Run(src)
+            dst1 = redCloud.dst2
+            labels(1) = redCloud.labels(2)
 
             dst3 = pcMotion.dst2
 
@@ -526,7 +526,7 @@ Namespace VBClasses
 
 
     Public Class XR_RedCloud_Delaunay : Inherits TaskParent
-        Dim redC As New RedCloud_Basics
+        Dim redCloud As New RedCloud_Basics
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim ptList As New List(Of cv.Point2f)
@@ -536,7 +536,7 @@ Namespace VBClasses
             If task.edges Is Nothing Then task.edges = New Edge_Basics
             task.MaxZmeters = 20
             task.gOptions.stableDepthRGB.Checked = True
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             desc = "Create a Delaunay map using the RedCloud maxDist points."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -547,12 +547,12 @@ Namespace VBClasses
             If task.almostHeartBeat Or task.firstPass Then
                 If myHeartBeat Then
                     myHeartBeat = False
-                    redC.Run(src)
-                    labels(2) = redC.labels(2)
-                    rcList = New List(Of rcData)(redC.rcList)
+                    redCloud.Run(src)
+                    labels(2) = redCloud.labels(2)
+                    rcList = New List(Of rcData)(redCloud.rcList)
 
                     ptList.Clear()
-                    For Each rc In redC.rcList
+                    For Each rc In redCloud.rcList
                         ptList.Add(rc.maxDist)
                     Next
 
@@ -563,7 +563,7 @@ Namespace VBClasses
                         FillConvexPoly(rcMap, facetList(i), index, LineTypes.Link4)
                     Next
 
-                    For Each rc In redC.rcList
+                    For Each rc In redCloud.rcList
                         If rc.contour.Count = 0 Then Continue For
                         DrawTour(dst2(rc.rect), rc.contoursEx, task.scalarColors(rc.ID), -1)
                         rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
@@ -574,7 +574,7 @@ Namespace VBClasses
 
                     dst2 = ApplyPal(rcMap, 0)
 
-                    'For Each rc In redC.rcList
+                    'For Each rc In redCloud.rcList
                     '    DrawTour(dst2(rc.rect), rc.contour, black, task.lineWidth)
                     'Next
 
@@ -582,7 +582,7 @@ Namespace VBClasses
                         Circle(dst2, pt, task.DotSize, white, -1)
                     Next
 
-                    dst3 = redC.dst2
+                    dst3 = redCloud.dst2
                 End If
             End If
         End Sub
@@ -595,7 +595,7 @@ Namespace VBClasses
 
     Public Class XR_RedCloud_CellHistogram2 : Inherits TaskParent
         Dim plot As New PlotBar_Basics
-        Dim redC As New RedCC_Core
+        Dim redCloud As New RedCC_Core
         Public Sub New()
             task.gOptions.setHistogramBins(100)
             plot.createHistogram = True
@@ -603,12 +603,12 @@ Namespace VBClasses
             desc = "Display the histogram of the RedCloud cells."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
             If task.rcD Is Nothing Then Exit Sub
 
-            SetTrueText(redC.strOut, 1)
+            SetTrueText(redCloud.strOut, 1)
 
             labels(3) = "Select a RedCloud cell to see the histogram"
 
@@ -635,17 +635,17 @@ Namespace VBClasses
 
     Public Class XR_RedCloud_CellHistogram1 : Inherits TaskParent
         Dim plot As New PlotBar_Basics
-        Dim redC As New RedCloud_Basics
+        Dim redCloud As New RedCloud_Basics
         Public Sub New()
             desc = "Display the histogram of the RedCloud cells."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redC.Run(src)
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            labels(2) = redCloud.labels(2)
 
-            Dim depths(redC.rcList.Count - 1) As Single
-            For i = 1 To redC.rcList.Count - 1
-                depths(i) = redC.rcList(i).depthAvg
+            Dim depths(redCloud.rcList.Count - 1) As Single
+            For i = 1 To redCloud.rcList.Count - 1
+                depths(i) = redCloud.rcList(i).depthAvg
             Next
             Dim depthMat = Mat.FromPixelData(depths.Length, 1, MatType.CV_32F, depths)
 
@@ -660,7 +660,7 @@ Namespace VBClasses
 
             dst3 = plot.dst2
 
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 If rc.ID = 0 Then Continue For
 
             Next
@@ -678,38 +678,38 @@ Namespace VBClasses
         Public redMap As New RedPrep_Map
         Public Sub New()
             task.gOptions.HistBinBar.Value = 32
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
-            desc = "Classify the redColor cells by their depth to create tiers."
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            desc = "Classify the redC cells by their depth to create tiers."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             Dim depths As New SortedList(Of Single, Integer)(New compareAllowIdenticalSingle)
             Dim maxDepth As Single
-            For Each rc In task.redColor.rcList
+            For Each rc In task.redC.rcList
                 depths.Add(rc.depthMin, rc.index)
                 If maxDepth < rc.depthMin Then maxDepth = rc.depthMax
             Next
             maxDepth = task.MaxZmeters
             labels(2) = "Depth values range From 0 to " + CStr(Math.Ceiling(maxDepth)) + " meters"
 
-            dst3 = task.redColor.dst2
+            dst3 = task.redC.dst2
 
             Dim usedTiers As New List(Of Integer)
             For Each index In depths.Values
-                Dim rc = task.redColor.rcList(index)
+                Dim rc = task.redC.rcList(index)
                 If rc.ID = 0 Then Continue For
                 Dim ID = Math.Floor(task.histogramBins * rc.depthMin / Math.Ceiling(maxDepth)) + 1
-                task.redColor.rcList(index).ID = ID
+                task.redC.rcList(index).ID = ID
                 If usedTiers.Contains(ID) = False Then usedTiers.Add(ID)
             Next
 
-            task.redColor.rcMap.SetTo(0)
-            For Each rc In task.redColor.rcList
+            task.redC.rcMap.SetTo(0)
+            For Each rc In task.redC.rcList
                 If rc.ID = 0 Then Continue For
-                DrawTour(task.redColor.rcMap(rc.rect), rc.contoursEx, New cv.Scalar(rc.ID), -1)
+                DrawTour(task.redC.rcMap(rc.rect), rc.contoursEx, New cv.Scalar(rc.ID), -1)
                 If rc.depthMin > 0 Then SetTrueText(rc.depthMin.ToString(fmt3) + "m", rc.maxDStable, 2)
             Next
 
-            dst2 = ApplyPal(task.redColor.rcMap, 0)
+            dst2 = ApplyPal(task.redC.rcMap, 0)
             labels(3) = CStr(usedTiers.Count) + " depth tiers"
         End Sub
     End Class
@@ -721,7 +721,7 @@ Namespace VBClasses
 
     Public Class XR_RedCloud_TierRanges : Inherits TaskParent
         Public rcList As New List(Of rcData)
-        Dim redC As New RedCloud_Basics
+        Dim redCloud As New RedCloud_Basics
         Dim tiers As New List(Of Integer)
         Public Sub New()
             task.gOptions.HistBinBar.Value = 32
@@ -730,22 +730,22 @@ Namespace VBClasses
         Private Function adjustTiers(depths As List(Of Integer), maxVal As Single) As List(Of Integer)
             Dim usedTiers As New List(Of Integer)
             For Each index In depths
-                Dim rc = redC.rcList(index)
+                Dim rc = redCloud.rcList(index)
                 If rc.ID = 0 Or maxVal = 0 Then Continue For
                 Dim ID = Math.Floor(task.histogramBins * rc.depthAvg / maxVal) + 1
-                redC.rcList(index).ID = ID
+                redCloud.rcList(index).ID = ID
                 If usedTiers.Contains(ID) = False Then usedTiers.Add(ID)
             Next
             Return usedTiers
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
             If heartbeatLTX() Then
-                redC.Run(src)
-                labels(2) = redC.labels(2)
+                redCloud.Run(src)
+                labels(2) = redCloud.labels(2)
 
                 Dim depths As New SortedList(Of Single, Integer)(New compareAllowIdenticalSingleInverted)
                 Dim maxDepth As Single
-                For Each rc In redC.rcList
+                For Each rc In redCloud.rcList
                     depths.Add(rc.depthMin, rc.index)
                     If maxDepth < rc.depthMax Then maxDepth = rc.depthMax
                 Next
@@ -759,12 +759,12 @@ Namespace VBClasses
                     maxDepth -= 1
                 End While
 
-                redC.rcMap.SetTo(0)
-                For Each rc In redC.rcList
+                redCloud.rcMap.SetTo(0)
+                For Each rc In redCloud.rcList
                     If rc.ID = 0 Then Continue For
-                    DrawTour(redC.rcMap(rc.rect), rc.contoursEx, New cv.Scalar(rc.ID), -1)
+                    DrawTour(redCloud.rcMap(rc.rect), rc.contoursEx, New cv.Scalar(rc.ID), -1)
                 Next
-                dst2 = ApplyPal(redC.rcMap, 0)
+                dst2 = ApplyPal(redCloud.rcMap, 0)
                 labels(3) = CStr(tiers.Count) + " depth tiers"
             End If
         End Sub
@@ -777,19 +777,19 @@ Namespace VBClasses
 
     'Public Class XR_RedCloud_TierRanges : Inherits TaskParent
     '    Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
-    '    Dim redC As New RedCloud_Basics
-    '    Dim redColor As New RedColor_Basics
+    '    Dim redCloud As New RedCloud_Basics
+    '    Dim redC As New RedColor_Basics
     '    Public Sub New()
     '        task.gOptions.HistBinBar.Value = 32
     '        desc = "Identify the ranges of the different layers of depth data."
     '    End Sub
     '    Public Overrides Sub RunAlg(src As cv.Mat)
-    '        redC.Run(src)
-    '        labels(2) = redC.labels(2)
+    '        redCloud.Run(src)
+    '        labels(2) = redCloud.labels(2)
 
     '        Dim depthSorted As New SortedList(Of Single, Integer)(New compareAllowIdenticalSingle)
     '        Dim maxDepth As Single
-    '        For Each rc In redC.rcList
+    '        For Each rc In redCloud.rcList
     '            depthSorted.Add(rc.depthMin, rc.index)
     '            If maxDepth < rc.depthMax Then maxDepth = rc.depthMax
     '        Next
@@ -836,7 +836,7 @@ Namespace VBClasses
 
     '        dst2 = ApplyPal(rcMap, 0)
 
-    '        For Each rc In redC.rcList
+    '        For Each rc In redCloud.rcList
     '            If rc.ID = 0 Then Continue For
     '            SetTrueText(rc.depthMin.ToString(fmt3) + "m", rc.maxDStable, 2)
     '        Next
@@ -914,7 +914,7 @@ Namespace VBClasses
     Public Class RedCloud_CellHistogram : Inherits TaskParent
         Dim plot As New PlotBar_Basics
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             task.gOptions.setHistogramBins(100)
             plot.createHistogram = True
@@ -922,12 +922,12 @@ Namespace VBClasses
             desc = "Display the histogram of the depth values of the RedColor cells."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            dst2 = task.redColor.dst2
-            labels(2) = task.redColor.labels(2)
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
 
             If task.rcD Is Nothing Then Exit Sub
 
-            Dim clickText = RedColor_Basics.indexClick(task.redColor.rcList, task.redColor.rcIndex)
+            Dim clickText = RedColor_Basics.indexClick(task.redC.rcList, task.redC.rcIndex)
             SetTrueText(clickText, 1)
 
             labels(3) = "Select a cell to see the histogram of the depth values for that cell."
@@ -957,16 +957,16 @@ Namespace VBClasses
         Dim rcMapLast As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim rcIndexLast As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedCloud_Basics
+            If task.redCloud Is Nothing Then task.redCloud = New RedCloud_Basics
             desc = "Update the age and maxDStable fields."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            If standalone Then task.redC.Run(src)
-            dst2 = task.redC.dst2
-            labels(2) = task.redC.labels(2)
+            If standalone Then task.redCloud.Run(src)
+            dst2 = task.redCloud.dst2
+            labels(2) = task.redCloud.labels(2)
 
-            For i = 0 To task.redC.rcList.Count - 1
-                Dim rc = task.redC.rcList(i)
+            For i = 0 To task.redCloud.rcList.Count - 1
+                Dim rc = task.redCloud.rcList(i)
                 Dim idLast = rcMapLast.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 If rc.ID = idLast Then
                     Dim indexLast = rcIndexLast.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
@@ -979,16 +979,16 @@ Namespace VBClasses
                     End If
                 End If
                 If rc.age > 999 Then rc.age = 100
-                task.redC.rcList(i) = rc
+                task.redCloud.rcList(i) = rc
             Next
 
-            For Each rc In task.redC.rcList
+            For Each rc In task.redCloud.rcList
                 SetTrueText(CStr(rc.age), rc.maxDist, 2)
             Next
 
-            rcListLast = New List(Of rcData)(task.redC.rcList)
-            rcMapLast = task.redC.rcMap.Clone
-            rcIndexLast = task.redC.rcIndex.Clone
+            rcListLast = New List(Of rcData)(task.redCloud.rcList)
+            rcMapLast = task.redCloud.rcMap.Clone
+            rcIndexLast = task.redCloud.rcIndex.Clone
         End Sub
     End Class
 
@@ -998,19 +998,19 @@ Namespace VBClasses
 
 
     Public Class XR_RedCloud_CellHistogram : Inherits TaskParent
-        Dim redC As New RedCloud_Basics
-        Dim redColor As New RedColor_Basics
+        Dim redCloud As New RedCloud_Basics
+        Dim redC As New RedColor_Basics
         Public Sub New()
             desc = "Display the histogram of the RedCloud cells."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redColor.Run(src)
-
             redC.Run(src)
-            labels(2) = redC.labels(2)
+
+            redCloud.Run(src)
+            labels(2) = redCloud.labels(2)
 
             Dim depths As New List(Of Single)
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 depths.Add(rc.depthAvg)
             Next
 
@@ -1018,17 +1018,17 @@ Namespace VBClasses
             Static maxDepth = Math.Ceiling(maxval)
             maxDepth = Math.Ceiling(maxval)
             If maxDepth = 0 Then Exit Sub
-            For Each rc In redC.rcList
+            For Each rc In redCloud.rcList
                 rc.ID = Math.Floor(task.histogramBins * rc.depthAvg / maxDepth)
             Next
 
-            redC.rcMap.SetTo(0)
-            For Each rc In redC.rcList
+            redCloud.rcMap.SetTo(0)
+            For Each rc In redCloud.rcList
                 If rc.ID = 0 Then Continue For
-                DrawTour(redC.rcMap(rc.rect), rc.contoursEx, New cv.Scalar(rc.ID), -1)
+                DrawTour(redCloud.rcMap(rc.rect), rc.contoursEx, New cv.Scalar(rc.ID), -1)
             Next
 
-            dst2 = ApplyPal(redC.rcMap, 0)
+            dst2 = ApplyPal(redCloud.rcMap, 0)
         End Sub
     End Class
 
@@ -1278,18 +1278,18 @@ Namespace VBClasses
 
 
     Public Class RedCloud_Instability : Inherits TaskParent
-        Dim redC As New RedCloud_CellHistogram
+        Dim redCloud As New RedCloud_CellHistogram
         Dim diff As New Diff_Basics
         Dim accum As New AddWeighted_Accumulate
         Public Sub New()
             desc = "Identify the unstable cells in the RedCloud_CellHistogram"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redC.Run(src)
-            dst3 = redC.dst2
-            labels(3) = redC.labels(2)
+            redCloud.Run(src)
+            dst3 = redCloud.dst2
+            labels(3) = redCloud.labels(2)
 
-            CvtColor(redC.dst2, dst1, cv.ColorConversionCodes.BGR2GRAY)
+            CvtColor(redCloud.dst2, dst1, cv.ColorConversionCodes.BGR2GRAY)
             diff.Run(dst1)
 
             accum.Run(diff.dst2)
@@ -1371,7 +1371,7 @@ Namespace VBClasses
 
     Public Class RedCloud_PointCloud : Inherits TaskParent
         Dim reduction As New Reduction_Basics
-        Dim redColor As New RedColor_Basics
+        Dim redC As New RedColor_Basics
         Public Sub New()
             labels(2) = "8-bit reduced depth"
             task.gOptions.stableDepthRGB.Checked = True
@@ -1389,9 +1389,9 @@ Namespace VBClasses
             dst2 += 1
             Dim mm = GetMinMax(dst2)
 
-            redColor.Run(dst2 * 255 / mm.maxVal)
-            dst3 = redColor.dst2
-            labels(3) = redColor.labels(2)
+            redC.Run(dst2 * 255 / mm.maxVal)
+            dst3 = redC.dst2
+            labels(3) = redC.labels(2)
         End Sub
     End Class
 End Namespace

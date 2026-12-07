@@ -3,18 +3,18 @@ Imports OpenCvSharp.Cv2
 Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class Hull_Basics : Inherits TaskParent
-        Dim redColor As New RedColor_Basics
+        Dim redC As New RedColor_Basics
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
-            desc = "Compare hulls and contours for the redC cells."
+            desc = "Compare hulls and contours for the redCloud cells."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redColor.Run(src)
-            dst2 = redColor.dst2
-            labels(2) = redColor.labels(2)
+            redC.Run(src)
+            dst2 = redC.dst2
+            labels(2) = redC.labels(2)
 
             Dim rc = task.rcD
-            If rc Is Nothing Then rc = redColor.rcList(1)
+            If rc Is Nothing Then rc = redC.rcList(1)
             If rc.contour Is Nothing Then Exit Sub
 
             dst1.SetTo(0)
@@ -36,16 +36,16 @@ Namespace VBClasses
     Public Class Hull_Edges : Inherits TaskParent
         Public Sub New()
             If task.edges Is Nothing Then task.edges = New Edge_Basics
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             labels(3) = "Edges found for the RedColor cells."
             desc = "Match hull edges that are also real edges."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            dst2 = task.redColor.dst2
-            labels(2) = task.redColor.labels(2)
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
 
             CvtColor(task.edges.dst2, dst3, cv.ColorConversionCodes.GRAY2BGR)
-            For Each rc In task.redColor.rcList
+            For Each rc In task.redC.rcList
                 DrawTour(dst3(rc.rect), rc.contoursEx, task.highlight, task.lineWidth)
             Next
         End Sub
@@ -109,14 +109,14 @@ Namespace VBClasses
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
             If standalone Then
-                Static redC As New XR_RedCC_Basics
-                redC.Run(task.gray)
-                If redC.rcList.Count <= 1 Then Exit Sub
-                dst2 = redC.dst2
-                labels(2) = redC.labels(2)
-                hull = redC.rcList(0).contour
+                Static redCloud As New XR_RedCC_Basics
+                redCloud.Run(task.gray)
+                If redCloud.rcList.Count <= 1 Then Exit Sub
+                dst2 = redCloud.dst2
+                labels(2) = redCloud.labels(2)
+                hull = redCloud.rcList(0).contour
 
-                contour = redC.rcList(0).contour.ToArray
+                contour = redCloud.rcList(0).contour.ToArray
             End If
 
             Dim contourList = contour.ToList()
@@ -149,18 +149,18 @@ Namespace VBClasses
 
     Public Class Hull_Contour : Inherits TaskParent
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels(1) = "Contour is in white and hull is highlighted."
             desc = "Compare the hull to the contour of a cell"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            dst2 = task.redColor.dst2
-            labels(2) = task.redColor.labels(2)
-            If task.redColor.rcList.Count <= 1 Then Exit Sub
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
+            If task.redC.rcList.Count <= 1 Then Exit Sub
 
             Dim rc = task.rcD
-            If rc Is Nothing Then rc = task.redColor.rcList(1)
+            If rc Is Nothing Then rc = task.redC.rcList(1)
 
             Dim newSize = New cv.Size(rc.rect.Width, rc.rect.Width * dst2.Height / dst2.Width)
             If rc.rect.Width * dst2.Height / dst2.Width Then
@@ -222,20 +222,20 @@ Namespace VBClasses
         Public rclist As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             labels = {"", "Cells where convexity defects failed", "", "Defect regions filled for each RedC hull"}
             desc = "Cursor.ai: Fill convexity defect regions for each hull in RedC.rcList"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            dst2 = task.redColor.dst2
-            labels(2) = task.redColor.labels(2)
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
 
             Dim defectCount As Integer
             Dim filledDefects As Integer
             rcMap.SetTo(0)
             dst3.SetTo(0)
             rclist.Clear()
-            For Each rc In task.redColor.rcList
+            For Each rc In task.redC.rcList
                 If rc.contour.Count >= 3 Then
                     Dim hull = ConvexHull(rc.contour.ToArray, True).ToList
                     hulls.Add(hull.ToList)

@@ -78,8 +78,8 @@ Namespace VBClasses
         Public filterBasics As Filter_Basics
         Public color8U As Color8U_Basics
         Public fless As FeatureLess_Basics
-        Public redColor As RedColor_Basics
-        Public redC As RedCloud_Basics
+        Public redC As RedColor_Basics
+        Public redCloud As RedCloud_Basics
         Public foreground As Foreground_Basics
         Public gravityBasics As Gravity_Basics
         Public gravityMatrix As IMU_GMatrix

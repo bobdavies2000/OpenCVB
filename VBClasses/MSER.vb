@@ -4,16 +4,16 @@ Namespace VBClasses
     Public Class MSER_Basics : Inherits TaskParent
         Dim detect As New MSER_CPP
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             labels(3) = "MSER (Maximally Stable Extremal Region) output that is input to RedColor."
             desc = "Create cells for each region in MSER (Maximally Stable Extremal Region) output"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             detect.Run(src)
             CvtColor(detect.dst2, dst3, ColorConversionCodes.BGR2GRAY)
-            task.redColor.Run(src)
-            dst2 = task.redColor.dst2
-            labels(2) = task.redColor.labels(2)
+            task.redC.Run(src)
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
         End Sub
     End Class
 
@@ -26,12 +26,12 @@ Namespace VBClasses
         Public mserCells As New List(Of rcData)
         Public floodPoints As New List(Of cv.Point)
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             desc = "Create cells for each region in MSER (Maximally Stable Extremal Region) output"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            dst3 = task.redColor.dst2
-            labels(3) = task.redColor.labels(2)
+            dst3 = task.redC.dst2
+            labels(3) = task.redC.labels(2)
 
             detect.Run(src)
             Dim boxInput = New List(Of cv.Rect)(detect.boxes)
@@ -57,18 +57,18 @@ Namespace VBClasses
                 rc.contour = ContourBuild(rc.mask)
                 DrawTour(rc.mask, rc.contoursEx, 255, -1)
 
-                Dim indexLast = task.redColor.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                If indexLast <> 0 And indexLast < task.redColor.rcList.Count Then
-                    Dim lrc = task.redColor.rcList(indexLast)
+                Dim indexLast = task.redC.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                If indexLast <> 0 And indexLast < task.redC.rcList.Count Then
+                    Dim lrc = task.redC.rcList(indexLast)
                     matched.Add(indexLast)
                 End If
 
                 If rc.pixels > 0 Then sortedCells.Add(rc.pixels, rc)
             Next
 
-            task.redColor.rcList = New List(Of rcData)(sortedCells.Values)
+            task.redC.rcList = New List(Of rcData)(sortedCells.Values)
 
-            labels(2) = CStr(task.redColor.rcList.Count) + " cells were identified and " + CStr(matched.Count) + " were matched."
+            labels(2) = CStr(task.redC.rcList.Count) + " cells were identified and " + CStr(matched.Count) + " were matched."
         End Sub
     End Class
 
@@ -548,7 +548,7 @@ Namespace VBClasses
 
     Public Class XR_MSER_RedCloud : Inherits TaskParent
         Dim mser As New MSER_Basics
-        Dim redC As New RedCloud_Basics
+        Dim redCloud As New RedCloud_Basics
         Public Sub New()
             desc = "Use the MSER_Basics output as input to RedFlood_List"
         End Sub
@@ -557,9 +557,9 @@ Namespace VBClasses
 
             Dim _redC_cvt As New Mat
             CvtColor(mser.dst2, _redC_cvt, ColorConversionCodes.BGR2GRAY)
-            redC.Run(_redC_cvt)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(_redC_cvt)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
         End Sub
     End Class
 
@@ -574,7 +574,7 @@ Namespace VBClasses
         Dim options As New Options_MSER
         Public classCount As Integer
         Public Sub New()
-            If task.redColor Is Nothing Then task.redColor = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedColor_Basics
             OptionParent.FindCheckBox("Use grayscale input").Checked = False
             options.Run()
             cPtr = MSER_Open(options.delta, options.minArea, options.maxArea, options.maxVariation, options.minDiversity,
@@ -605,9 +605,9 @@ Namespace VBClasses
             labels(3) = CStr(classCount) + " regions identified"
 
             src.SetTo(white, dst3)
-            task.redColor.Run(src)
-            dst2 = task.redColor.dst2
-            labels(2) = task.redColor.labels(2)
+            task.redC.Run(src)
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
         End Sub
         Protected Overrides Sub Finalize()
             MSER_Close(cPtr)

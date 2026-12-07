@@ -44,20 +44,20 @@ Namespace VBClasses
     ' https://www.programcreek.com/python/example/89344/cv2.SVDecomp
     ' https://github.com/mzucker/page_dewarp/blob/master/page_dewarp.py
     Public Class XR_SVD_Example2 : Inherits TaskParent
-        Dim redC As New RedCloud_Basics
+        Dim redCloud As New RedCloud_Basics
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
             desc = "Compute the mean and tangent of a RedCloud Cell"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redC.Run(src)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            redCloud.Run(src)
+            dst2 = redCloud.dst2
+            labels(2) = redCloud.labels(2)
 
             Dim rc = task.rcD
             If rc Is Nothing Then Exit Sub
-            If redC.rcList.Count = 0 Then Exit Sub
-            SetTrueText(redC.strOut, 1)
+            If redCloud.rcList.Count = 0 Then Exit Sub
+            SetTrueText(redCloud.strOut, 1)
 
             if heartbeatx() then 
                 Dim m = Cv2.Moments(rc.mask, True)
