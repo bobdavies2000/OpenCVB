@@ -28,13 +28,10 @@ Namespace VBClasses
         End Function
         Public Shared Function indexClick(rclist As List(Of rcData), rcIndex As cv.Mat) As String
             Dim index = rcIndex.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
-            If index > 0 Then
-                task.rcD = rclist(index)
-                task.color(task.rcD.rect).SetTo(white, task.rcD.mask)
-                Rectangle(task.color, task.rcD.rect, task.highlight, task.lineWidth)
-                Return task.rcD.displayCell()
-            End If
-            Return ""
+            task.rcD = rclist(index)
+            task.color(task.rcD.rect).SetTo(white, task.rcD.mask)
+            Rectangle(task.color, task.rcD.rect, task.highlight, task.lineWidth)
+            Return task.rcD.displayCell()
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
             If src.Channels <> 1 Then src = task.color8U.dst2
@@ -47,6 +44,7 @@ Namespace VBClasses
 
             Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
             Dim colorCount As Integer
+            Dim zeroMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 255)
             For color = 0 To histArray.Length - 1
                 If histArray(color) < task.minCellSize Then Continue For
 
@@ -57,7 +55,6 @@ Namespace VBClasses
                 Dim stats As New Mat
                 Dim centroids As New Mat
                 Dim count = ConnectedComponentsWithStats(bin, ccLabels, stats, centroids, PixelConnectivity.Connectivity4)
-                Dim added As Boolean
                 For i = 1 To count - 1
                     Dim area = stats.Get(Of Integer)(i, ConnectedComponentsTypes.Area)
                     If area < task.minCellSize Then Continue For
@@ -70,18 +67,21 @@ Namespace VBClasses
 
                     Dim rc = New rcData(ccLabels(rect), rect, i)
                     sortList.Add(rc.pixels, rc)
-                    added = True
-                    If sortList.Count >= 254 Then Exit For
+                    zeroMap(rc.rect).SetTo(0, rc.mask)
+                    colorCount += 1
                 Next
-                If added Then colorCount += 1
-                If sortList.Count >= 254 Then Exit For
+                If sortList.Count >= 254 Then Exit For ' safety valve.  Should never happen.
             Next
 
             rcMap.SetTo(0)
             rcIndex.SetTo(0)
             rcList.Clear()
-            rcList.Add(New rcData)
-            For i = sortList.Values.Count - 1 To 1 Step -1
+            Dim rcZero As New rcData
+            rcZero.pixels = CountNonZero(rcZero.mask)
+            rcZero.rect = New cv.Rect(0, 0, dst2.Width, dst2.Height)
+            rcZero.mask = zeroMap.Clone
+            rcList.Add(rcZero)
+            For i = sortList.Values.Count - 1 To 0 Step -1
                 Dim rc = sortList.Values(i)
                 rc.index = rcList.Count
                 rc.ID = task.color8U.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
@@ -1130,13 +1130,13 @@ Namespace VBClasses
 
 
 
-    Public Class RedColor_UnstableCells : Inherits TaskParent
+    Public Class RedColor_Data : Inherits TaskParent
         Dim diff As New Diff_Basics
         Public rcListLast As New List(Of rcData)
         Public rcIndexLast As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public Sub New()
             If task.redC Is Nothing Then task.redC = New RedColor_Basics
-            desc = "Find the unstable cells in the RedColor output."
+            desc = "Update some fields in the rcData entries."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             If heartbeatX() Then dst2.SetTo(0)
