@@ -302,14 +302,14 @@ Namespace VBClasses
 
 
         Public Class rcData
+            Public ID As Integer
+            Public index As Integer
             Public age As Integer = 1
             Public contour As New List(Of cv.Point)
             Public contoursEx As New List(Of List(Of cv.Point))
             Public depthAvg As Single
             Public depthMax As Single
             Public depthMin As Single
-            Public ID As Integer
-            Public index As Integer
             Public mask As New cv.Mat(New cv.Size(1, 1), cv.MatType.CV_8U, 0)
             Public maxDist As New cv.Point
             Public maxDStable As New cv.Point

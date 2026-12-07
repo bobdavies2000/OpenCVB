@@ -73,20 +73,32 @@ Namespace VBClasses
                 If sortList.Count >= 254 Then Exit For ' safety valve.  Should never happen.
             Next
 
-            rcMap.SetTo(0)
-            rcIndex.SetTo(0)
-            rcList.Clear()
             Dim rcZero As New rcData
             rcZero.pixels = CountNonZero(rcZero.mask)
             rcZero.rect = New cv.Rect(0, 0, dst2.Width, dst2.Height)
             rcZero.mask = zeroMap.Clone
+            Dim contoursTmp As cv.Point()() = Nothing
+            FindContours(rcZero.mask, contoursTmp, Nothing, cv.RetrievalModes.External,
+                         cv.ContourApproximationModes.ApproxSimple)
+            For i = 0 To contoursTmp.Length - 1
+                If contoursTmp(i).Length > 1 Then rcZero.contoursEx.Add(contoursTmp(i).ToList)
+            Next
+
+            rcList.Clear()
+            rcMap.SetTo(0)
             rcList.Add(rcZero)
-            For i = sortList.Values.Count - 1 To 0 Step -1
+            For i = 0 To sortList.Count - 1
                 Dim rc = sortList.Values(i)
-                rc.index = rcList.Count
                 rc.ID = task.color8U.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.index = rcList.Count
                 rcList.Add(rc)
                 rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+                If rc.index < 5 Then SetTrueText(CStr(rc.index), rc.maxDist, 3)
+            Next
+
+            rcIndex.SetTo(0)
+            For i = sortList.Count - 1 To 0 Step -1
+                Dim rc = sortList.Values(i)
                 rcIndex(rc.rect).SetTo(rc.index, rc.mask)
             Next
 
@@ -1136,7 +1148,7 @@ Namespace VBClasses
         Public rcIndexLast As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public Sub New()
             If task.redC Is Nothing Then task.redC = New RedColor_Basics
-            desc = "Update some fields in the rcData entries."
+            desc = "Update some fields (age, maxDStable, nabeList) in the rcData entries."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             If heartbeatX() Then dst2.SetTo(0)
