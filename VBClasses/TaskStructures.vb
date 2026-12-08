@@ -303,13 +303,16 @@ Namespace VBClasses
 
         Public Class rcData
             Public ID As Integer
-            Public index As Integer
+            Public Index As Integer
             Public age As Integer = 1
             Public contour As New List(Of cv.Point)
             Public contoursEx As New List(Of List(Of cv.Point))
             Public depthAvg As Single
             Public depthMax As Single
             Public depthMin As Single
+            Public grayAvg As Byte
+            Public grayMin As Byte
+            Public grayMax As Byte
             Public mask As New cv.Mat(New cv.Size(1, 1), cv.MatType.CV_8U, 0)
             Public maxDist As New cv.Point
             Public maxDStable As New cv.Point
@@ -335,12 +338,18 @@ Namespace VBClasses
                 maxDist = buildMaxDist(mask)
 
                 Dim tmp = mask And task.depthmask(rect)
+                Dim mm As mmData
                 If CountNonZero(tmp) / pixels > 0.5 Then
                     depthAvg = Mean(task.pcSplit(2)(rect), task.depthmask(rect))
-                    Dim mm = GetMinMax(task.pcSplit(2)(rect), task.depthmask(rect))
+                    mm = GetMinMax(task.pcSplit(2)(rect), task.depthmask(rect))
                     depthMax = mm.maxVal
                     depthMin = mm.minVal
                 End If
+
+                grayAvg = Mean(task.gray(rect), mask)
+                mm = GetMinMax(task.gray(rect), mask)
+                grayMax = mm.maxVal
+                grayMin = mm.minVal
             End Sub
             Public Function buildMaxDist(mask As cv.Mat) As cv.Point
                 Dim tmpMask = mask.Clone
@@ -364,7 +373,7 @@ Namespace VBClasses
             Public Function displayCell() As String
                 Dim strout = ""
                 strout += "ID = " + CStr(ID) + vbCrLf
-                strout += "index = " + CStr(index) + vbCrLf
+                strout += "Index = " + CStr(Index) + vbCrLf
                 strout += "age = " + CStr(age) + vbCrLf
 
                 If contoursEx Is Nothing Then

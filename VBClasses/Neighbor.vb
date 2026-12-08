@@ -36,7 +36,6 @@ Namespace VBClasses
 
             If standaloneTest() Then
                 dst1.SetTo(0)
-                If rc.index = 1 Then rc.nabeList.Add(1)
                 For Each index In rc.nabeList
                     Dim rcNext = task.redC.rcList(index)
                     dst1(rcNext.rect).SetTo(255, rcNext.mask)

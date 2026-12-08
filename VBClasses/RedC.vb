@@ -71,11 +71,9 @@ Namespace VBClasses
                 If sortList.Count >= 254 Then Exit For ' safety valve.  Should never happen.
             Next
 
-            Dim rcZero As New rcData
-            rcZero.pixels = CountNonZero(rcZero.mask)
-            rcZero.rect = New cv.Rect(0, 0, dst2.Width, dst2.Height)
-            rcZero.mask = zeroMap.Clone
-            rcZero.pixels = CountNonZero(rcZero.mask)
+            Dim rcZero As New rcData With {.pixels = CountNonZero(zeroMap), .mask = zeroMap.Clone,
+                                           .rect = New cv.Rect(0, 0, dst2.Width, dst2.Height), .Index = 1}
+
             Dim contoursTmp As cv.Point()() = Nothing
             FindContours(rcZero.mask, contoursTmp, Nothing, cv.RetrievalModes.External,
                          cv.ContourApproximationModes.ApproxSimple)
@@ -83,8 +81,10 @@ Namespace VBClasses
                 If contoursTmp(i).Length > 1 Then rcZero.contoursEx.Add(contoursTmp(i).ToList)
             Next
 
-            rcList.Clear()
             IDMap.SetTo(0)
+            rcList.Clear()
+            rcList.Add(New rcData) ' placeholder for zero.
+            IDMap.SetTo(rcZero.Index, rcZero.mask)
             rcList.Add(rcZero)
             For i = 0 To sortList.Count - 1
                 Dim rc = sortList.Values(i)
@@ -102,7 +102,7 @@ Namespace VBClasses
             Next
 
             dst2 = ApplyPal(IDMap)
-            dst2.SetTo(0, rcList(0).mask)
+            dst2.SetTo(0, rcList(1).mask)
 
             If standaloneTest() Then
                 dst1.SetTo(0)
@@ -112,7 +112,7 @@ Namespace VBClasses
                 SetTrueText(RedC_Basics.indexClick(rcList, indexMap), 3)
             End If
 
-            labels(2) = "Below is the color8u output with " + CStr(task.color8U.classCount) + " colors resulting in " +
+            labels(2) = "Below Is the color8u output With " + CStr(task.color8U.classCount) + " colors resulting In " +
                          CStr(rcList.Count) + " cells."
             labels(3) = task.color8U.labels(3)
         End Sub
@@ -1205,49 +1205,67 @@ Namespace VBClasses
             labels(2) = redData.labels(2)
 
             Dim mask As New Mat(dst2.Size, MatType.CV_8U, 0)
-            Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
 
             indexMap.SetTo(0)
             IDMap.SetTo(0)
             Dim usedList As New List(Of Integer)
+            Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
+            Dim val As Byte
             For Each rc In redData.rcList
-                If rc.index = 0 Then Continue For
-                If usedList.Contains(rc.index) Then Continue For
+                If rc.Index <= 1 Then Continue For
+                If usedList.Contains(rc.Index) Then Continue For
+                ' has this cell already been claimed.
+                val = IDMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                If val > 0 Then Continue For
+                usedList.Add(rc.Index)
                 Dim rect = rc.rect
                 For Each index In rc.nabeList
+                    If usedList.Contains(index) Then Continue For
                     Dim rcNext = redData.rcList(index)
+
                     rect = rect.Union(rcNext.rect)
                     rc.age = Math.Min(rc.age, rcNext.age)
                 Next
+                rect = ValidateRect(rect)
 
                 mask(rect).SetTo(0)
+                mask(rc.rect).SetTo(255, rc.mask)
                 For Each index In rc.nabeList
+                    If usedList.Contains(index) Then Continue For
                     usedList.Add(index)
-                    If index <> rc.index Then
-                        Dim rcNext = redData.rcList(index)
-                        mask(rcNext.rect).SetTo(255, rcNext.mask)
-                    End If
+                    Dim rcNext = redData.rcList(index)
+                    mask(rcNext.rect).SetTo(255, rcNext.mask)
                 Next
 
-                ' sortlist.count + 1 because rcList(0) is inserted later.
-                Dim merged As New rcData(mask(rect), rect, 255) With {.age = rc.age, .maxDStable = rc.maxDStable,
-                                                                      .index = sortList.Count + 1, .ID = rc.ID}
-                sortList.Add(merged.pixels, merged)
+                Dim merged As New rcData(mask(rect), rect, 255) With
+                                      {.age = rc.age, .maxDStable = rc.maxDStable, .ID = rc.ID}
 
+                sortList.Add(merged.pixels, merged)
                 IDMap(merged.rect).SetTo(merged.ID, merged.mask)
-                indexMap(merged.rect).SetTo(merged.index, merged.mask)
             Next
 
             rclist = New List(Of rcData)(sortList.Values)
-            rclist.Insert(0, redData.rcList(0))
+            rclist.Insert(0, redData.rcList(1))
+            rclist.Insert(0, New rcData)
+
+            For i = 0 To rclist.Count - 1
+                rclist(i).Index = i
+                indexMap(rclist(i).rect).SetTo(rclist(i).Index, rclist(i).mask)
+            Next
 
             dst2 = ApplyPal(IDMap)
+            dst2.SetTo(0, rclist(1).mask)
 
             If standalone Then SetTrueText(RedC_Basics.indexClick(rclist, indexMap), 3)
+
+            If task.gOptions.DebugSlider.Value < rclist.Count Then
+                Dim rcTest = rclist(Math.Abs(task.gOptions.DebugSlider.Value))
+                dst3.SetTo(0)
+                dst3(rcTest.rect).SetTo(255, rcTest.mask)
+            End If
 
             labels(2) = "Below is the color8u output with " + CStr(task.color8U.classCount) + " colors resulting in " +
                         CStr(rclist.Count) + " cells."
         End Sub
     End Class
-
 End Namespace
