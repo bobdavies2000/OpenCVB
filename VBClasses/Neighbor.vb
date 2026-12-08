@@ -11,12 +11,13 @@ Namespace VBClasses
             desc = "Limit the definition of neighbor to cells that actually touch."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            dst2 = task.redC.dst2
-            labels(2) = task.redC.labels(2)
-            strOut = RedColor_Basics.indexClick(task.redC.rcList, task.redC.rcIndex)
-            SetTrueText(strOut, 3)
-
-            If standalone Then rc = task.rcD
+            If standaloneTest() Then
+                dst2 = task.redC.dst2
+                labels(2) = task.redC.labels(2)
+                strOut = RedColor_Basics.indexClick(task.redC.rcList, task.redC.rcIndex)
+                SetTrueText(strOut, 3)
+                rc = task.rcD
+            End If
             If rc Is Nothing Then Exit Sub
 
             Dim histogram As New Mat

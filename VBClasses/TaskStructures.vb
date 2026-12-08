@@ -378,6 +378,7 @@ Namespace VBClasses
                 strout += "depthMin = " + depthMin.ToString(fmt2) + "m" + vbCrLf
                 strout += "MaxDist = " + CStr(maxDist.X) + ", " + CStr(maxDist.Y) + vbCrLf
                 strout += "MaxDStable = " + CStr(maxDStable.X) + ", " + CStr(maxDStable.Y) + vbCrLf
+                strout += "NabeList.count = " + CStr(nabeList.Count) + vbCrLf
                 strout += "Pixel count = " + CStr(pixels) + vbCrLf
                 strout += "Rect: X = " + CStr(rect.X) + ", Y = " + CStr(rect.Y) + ", "
                 strout += "Width = " + CStr(rect.Width) + ", height = " + CStr(rect.Height) + vbCrLf + vbCrLf

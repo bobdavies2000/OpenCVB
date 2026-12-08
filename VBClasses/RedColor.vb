@@ -1,4 +1,5 @@
 Imports OpenCvSharp : Imports OpenCvSharp.Cv2 : Imports cv = OpenCvSharp
+Imports OpenCvSharp : Imports OpenCvSharp.Cv2 : Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class RedColor_Basics : Inherits TaskParent
         Public rcList As New List(Of rcData)
@@ -43,7 +44,6 @@ Namespace VBClasses
             histogram.GetArray(Of Single)(histArray)
 
             Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
-            Dim colorCount As Integer
             Dim zeroMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 255)
             For color = 0 To histArray.Length - 1
                 If histArray(color) < task.minCellSize Then Continue For
@@ -68,7 +68,6 @@ Namespace VBClasses
                     Dim rc = New rcData(ccLabels(rect), rect, i)
                     sortList.Add(rc.pixels, rc)
                     zeroMap(rc.rect).SetTo(0, rc.mask)
-                    colorCount += 1
                 Next
                 If sortList.Count >= 254 Then Exit For ' safety valve.  Should never happen.
             Next
@@ -77,6 +76,7 @@ Namespace VBClasses
             rcZero.pixels = CountNonZero(rcZero.mask)
             rcZero.rect = New cv.Rect(0, 0, dst2.Width, dst2.Height)
             rcZero.mask = zeroMap.Clone
+            rcZero.pixels = CountNonZero(rcZero.mask)
             Dim contoursTmp As cv.Point()() = Nothing
             FindContours(rcZero.mask, contoursTmp, Nothing, cv.RetrievalModes.External,
                          cv.ContourApproximationModes.ApproxSimple)
@@ -114,8 +114,8 @@ Namespace VBClasses
             strOut = RedColor_Basics.indexClick(rcList, rcIndex)
             SetTrueText(strOut, 3)
 
-            labels(2) = "Below is the color8u output. " + CStr(rcList.Count - 1) + " cells were built from the " +
-                        CStr(colorCount) + " Color8U colors."
+            labels(2) = "Below is the color8u output with " + CStr(task.color8U.classCount) + " colors resulting in " +
+                        CStr(rcList.Count) + " cells."
             labels(3) = task.color8U.labels(3)
         End Sub
     End Class
@@ -1144,8 +1144,9 @@ Namespace VBClasses
 
     Public Class RedColor_Data : Inherits TaskParent
         Dim diff As New Diff_Basics
-        Public rcListLast As New List(Of rcData)
-        Public rcIndexLast As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public rcList As New List(Of rcData)
+        Public rcIndex As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Dim nabes As New Neighbor_Basics
         Public Sub New()
             If task.redC Is Nothing Then task.redC = New RedColor_Basics
             desc = "Update some fields (age, maxDStable, nabeList) in the rcData entries."
@@ -1158,32 +1159,35 @@ Namespace VBClasses
             CvtColor(dst2, dst1, cv.ColorConversionCodes.BGR2GRAY)
             diff.Run(dst1)
 
+            Dim lastList = New List(Of rcData)(rcList)
+            Dim lastIndex = rcIndex.Clone
+
+            rcList.Clear()
+            rcIndex.SetTo(0)
             For Each rc In task.redC.rcList
-                Dim val = diff.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                If val = 0 Then
-                    Dim indexLast = rcIndexLast.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                    If indexLast > 0 Then
-                        Dim rcLast = rcListLast(indexLast)
-                        If rc.motionPixels = 0 Then
-                            rcLast.age += 1
-                            rc = rcLast
-                            rc.age += 1
-                        Else
+                If rc.index > 0 Then
+                    Dim val = diff.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                    If val = 0 Then
+                        Dim indexLast = lastIndex.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                        If indexLast > 0 And indexLast < lastList.Count Then
+                            Dim rcLast = lastList(indexLast)
                             rc.age = rcLast.age + 1
                             If rc.age > 99 Then rc.age = 99
+
+                            Dim val1 = task.redC.rcIndex.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                            Dim val2 = task.redC.rcIndex.Get(Of Byte)(rcLast.maxDStable.Y, rcLast.maxDStable.X)
+                            If val1 = val2 Then rc.maxDStable = rcLast.maxDStable
+                            nabes.rc = rc
+                            nabes.Run(emptyMat) ' updates the nabelist.
                         End If
-
-                        Dim val1 = task.redC.rcIndex.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                        Dim val2 = task.redC.rcIndex.Get(Of Byte)(rcLast.maxDStable.Y, rcLast.maxDStable.X)
-                        If val1 = val2 Then rc.maxDStable = rcLast.maxDStable
-
-                        SetTrueText(CStr(rc.age), rc.maxDStable, 2)
                     End If
                 End If
+                rcList.Add(rc)
+                rcIndex(rc.rect).SetTo(rc.index, rc.mask)
             Next
 
-            rcIndexLast = task.redC.rcIndex.Clone
-            rcListLast = New List(Of rcData)(task.redC.rcList)
+            SetTrueText(CStr(task.rcD.age), task.rcD.maxDStable, 2)
+            SetTrueText(RedColor_Basics.indexClick(rcList, rcIndex), 3)
         End Sub
     End Class
 End Namespace
