@@ -168,7 +168,7 @@ Namespace VBClasses
 
 
     Public Class RedPrep_Map : Inherits TaskParent
-        Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public Sub New()
             desc = "Reduction transform for the Depth"
         End Sub
@@ -183,19 +183,19 @@ Namespace VBClasses
             Const wcMaxVal As Single = 1000
             dst1 = (depth32S - wcMinVal) * 255 / (wcMaxVal - wcMinVal)
             Normalize(dst1, dst1, 255, 0, cv.NormTypes.MinMax)
-            dst1.ConvertTo(rcMap, cv.MatType.CV_8U)
-            rcMap.SetTo(0, task.noDepthMask)
+            dst1.ConvertTo(IDMap, cv.MatType.CV_8U)
+            IDMap.SetTo(0, task.noDepthMask)
 
             If standalone Then
                 Dim histogram As New cv.Mat
-                CalcHist({rcMap}, {0}, New Mat(), histogram, 1, {task.histogramBins, task.histogramBins}, task.rangesBGR)
+                CalcHist({IDMap}, {0}, New Mat(), histogram, 1, {task.histogramBins, task.histogramBins}, task.rangesBGR)
                 Dim histArray(0) As Single
                 histogram.GetArray(Of Single)(histArray)
             End If
 
             labels(2) = "Using reduction amount = " + CStr(reduction)
 
-            dst2 = ApplyPal(rcMap, 0)
+            dst2 = ApplyPal(IDMap, 0)
         End Sub
     End Class
 
@@ -207,14 +207,14 @@ Namespace VBClasses
         Public redMap As New RedPrep_Map
         Public Sub New()
             If task.redC Is Nothing Then task.redC = New RedC_Basics
-            desc = "Run RedC_Basics with the output of the RedPrep_Map.rcMap"
+            desc = "Run RedC_Basics with the output of the RedPrep_Map.IDMap"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             redMap.Run(emptyMat)
-            dst1 = redMap.rcMap.Clone
+            dst1 = redMap.IDMap.Clone
             labels(2) = redMap.labels(2)
 
-            redC.Run(redMap.rcMap)
+            redC.Run(redMap.IDMap)
 
             dst2 = redC.dst2
             dst2.SetTo(0, task.noDepthMask)

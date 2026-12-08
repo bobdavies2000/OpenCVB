@@ -113,7 +113,7 @@ Namespace VBClasses
 
             dst2 = task.redCloud.dst2
             labels(2) = task.redCloud.labels(2)
-            task.redCloud.displayCell(task.redCloud.rcList, task.redCloud.rcIndex)
+            task.redCloud.displayCell(task.redCloud.rcList, task.redCloud.indexMap)
             If task.rcD Is Nothing Then Exit Sub
 
             dst1.SetTo(0)

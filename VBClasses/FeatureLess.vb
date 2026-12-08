@@ -2,7 +2,7 @@ Imports OpenCvSharp : Imports OpenCvSharp.Cv2 : Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class FeatureLess_Basics : Inherits TaskParent
         Public rcList As New List(Of rcData)
-        Public rcMap As New cv.Mat(dst1.Size, MatType.CV_8U, 0)
+        Public IDMap As New cv.Mat(dst1.Size, MatType.CV_8U, 0)
         Public fLessBricks As New List(Of cv.Rect)
         Public delaunayFless As New Delaunay_FeatureLess
         Dim edges As New Edge_Sobel
@@ -25,29 +25,29 @@ Namespace VBClasses
             edges.Run(src)
 
             Dim rcListLast = New List(Of rcData)(rcList)
-            Dim rcmapLast = rcMap.Clone
+            Dim rcmapLast = IDMap.Clone
 
-            rcMap.SetTo(0)
+            IDMap.SetTo(0)
             fLessBricks.Clear()
             For Each r In task.gridRects
                 If CountNonZero(edges.dst2(r)) > 0 Then Continue For
                 If r.Height <> task.gridWH Or r.Width <> task.gridWH Then Continue For ' odd sizes.
-                rcMap(r).SetTo(255)
+                IDMap(r).SetTo(255)
                 fLessBricks.Add(r)
             Next
 
             Dim rect As cv.Rect
-            Dim mask = New Mat(New Size(rcMap.Width + 2, rcMap.Height + 2), MatType.CV_8U, 0)
+            Dim mask = New Mat(New Size(IDMap.Width + 2, IDMap.Height + 2), MatType.CV_8U, 0)
             Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
             Dim rc As rcData
             Dim index As Integer = 1
             Dim flags = FloodFillFlags.FixedRange Or (255 << 8)
             Dim singleBrick = task.gridWH * task.gridWH
             For Each r In fLessBricks
-                If rcMap.Get(Of Byte)(r.Y, r.X) = 255 Then
-                    Dim count = FloodFill(rcMap, mask, r.TopLeft, index, rect, 0, 0, flags)
+                If IDMap.Get(Of Byte)(r.Y, r.X) = 255 Then
+                    Dim count = FloodFill(IDMap, mask, r.TopLeft, index, rect, 0, 0, flags)
                     If count = singleBrick Then Continue For
-                    rc = New rcData(rcMap(rect), rect, index)
+                    rc = New rcData(IDMap(rect), rect, index)
                     sortList.Add(rc.pixels, rc)
                     index += 1
                 End If
@@ -55,7 +55,7 @@ Namespace VBClasses
 
             rcList.Clear()
             rcList.Add(New rcData) ' placeholder for zero...
-            rcMap.SetTo(0)
+            IDMap.SetTo(0)
             Dim usedList As New List(Of Integer)
             For Each rc In sortList.Values
                 rc.index = rcList.Count
@@ -63,7 +63,7 @@ Namespace VBClasses
                 If rc.ID = 0 Or heartbeatX() Then rc.ID = rc.index
                 If usedList.Contains(rc.ID) Then rc.ID = (rc.ID + rcListLast.Count) Mod 255
                 usedList.Add(rc.ID)
-                rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+                IDMap(rc.rect).SetTo(rc.ID, rc.mask)
                 rc.pixels = CountNonZero(rc.mask)
                 rcList.Add(rc)
             Next
@@ -82,14 +82,14 @@ Namespace VBClasses
                 rcList.Add(rc)
             Next
 
-            dst2 = ApplyPal(rcMap, 0)
+            dst2 = ApplyPal(IDMap, 0)
 
             For Each rc In rcList
                 If rc.index = 0 Then Continue For
                 SetTrueText(CStr(rc.ID), rc.maxDStable)
             Next
 
-            Dim rcNext = MyFinder(rcList, rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X))
+            Dim rcNext = MyFinder(rcList, IDMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X))
             If rcNext IsNot Nothing Then
                 task.rcD = rcNext
                 Rectangle(dst2, task.rcD.rect, task.highlight, task.lineWidth)
@@ -665,7 +665,7 @@ Namespace VBClasses
             desc = "Double-check that any differences from the previous fLess output occurred because of motion."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            dst2 = fLess.rcMap
+            dst2 = fLess.IDMap
             labels(3) = fLess.labels(2)
 
             Static fLessLast = dst2.Clone
@@ -1600,7 +1600,7 @@ Namespace VBClasses
     Public Class XR_FeatureLess_TrackerOriginal : Inherits TaskParent
         Dim fLessD As New XR_FeatureLess_Delaunay
         Public rcList As New List(Of rcData)
-        Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public Sub New()
             desc = "Build a Delaunay map on heartbeatLT then use it to keep the index consistent."
         End Sub
@@ -1611,17 +1611,17 @@ Namespace VBClasses
             labels(2) = fLessD.labels(2)
             dst1 = fLessD.dst1.Clone
 
-            rcMap.SetTo(0)
+            IDMap.SetTo(0)
             rcList.Clear()
             rcList.Add(New rcData())
             For Each rc In fLessD.rcList
                 If rc.ID = 0 Then Continue For
                 Dim nextID = dst1.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                rcMap(rc.rect).SetTo(nextID, rc.mask)
+                IDMap(rc.rect).SetTo(nextID, rc.mask)
                 rcList.Add(rc)
             Next
 
-            dst2 = ApplyPal(rcMap, 0)
+            dst2 = ApplyPal(IDMap, 0)
         End Sub
     End Class
 
@@ -2237,7 +2237,7 @@ Namespace VBClasses
 
     Public Class FeatureLess_Tracker : Inherits TaskParent
         Public rcList As New List(Of rcData)
-        Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
@@ -2253,7 +2253,7 @@ Namespace VBClasses
 
             If task.heartBeatLT Or fLess.delaunayFless.snapshotList.Count < 2 Then dst3 = fLess.dst3
 
-            rcMap.SetTo(0)
+            IDMap.SetTo(0)
             rcList.Clear()
             rcList.Add(New rcData())
             Dim usedList As New List(Of Integer)
@@ -2265,7 +2265,7 @@ Namespace VBClasses
                     If rc.rect.Contains(pt) Then
                         If usedList.Contains(rc.ID) = False Then
                             rc.ID = rcPrev.index
-                            rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+                            IDMap(rc.rect).SetTo(rc.ID, rc.mask)
                             rcList.Add(rc)
                             usedList.Add(rc.ID)
                             Exit For
@@ -2280,13 +2280,13 @@ Namespace VBClasses
                 If usedList.Contains(rc.ID) = False Then
                     rc.ID = nextSlot
                     nextSlot += 1
-                    rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+                    IDMap(rc.rect).SetTo(rc.ID, rc.mask)
                     rcList.Add(rc)
                 End If
             Next
 
             If standaloneTest() Then
-                dst2 = ApplyPal(rcMap, 0)
+                dst2 = ApplyPal(IDMap, 0)
 
                 For Each rc In fLess.delaunayFless.snapshotList
                     If rc.index = 0 Then Continue For

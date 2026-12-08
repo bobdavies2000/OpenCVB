@@ -220,7 +220,7 @@ Namespace VBClasses
     Public Class XR_Hull_RedC : Inherits TaskParent
         Public hulls As New List(Of List(Of cv.Point))
         Public rclist As New List(Of rcData)
-        Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
+        Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public Sub New()
             If task.redC Is Nothing Then task.redC = New RedC_Basics
             labels = {"", "Cells where convexity defects failed", "", "Defect regions filled for each RedC hull"}
@@ -232,7 +232,7 @@ Namespace VBClasses
 
             Dim defectCount As Integer
             Dim filledDefects As Integer
-            rcMap.SetTo(0)
+            IDMap.SetTo(0)
             dst3.SetTo(0)
             rclist.Clear()
             For Each rc In task.redC.rcList
@@ -241,7 +241,7 @@ Namespace VBClasses
                     hulls.Add(hull.ToList)
                     Dim color = task.scalarColors(rc.ID)
                     dst3(rc.rect).SetTo(color, rc.mask)
-                    DrawTour(rcMap(rc.rect), hull.ToList, rc.ID, -1)
+                    DrawTour(IDMap(rc.rect), hull.ToList, rc.ID, -1)
 
                     Dim defects As Vec4i() = Nothing
                     rc.contour = Convex_RedCDefects.checkDefects(rc.contour, defects)

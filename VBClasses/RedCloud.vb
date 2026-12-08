@@ -2,8 +2,8 @@ Imports OpenCvSharp : Imports OpenCvSharp.Cv2 : Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class RedCloud_Basics : Inherits TaskParent
         Public rcList As New List(Of rcData)
-        Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
-        Public rcIndex As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public indexMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public classCount As Integer = 10 ' can be set externally as well.
         Dim ranges() As Rangef = {New Rangef(0.1, task.MaxZmeters)}
         Dim contours As New Contour_Core
@@ -14,17 +14,17 @@ Namespace VBClasses
         Public Shared Function getRectPlus(rc As rcData) As cv.Rect
             Return ValidateRect(New cv.Rect(rc.rect.X - 2, rc.rect.Y - 2, rc.rect.Width + 4, rc.rect.Height + 4))
         End Function
-        Public Function displayCell(rclist As List(Of rcData), rcIndex As cv.Mat) As Integer
+        Public Function displayCell(rclist As List(Of rcData), indexMap As cv.Mat) As Integer
             Static saveClickPoint As cv.Point = task.clickPoint
             If task.mouseClickFlag Then saveClickPoint = task.clickPoint
-            Dim id = rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+            Dim id = IDMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
             Static saveID As Byte = id
-            Dim index = rcIndex.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+            Dim index = indexMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
             If id <> saveID And task.mouseClickFlag = False Then task.clickPoint = saveClickPoint
             task.rcD = Nothing
             If index < rclist.Count And id > 0 Then
                 task.rcD = rclist(index)
-                InRange(contours.rcMap, task.rcD.ID, task.rcD.ID, dst3)
+                InRange(contours.IDMap, task.rcD.ID, task.rcD.ID, dst3)
                 task.color.SetTo(white, dst3)
                 SetTrueText(task.rcD.displayCell, 1)
                 ' task.clickPoint = task.rcD.maxDist
@@ -53,10 +53,10 @@ Namespace VBClasses
 
             contours.Run(dst1)
             rcList = New List(Of rcData)(contours.rcList)
-            rcIndex = contours.rcIndex
-            rcMap = contours.rcMap.Clone
+            indexMap = contours.indexMap
+            IDMap = contours.IDMap.Clone
 
-            Dim index = displayCell(rcList, rcIndex)
+            Dim index = displayCell(rcList, indexMap)
             If index = 0 Then dst3.SetTo(0)
 
             labels(2) = "Depth range: 0.1 to " + task.MaxZmeters.ToString(fmt0) + " with " +
@@ -71,7 +71,7 @@ Namespace VBClasses
     Public Class RedCloud_BasicsOld : Inherits TaskParent
         Dim redC As New RedC_BasicsMerge
         Public rcList As New List(Of rcData)
-        Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public prepEdges As New RedPrep_Basics
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
@@ -96,17 +96,17 @@ Namespace VBClasses
 
             rcList.Clear()
             rcList.Add(New rcData)
-            rcMap.SetTo(0)
+            IDMap.SetTo(0)
             For Each rc In sortList.Values
                 rc.index = rcList.Count
                 rcList.Add(rc)
-                rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+                IDMap(rc.rect).SetTo(rc.ID, rc.mask)
                 If rcList.Count >= fLess.rcList.Count Then Exit For
             Next
             labels(2) = CStr(rcList.Count) + " cells shown with average depth."
-            rcMap.SetTo(0, task.noDepthMask)
+            IDMap.SetTo(0, task.noDepthMask)
 
-            dst2 = ApplyPal(rcMap, 0)
+            dst2 = ApplyPal(IDMap, 0)
 
             For Each rc In rcList
                 ' If rc.ID > 0 Then SetTrueText(rc.depthAvg.ToString(fmt3) + "m", rc.maxDStable, 2)
@@ -124,7 +124,7 @@ Namespace VBClasses
     Public Class RedCloud_Contours1 : Inherits TaskParent
         Public redCore As New RedCloud_Core
         Public rcList As New List(Of rcData)
-        Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
+        Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public options As New Options_RedCloud
         Dim reduction As New Reduction_BasicsParmInput
         Public runSelectCell As Boolean = True
@@ -167,20 +167,20 @@ Namespace VBClasses
                 tmpList.Add(rc)
             Next
 
-            rcMap.SetTo(0)
+            IDMap.SetTo(0)
             rcList.Clear()
             rcList.Add(New rcData)
             For Each rc In tmpList
                 If rc.index < 0 Then Continue For
                 rc.index = rcList.Count
                 rcList.Add(rc)
-                rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+                IDMap(rc.rect).SetTo(rc.ID, rc.mask)
             Next
 
-            dst2 = ApplyPal(rcMap, 0)
+            dst2 = ApplyPal(IDMap, 0)
 
             If standalone Then
-                Dim clickID = rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+                Dim clickID = IDMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
                 If clickID > 0 Then
                     Dim rctmp = XR_RedCC_Basics.rcFinder(rcList, clickID)
                     If rctmp IsNot Nothing Then
@@ -202,7 +202,7 @@ Namespace VBClasses
     Public Class XR_RedCloud_BasicsTest : Inherits TaskParent
         Public redCore As New RedCloud_Core
         Public rcList As New List(Of rcData)
-        Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
+        Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public options As New Options_RedCloud
         Dim reduction As New Reduction_BasicsParmInput
         Public runSelectCell As Boolean = True
@@ -246,17 +246,17 @@ Namespace VBClasses
             Next
 
             Dim usedTiers As New List(Of Integer)
-            rcMap.SetTo(0)
+            IDMap.SetTo(0)
             For Each index In depths.Values
                 Dim rc = rcList(index)
                 If rc.ID = 0 Then Continue For
                 rc.ID = Math.Floor(task.histogramBins * rc.depthMin / Math.Ceiling(maxDepth)) + 1
-                rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+                IDMap(rc.rect).SetTo(rc.ID, rc.mask)
                 rcList(index) = rc
                 If usedTiers.Contains(rc.ID) = False Then usedTiers.Add(rc.ID)
             Next
 
-            dst2 = ApplyPal(rcMap, 0)
+            dst2 = ApplyPal(IDMap, 0)
 
             If rcList.Count >= 255 Then
                 MsgBox("RedCloud_Basics has exceeded the 8-bit max.  Increase task.minCellSize?")
@@ -348,7 +348,7 @@ Namespace VBClasses
     Public Class XR_RedCloud_MotionFilter : Inherits TaskParent
         Dim redCloud As New RedCloud_Basics
         Public rcList As New List(Of rcData)
-        Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
+        Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Dim pcMotion As New Motion_CloudPixel
         Public Sub New()
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
@@ -383,14 +383,14 @@ Namespace VBClasses
             Next
 
             dst3.SetTo(0)
-            rcMap.SetTo(0)
+            IDMap.SetTo(0)
             rcList.Clear()
             rcList.Add(New rcData)
             For Each rc In redCloud.rcList
                 If rc.age > 1 Then
                     If rcMotionCells.Contains(rc.ID) = False Then
                         dst3(rc.rect).SetTo(task.scalarColors(rc.ID), rc.mask)
-                        rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+                        IDMap(rc.rect).SetTo(rc.ID, rc.mask)
                         rc.index = rcList.Count
                         rcList.Add(rc)
                     End If
@@ -431,7 +431,7 @@ Namespace VBClasses
 
     Public Class RedCloud_Features : Inherits TaskParent
         Public rcList As New List(Of rcData)
-        Public rcMap As New cv.Mat(dst1.Size, MatType.CV_8U, 0)
+        Public IDMap As New cv.Mat(dst1.Size, MatType.CV_8U, 0)
         Dim rcListLast As New List(Of rcData)
         Public fLessBricks As New List(Of cv.Rect)
         Dim fLess As New FeatureLess_Basics
@@ -451,25 +451,25 @@ Namespace VBClasses
 
             rcListLast = New List(Of rcData)(rcList)
 
-            rcMap.SetTo(0)
+            IDMap.SetTo(0)
             fLessBricks.Clear()
             For Each r In task.gridRects
                 If CountNonZero(task.edges.dst2(r)) > 0 Then Continue For
                 If r.Height <> task.gridWH Or r.Width <> task.gridWH Then Continue For ' odd sizes.
-                rcMap(r).SetTo(255)
+                IDMap(r).SetTo(255)
                 fLessBricks.Add(r)
             Next
 
             Dim rect As cv.Rect
-            Dim mask = New Mat(New Size(rcMap.Width + 2, rcMap.Height + 2), MatType.CV_8U, 0)
+            Dim mask = New Mat(New Size(IDMap.Width + 2, IDMap.Height + 2), MatType.CV_8U, 0)
             Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
             Dim rc As rcData
             Dim index As Integer = 1
             Dim flags = FloodFillFlags.FixedRange Or (255 << 8)
             For Each r In fLessBricks
-                If rcMap.Get(Of Byte)(r.Y, r.X) = 255 Then
-                    Dim count = FloodFill(rcMap, mask, r.TopLeft, index, rect, 0, 0, flags)
-                    rc = New rcData(rcMap(rect), rect, index)
+                If IDMap.Get(Of Byte)(r.Y, r.X) = 255 Then
+                    Dim count = FloodFill(IDMap, mask, r.TopLeft, index, rect, 0, 0, flags)
+                    rc = New rcData(IDMap(rect), rect, index)
                     sortList.Add(rc.pixels, rc)
                     index += 1
                 End If
@@ -477,13 +477,13 @@ Namespace VBClasses
 
             rcList.Clear()
             rcList.Add(New rcData) ' placeholder for zero...
-            rcMap.SetTo(0)
+            IDMap.SetTo(0)
             For Each rc In sortList.Values
                 rc.index = rcList.Count
                 Dim pt = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.inverseM)
                 pt = validatePoint(pt)
                 rc.ID = task.dReference.dst2.Get(Of Byte)(pt.Y, pt.X)
-                rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+                IDMap(rc.rect).SetTo(rc.ID, rc.mask)
                 rc.pixels = CountNonZero(rc.mask)
                 rcList.Add(rc)
             Next
@@ -501,14 +501,14 @@ Namespace VBClasses
                 ' SetTrueText(CStr(rc.age), rc.maxDStable)
             Next
 
-            dst2 = ApplyPal(rcMap, 0)
+            dst2 = ApplyPal(IDMap, 0)
 
             For Each rc In rcList
                 If rc.index = 0 Then Continue For
                 SetTrueText(CStr(rc.ID), rc.maxDist)
             Next
 
-            Dim rcNext = MyFinder(rcList, rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X))
+            Dim rcNext = MyFinder(rcList, IDMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X))
             If rcNext IsNot Nothing Then
                 task.rcD = rcNext
                 Rectangle(dst2, task.rcD.rect, task.highlight, task.lineWidth)
@@ -528,7 +528,7 @@ Namespace VBClasses
     Public Class XR_RedCloud_Delaunay : Inherits TaskParent
         Dim redCloud As New RedCloud_Basics
         Public rcList As New List(Of rcData)
-        Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim ptList As New List(Of cv.Point2f)
         Dim facetList As New List(Of List(Of cv.Point))
         Dim fLess As New FeatureLess_Basics
@@ -556,23 +556,23 @@ Namespace VBClasses
                         ptList.Add(rc.maxDist)
                     Next
 
-                    rcMap.SetTo(0)
+                    IDMap.SetTo(0)
                     facetList = Delaunay_Basics.buildFacets(ptList)
                     For i = 0 To facetList.Count - 1
                         Dim index = task.dReference.dst2.Get(Of Byte)(ptList(i).Y, ptList(i).X)
-                        FillConvexPoly(rcMap, facetList(i), index, LineTypes.Link4)
+                        FillConvexPoly(IDMap, facetList(i), index, LineTypes.Link4)
                     Next
 
                     For Each rc In redCloud.rcList
                         If rc.contour.Count = 0 Then Continue For
                         DrawTour(dst2(rc.rect), rc.contoursEx, task.scalarColors(rc.ID), -1)
                         rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                        DrawTour(rcMap(rc.rect), rc.contoursEx, rc.ID, -1)
+                        DrawTour(IDMap(rc.rect), rc.contoursEx, rc.ID, -1)
                         DrawTour(dst2(rc.rect), rc.contoursEx, black, task.lineWidth)
                     Next
-                    rcMap.SetTo(0, task.edges.dst2)
+                    IDMap.SetTo(0, task.edges.dst2)
 
-                    dst2 = ApplyPal(rcMap, 0)
+                    dst2 = ApplyPal(IDMap, 0)
 
                     'For Each rc In redCloud.rcList
                     '    DrawTour(dst2(rc.rect), rc.contour, black, task.lineWidth)
@@ -673,7 +673,7 @@ Namespace VBClasses
 
 
     Public Class RedCloud_DepthTiers : Inherits TaskParent
-        Public rcMap As cv.Mat
+        Public IDMap As cv.Mat
         Public rcList = New List(Of rcData)
         Public redMap As New RedPrep_Map
         Public Sub New()
@@ -702,14 +702,14 @@ Namespace VBClasses
                 If usedTiers.Contains(ID) = False Then usedTiers.Add(ID)
             Next
 
-            task.redC.rcMap.SetTo(0)
+            task.redC.IDMap.SetTo(0)
             For Each rc In task.redC.rcList
                 If rc.ID = 0 Then Continue For
-                DrawTour(task.redC.rcMap(rc.rect), rc.contoursEx, New cv.Scalar(rc.ID), -1)
+                DrawTour(task.redC.IDMap(rc.rect), rc.contoursEx, New cv.Scalar(rc.ID), -1)
                 If rc.depthMin > 0 Then SetTrueText(rc.depthMin.ToString(fmt3) + "m", rc.maxDStable, 2)
             Next
 
-            dst2 = ApplyPal(task.redC.rcMap, 0)
+            dst2 = ApplyPal(task.redC.IDMap, 0)
             labels(3) = CStr(usedTiers.Count) + " depth tiers"
         End Sub
     End Class
@@ -759,12 +759,12 @@ Namespace VBClasses
                     maxDepth -= 1
                 End While
 
-                redCloud.rcMap.SetTo(0)
+                redCloud.IDMap.SetTo(0)
                 For Each rc In redCloud.rcList
                     If rc.ID = 0 Then Continue For
-                    DrawTour(redCloud.rcMap(rc.rect), rc.contoursEx, New cv.Scalar(rc.ID), -1)
+                    DrawTour(redCloud.IDMap(rc.rect), rc.contoursEx, New cv.Scalar(rc.ID), -1)
                 Next
-                dst2 = ApplyPal(redCloud.rcMap, 0)
+                dst2 = ApplyPal(redCloud.IDMap, 0)
                 labels(3) = CStr(tiers.Count) + " depth tiers"
             End If
         End Sub
@@ -776,7 +776,7 @@ Namespace VBClasses
 
 
     'Public Class XR_RedCloud_TierRanges : Inherits TaskParent
-    '    Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+    '    Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
     '    Dim redCloud As New RedCloud_Basics
     '    Dim redC As New RedC_Basics
     '    Public Sub New()
@@ -822,19 +822,19 @@ Namespace VBClasses
     '        strOut = "Ranges for tiers" + vbCrLf
     '        Dim minVal As Single, maxVal As Single
 
-    '        rcMap.SetTo(0)
+    '        IDMap.SetTo(0)
     '        Dim tmp As New cv.Mat
     '        For i = 0 To boundaryMin.Count - 2
     '            minVal = boundaryMin(i)
     '            maxVal = boundaryMax(i)
     '            Dim bestBound = maxVal + (boundaryMin(i + 1) - maxVal) / 2
     '            InRange(task.pcSplit(2), minVal, bestBound, tmp)
-    '            rcMap.SetTo(i + 1, tmp)
+    '            IDMap.SetTo(i + 1, tmp)
     '        Next
     '        InRange(task.pcSplit(2), boundaryMax.Last, task.MaxZmeters, tmp)
-    '        rcMap.SetTo(boundaryMin.Count, tmp)
+    '        IDMap.SetTo(boundaryMin.Count, tmp)
 
-    '        dst2 = ApplyPal(rcMap, 0)
+    '        dst2 = ApplyPal(IDMap, 0)
 
     '        For Each rc In redCloud.rcList
     '            If rc.ID = 0 Then Continue For
@@ -927,7 +927,7 @@ Namespace VBClasses
 
             If task.rcD Is Nothing Then Exit Sub
 
-            Dim clickText = RedC_Basics.indexClick(task.redC.rcList, task.redC.rcIndex)
+            Dim clickText = RedC_Basics.indexClick(task.redC.rcList, task.redC.indexMap)
             SetTrueText(clickText, 1)
 
             labels(3) = "Select a cell to see the histogram of the depth values for that cell."
@@ -987,8 +987,8 @@ Namespace VBClasses
             Next
 
             rcListLast = New List(Of rcData)(task.redCloud.rcList)
-            rcMapLast = task.redCloud.rcMap.Clone
-            rcIndexLast = task.redCloud.rcIndex.Clone
+            rcMapLast = task.redCloud.IDMap.Clone
+            rcIndexLast = task.redCloud.indexMap.Clone
         End Sub
     End Class
 
@@ -1022,13 +1022,13 @@ Namespace VBClasses
                 rc.ID = Math.Floor(task.histogramBins * rc.depthAvg / maxDepth)
             Next
 
-            redCloud.rcMap.SetTo(0)
+            redCloud.IDMap.SetTo(0)
             For Each rc In redCloud.rcList
                 If rc.ID = 0 Then Continue For
-                DrawTour(redCloud.rcMap(rc.rect), rc.contoursEx, New cv.Scalar(rc.ID), -1)
+                DrawTour(redCloud.IDMap(rc.rect), rc.contoursEx, New cv.Scalar(rc.ID), -1)
             Next
 
-            dst2 = ApplyPal(redCloud.rcMap, 0)
+            dst2 = ApplyPal(redCloud.IDMap, 0)
         End Sub
     End Class
 
@@ -1305,8 +1305,8 @@ Namespace VBClasses
 
     Public Class RedCloud_BasicsNew : Inherits TaskParent
         Public rcList As New List(Of rcData)
-        Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
-        Public rcIndex As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public indexMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public classCount As Integer = 10 ' can be set externally as well.
         Dim ranges() As Rangef = {New Rangef(0.1, task.MaxZmeters)}
         Dim contours As New Contour_Core
@@ -1315,17 +1315,17 @@ Namespace VBClasses
             task.gOptions.HistBinBar.Value = classCount
             desc = "Create contours for each depth tier (default is 0.5m)."
         End Sub
-        Public Function displayCell(rclist As List(Of rcData), rcIndex As cv.Mat) As Integer
+        Public Function displayCell(rclist As List(Of rcData), indexMap As cv.Mat) As Integer
             Static saveClickPoint As cv.Point = task.clickPoint
             If task.mouseClickFlag Then saveClickPoint = task.clickPoint
-            Dim id = rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+            Dim id = IDMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
             Static saveID As Byte = id
-            Dim index = rcIndex.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+            Dim index = indexMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
             If id <> saveID And task.mouseClickFlag = False Then task.clickPoint = saveClickPoint
             task.rcD = Nothing
             If index < rclist.Count And id > 0 Then
                 task.rcD = rclist(index)
-                InRange(contours.rcMap, task.rcD.ID, task.rcD.ID, dst3)
+                InRange(contours.IDMap, task.rcD.ID, task.rcD.ID, dst3)
                 task.color.SetTo(white, dst3)
                 SetTrueText(task.rcD.displayCell, 1)
                 task.clickPoint = task.rcD.maxDist
@@ -1353,10 +1353,10 @@ Namespace VBClasses
 
             contours.Run(dst1)
             rcList = New List(Of rcData)(contours.rcList)
-            rcIndex = contours.rcIndex
-            rcMap = contours.rcMap.Clone
+            indexMap = contours.indexMap
+            IDMap = contours.IDMap.Clone
 
-            Dim index = displayCell(rcList, rcIndex)
+            Dim index = displayCell(rcList, indexMap)
             If index = 0 Then dst3.SetTo(0)
 
             labels(2) = "Depth range: 0.1 to " + task.MaxZmeters.ToString(fmt0) + " with " +

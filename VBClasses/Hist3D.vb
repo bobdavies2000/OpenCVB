@@ -197,8 +197,8 @@ Namespace VBClasses
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
             pixels.Run(src)
-            dst2 = task.redC.rcMap
-            dst0 = task.redC.rcMap
+            dst2 = task.redC.IDMap
+            dst0 = task.redC.IDMap
 
             InRange(dst2, 0, 0, dst3)
             If pixels.pixelVector.Count = 0 Then Exit Sub

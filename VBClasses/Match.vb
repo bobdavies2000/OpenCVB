@@ -735,7 +735,7 @@ Namespace VBClasses
 
             Static clickIndex As Integer
             If task.mouseClickFlag Then
-                clickIndex = redC.rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+                clickIndex = redC.IDMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
             Else
                 clickIndex = 1
             End If
@@ -747,7 +747,7 @@ Namespace VBClasses
                         vbCrLf + "Tracking cell " + CStr(clickIndex), 1)
 
             Rectangle(dst2, task.rcD.rect, task.highlight, task.lineWidth)
-            WarpAffine(redC.rcMap, redC.rcMap, task.steadyCam.M, src.Size, InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(0))
+            WarpAffine(redC.IDMap, redC.IDMap, task.steadyCam.M, src.Size, InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(0))
             WarpAffine(dst2, dst3, task.steadyCam.M, src.Size, InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(0))
         End Sub
     End Class

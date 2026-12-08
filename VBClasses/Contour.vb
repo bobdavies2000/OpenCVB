@@ -3,14 +3,14 @@ Namespace VBClasses
     Public Class Contour_Basics : Inherits TaskParent
         Dim contours As New Contour_Core
         Public rcList As New List(Of rcData)
-        Public rcMap As New Mat(task.workRes, MatType.CV_8U, 0)
+        Public IDMap As New Mat(task.workRes, MatType.CV_8U, 0)
         Public Sub New()
             task.fOptions.Color8USource.SelectedItem = "KMeans_Basics"
-            desc = "Create an rcMap of the contours using the colors indicated by KMeans"
+            desc = "Create an IDMap of the contours using the colors indicated by KMeans"
         End Sub
-        Public Shared Function clickContour(rcMap As cv.Mat, rcList As List(Of rcData), color8U As cv.Mat) As cv.Mat
+        Public Shared Function clickContour(IDMap As cv.Mat, rcList As List(Of rcData), color8U As cv.Mat) As cv.Mat
             Dim dst = task.color.Clone
-            Dim clickIndex = rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X) - 1
+            Dim clickIndex = IDMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X) - 1
             If clickIndex >= 0 And clickIndex < rcList.Count Then
                 task.rcD = rcList(clickIndex)
                 dst(task.rcD.rect).SetTo(white, task.rcD.mask)
@@ -29,9 +29,9 @@ Namespace VBClasses
 
             contours.Run(task.color8U.dst2.Clone)
 
-            rcMap.SetTo(0)
+            IDMap.SetTo(0)
             For Each rc In contours.rcList
-                rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+                IDMap(rc.rect).SetTo(rc.ID, rc.mask)
             Next
 
             rcList = New List(Of rcData)(contours.rcList)
@@ -39,7 +39,7 @@ Namespace VBClasses
                 DrawTour(dst2, rc.contour, black, task.lineWidth)
             Next
 
-            task.color = clickContour(rcMap, rcList, task.color8U.dst2)
+            task.color = clickContour(IDMap, rcList, task.color8U.dst2)
 
             SetTrueText(strOut, 1)
 
@@ -806,7 +806,7 @@ Namespace VBClasses
 
     Public Class XR_Contour_Basics_List : Inherits TaskParent
         Public rcList As New List(Of rcData)
-        Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
+        Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public finder As New Contour_Finder
         Public options As New Options_Contours
         Dim edgeline As New EdgeLine_Basics
@@ -824,7 +824,7 @@ Namespace VBClasses
             finder.Run(src)
 
             rcList = finder.rcList
-            rcMap = finder.rcMap
+            IDMap = finder.IDMap
             labels(2) = CStr(rcList.Count) + " cells were found"
             dst2 = finder.dst2
             strOut = finder.strOut
@@ -1048,7 +1048,7 @@ Namespace VBClasses
     Public Class XR_Contour_Finder : Inherits TaskParent
         Public classCount As Integer
         Public rcList As New List(Of rcData)
-        Public rcMap As New Mat(task.workRes, MatType.CV_8U, 0)
+        Public IDMap As New Mat(task.workRes, MatType.CV_8U, 0)
         Public sortContours As New XR_Contour_SortTmp
         Dim edgeline As New EdgeLine_Basics
         Dim options As New Options_Contours
@@ -1060,7 +1060,7 @@ Namespace VBClasses
             options.Run()
 
             edgeline.Run(task.gray)
-            dst3 = edgeline.rcMap
+            dst3 = edgeline.IDMap
 
             Dim mode = options.options2.ApproximationMode
             If options.retrievalMode = RetrievalModes.FloodFill Then
@@ -1076,7 +1076,7 @@ Namespace VBClasses
             sortContours.Run(src)
 
             rcList = sortContours.rcList
-            rcMap = sortContours.rcMap
+            IDMap = sortContours.IDMap
             labels(2) = sortContours.labels(2)
             dst2 = sortContours.dst2
 
@@ -1094,7 +1094,7 @@ Namespace VBClasses
     Public Class XR_Contour_SortTmp : Inherits TaskParent
         Public allContours As cv.Point()()
         Public rcList As New List(Of rcData)
-        Public rcMap As New Mat(task.workRes, MatType.CV_8U, 0)
+        Public IDMap As New Mat(task.workRes, MatType.CV_8U, 0)
         Dim edgeline As New EdgeLine_Basics
         Public Sub New()
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
@@ -1102,7 +1102,7 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             edgeline.Run(task.gray)
-            allContours = Contour_Finder.buildContours(edgeline.rcMap)
+            allContours = Contour_Finder.buildContours(edgeline.IDMap)
 
             Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalInteger)
             Dim tmp As New Mat(task.workRes, MatType.CV_8U, 0)
@@ -1127,15 +1127,15 @@ Namespace VBClasses
                 sortList.Add(rc.pixels, rc)
                 dst1(rc.rect).SetTo(rc.ID, rc.mask)
             Next
-            If heartbeatLTX() Then rcMap = dst1.Clone
+            If heartbeatLTX() Then IDMap = dst1.Clone
 
             Dim rcLastList As New List(Of rcData)(rcList)
-            Dim idMapLast = rcMap.Clone
+            Dim idMapLast = IDMap.Clone
 
             dst2.SetTo(0)
             rcList.Clear()
             dst1.SetTo(0)
-            rcMap.SetTo(0)
+            IDMap.SetTo(0)
             For i = sortList.Values.Count - 1 To 0 Step -1
                 Dim rc = sortList.Values(i)
                 Dim idLast = CInt(idMapLast.Get(Of Integer)(rc.maxDist.Y, rc.maxDist.X))
@@ -1147,7 +1147,7 @@ Namespace VBClasses
                 Next
 
                 rcList.Add(rc)
-                rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+                IDMap(rc.rect).SetTo(rc.ID, rc.mask)
                 dst1(rc.rect).SetTo(rc.ID Mod 255, rc.mask)
             Next
 
@@ -1169,7 +1169,7 @@ Namespace VBClasses
     Public Class Contour_Sort : Inherits TaskParent
         Public allContours As cv.Point()()
         Public rcList As New List(Of rcData)
-        Public rcMap As New Mat(task.workRes, MatType.CV_8U, 0)
+        Public IDMap As New Mat(task.workRes, MatType.CV_8U, 0)
         Public Sub New()
             dst1 = New cv.Mat(task.workRes, cv.MatType.CV_8U, 0)
             desc = "Create a list of rcData cells from the contour data."
@@ -1205,11 +1205,11 @@ Namespace VBClasses
                 sortList.Add(rc.pixels, rc)
                 dst1(rc.rect).SetTo(rc.ID, rc.mask)
             Next
-            If heartbeatLTX() Then rcMap = dst1.Clone
+            If heartbeatLTX() Then IDMap = dst1.Clone
 
             rcList = New List(Of rcData)(sortList.Values)
             For Each rc In rcList
-                Dim index = rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                Dim index = IDMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 dst1(rc.rect).SetTo(index, rc.mask)
             Next
 
@@ -1224,7 +1224,7 @@ Namespace VBClasses
 
     Public Class Contour_Finder : Inherits TaskParent
         Public rcList As New List(Of rcData)
-        Public rcMap As New Mat(task.workRes, MatType.CV_8U, 0)
+        Public IDMap As New Mat(task.workRes, MatType.CV_8U, 0)
         Public contourSort As New Contour_Sort
         Dim edgeline As New EdgeLine_Basics
         Dim options As New Options_Contours
@@ -1270,7 +1270,7 @@ Namespace VBClasses
             contourSort.Run(src)
             rcList = New List(Of rcData)(contourSort.rcList)
 
-            rcMap = contourSort.rcMap
+            IDMap = contourSort.IDMap
             labels(2) = contourSort.labels(2)
             dst2 = contourSort.dst2
         End Sub
@@ -1366,7 +1366,7 @@ Namespace VBClasses
     Public Class Contour_Depth : Inherits TaskParent
         Dim contours As New Contour_LargestSimple
         Public rcList As New List(Of rcData)
-        Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public classCount As Integer
         Public Sub New()
             desc = "Create contours for each tier of the depth "
@@ -1375,10 +1375,10 @@ Namespace VBClasses
             Dim numRegions = 10
             Dim depthPerRegion As Integer = task.MaxZmeters / numRegions
 
-            Dim rcMapLast = rcMap.Clone
+            Dim rcMapLast = IDMap.Clone
 
             classCount = 1
-            rcMap.SetTo(0)
+            IDMap.SetTo(0)
             Dim sortlist As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
             Dim regMat As New Mat
             For i = 0 To numRegions - 1
@@ -1390,8 +1390,8 @@ Namespace VBClasses
                 Dim rect As cv.Rect = BoundingRect(contours.bestContour)
                 If rect.TopLeft.X = 0 And rect.TopLeft.Y = 0 Then Continue For
                 For Each tour In contours.allContours
-                    DrawTour(rcMap, tour.ToList, classCount, -1)
-                    Dim rc = New rcData(rcMap(rect), rect, classCount) With {.ID = classCount}
+                    DrawTour(IDMap, tour.ToList, classCount, -1)
+                    Dim rc = New rcData(IDMap(rect), rect, classCount) With {.ID = classCount}
                     If rc.pixels >= 70 Then
                         sortlist.Add(rc.pixels, rc)
                         classCount += 1
@@ -1401,14 +1401,14 @@ Namespace VBClasses
 
             rcList.Clear()
             rcList.Add(New rcData)
-            rcMap.SetTo(0)
+            IDMap.SetTo(0)
             For Each rc In sortlist.Values
                 rc.index = rcList.Count
                 rcList.Add(rc)
-                rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+                IDMap(rc.rect).SetTo(rc.ID, rc.mask)
             Next
 
-            dst2 = ApplyPal(rcMap)
+            dst2 = ApplyPal(IDMap)
             For Each rc In rcList
                 If rc.ID = 0 Then Continue For
                 Circle(dst2, rc.maxDist, task.DotSize, task.highlight, -1)
@@ -1430,8 +1430,8 @@ Namespace VBClasses
     Public Class Contour_Core : Inherits TaskParent
         Implements IDisposable
         Public rcList As New List(Of rcData)
-        Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
-        Public rcIndex As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public indexMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim options As New Options_Contours
         Dim allContours As cv.Point()()
         Public Sub New()
@@ -1520,17 +1520,17 @@ Namespace VBClasses
 
             dst2.SetTo(0)
             rcList.Clear()
-            rcMap.SetTo(0)
+            IDMap.SetTo(0)
             For i = 0 To sortedList.Count - 1
                 Dim rc = sortedList.Values(i)
                 rc.ID = i + 1
                 rc.index = rcList.Count
                 rcList.Add(rc)
-                rcMap(rc.rect).SetTo(rc.ID, rc.mask)
-                rcIndex(rc.rect).SetTo(rc.index, rc.mask)
+                IDMap(rc.rect).SetTo(rc.ID, rc.mask)
+                indexMap(rc.rect).SetTo(rc.index, rc.mask)
             Next
 
-            dst2 = ApplyPal(rcMap, 0)
+            dst2 = ApplyPal(IDMap, 0)
 
             If heartbeatX() Then labels(2) = CStr(rcList.Count) + " contours were found"
         End Sub

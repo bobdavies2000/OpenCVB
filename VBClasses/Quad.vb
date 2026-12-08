@@ -59,7 +59,7 @@ Namespace VBClasses
                 Dim gRect = task.gridRects(i)
 
                 Dim center = New cv.Point(CInt(gRect.X + gRect.Width / 2), CInt(gRect.Y + gRect.Height / 2))
-                Dim index = task.redC.rcMap.Get(Of Byte)(center.Y, center.X)
+                Dim index = task.redC.IDMap.Get(Of Byte)(center.Y, center.X)
 
                 If index <= 0 Or index >= task.redC.rcList.Count Then
                     depthList1(i).Clear()
@@ -158,7 +158,7 @@ Namespace VBClasses
                 Dim gRect = task.gridRects(i)
 
                 Dim center = New cv.Point(CInt(gRect.X + gRect.Width / 2), CInt(gRect.Y + gRect.Height / 2))
-                Dim index = hulls.rcMap.Get(Of Byte)(center.Y, center.X)
+                Dim index = hulls.IDMap.Get(Of Byte)(center.Y, center.X)
 
                 If index <= 0 Then
                     depthList(i).Clear()
@@ -239,7 +239,7 @@ Namespace VBClasses
             For i = 0 To task.gridRects.Count - 1
                 Dim gRect = task.gridRects(i)
                 Dim center = New cv.Point(gRect.X + gRect.Width / 2, gRect.Y + gRect.Height / 2)
-                Dim index = task.redC.rcMap.Get(Of Byte)(center.Y, center.X)
+                Dim index = task.redC.IDMap.Get(Of Byte)(center.Y, center.X)
                 Dim depthMin As Double = 0, depthMax As Double = 0, minLoc As cv.Point, maxLoc As cv.Point
                 If index > 0 And index < task.redC.rcList.Count Then
                     MinMaxLoc(task.pcSplit(2)(gRect), depthMin, depthMax, minLoc, maxLoc, task.depthmask(gRect))

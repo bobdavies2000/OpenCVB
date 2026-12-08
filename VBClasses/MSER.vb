@@ -57,7 +57,7 @@ Namespace VBClasses
                 rc.contour = ContourBuild(rc.mask)
                 DrawTour(rc.mask, rc.contoursEx, 255, -1)
 
-                Dim indexLast = task.redC.rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                Dim indexLast = task.redC.IDMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 If indexLast <> 0 And indexLast < task.redC.rcList.Count Then
                     Dim lrc = task.redC.rcList(indexLast)
                     matched.Add(indexLast)
@@ -78,7 +78,7 @@ Namespace VBClasses
 
     Public Class XR_MSER_Basics2 : Inherits TaskParent
         Dim detect As New MSER_CPP
-        Dim rcMap As New Mat(dst2.Size(), MatType.CV_8U, 0)
+        Dim IDMap As New Mat(dst2.Size(), MatType.CV_8U, 0)
         Public Sub New()
             dst1 = New Mat(dst1.Size(), MatType.CV_8U, 0)
             desc = "Create cells for each region in MSER output"
@@ -96,8 +96,8 @@ Namespace VBClasses
             Dim rclist As New List(Of rcData)({New rcData})
             dst1.SetTo(0)
             dst2.SetTo(0)
-            Dim lastMap = rcMap.Clone
-            rcMap.SetTo(0)
+            Dim lastMap = IDMap.Clone
+            IDMap.SetTo(0)
             Dim matchCount As Integer
             Dim floodPoints = New List(Of cv.Point)(detect.floodPoints)
             For i = 0 To floodPoints.Count - 1
@@ -113,11 +113,11 @@ Namespace VBClasses
                 Dim color = task.scalarColors(i Mod 255)
                 If indexLast <> 0 Then matchCount += 1
 
-                rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+                IDMap(rc.rect).SetTo(rc.ID, rc.mask)
                 rclist.Add(rc)
             Next
 
-            dst2 = ApplyPal(rcMap, 0)
+            dst2 = ApplyPal(IDMap, 0)
 
             labels(2) = detect.labels(2) + " and " + CStr(matchCount) + " were matched to the previous frame"
         End Sub

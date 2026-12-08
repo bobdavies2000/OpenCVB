@@ -427,7 +427,7 @@ Namespace VBClasses
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_32F, 0)
-            labels(3) = "steadyCam version of redc.rcMap."
+            labels(3) = "steadyCam version of redc.IDMap."
             desc = "Use M in SteadyCam_Basics maintain the index for each redCloud cell."
         End Sub
         Public Shared Function setAge(rcList As List(Of rcData), rcLastList As List(Of rcData), map As cv.Mat) As List(Of rcData)
@@ -470,7 +470,7 @@ Namespace VBClasses
             labels(2) = redCloud.labels(2)
 
             If heartbeatLTX() Then
-                WarpAffine(redCloud.rcMap, dst0, task.steadyCam.M, dst0.Size, InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(0))
+                WarpAffine(redCloud.IDMap, dst0, task.steadyCam.M, dst0.Size, InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(0))
             End If
 
             setAge(redCloud.rcList, rcLastList, dst0)

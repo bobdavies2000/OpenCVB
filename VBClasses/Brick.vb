@@ -901,7 +901,7 @@ Namespace VBClasses
 
             redCloud.Run(task.leftView)
             dst2 = src.Clone
-            dst2.SetTo(0, redCloud.rcMap)
+            dst2.SetTo(0, redCloud.IDMap)
             labels(2) = redCloud.labels(2)
 
             depthList.Clear()
@@ -954,7 +954,7 @@ Namespace VBClasses
             options.Run()
 
             dst2 = src.Clone
-            dst2.SetTo(0, redCloud.rcMap)
+            dst2.SetTo(0, redCloud.IDMap)
             labels(2) = redCloud.labels(2)
 
             If standaloneTest() Then dst3 = task.edges.dst2 Else dst3.SetTo(0)

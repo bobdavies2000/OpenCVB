@@ -1488,8 +1488,8 @@ Namespace VBClasses
         Dim contours As New Contour_LargestSimple
         Public classCount As Integer = 1
         Public rcList As New List(Of rcData)
-        Public rcMap As New cv.Mat(dst0.Size(), cv.MatType.CV_8U, 0)
-        Public rcIndex As New cv.Mat(dst0.Size(), cv.MatType.CV_8U, 0)
+        Public IDMap As New cv.Mat(dst0.Size(), cv.MatType.CV_8U, 0)
+        Public indexMap As New cv.Mat(dst0.Size(), cv.MatType.CV_8U, 0)
         Public Sub New()
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
             desc = "Create the selected number of depth ranges and remove noise level depth."
@@ -1498,12 +1498,12 @@ Namespace VBClasses
             Dim numRegions = 10
             Dim depthPerRegion As Integer = task.MaxZmeters / numRegions
 
-            Dim rcMapLast = rcMap.Clone
-            Dim rcIndexLast = rcIndex.Clone
+            Dim rcMapLast = IDMap.Clone
+            Dim rcIndexLast = indexMap.Clone
             Dim rcListLast = New List(Of rcData)(rcList)
 
             classCount = 1
-            rcMap.SetTo(0)
+            IDMap.SetTo(0)
             Dim sortlist As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
             For i = 0 To numRegions - 1
                 Dim upperBound = (i + 1) * depthPerRegion
@@ -1513,8 +1513,8 @@ Namespace VBClasses
                 InRange(task.pcSplit(2), lowerBound, upperBound, regMat)
                 contours.Run(regMat)
                 Dim rect As cv.Rect = BoundingRect(contours.bestContour)
-                DrawTour(rcMap, contours.bestContour, classCount, -1)
-                Dim rc = New rcData(rcMap(rect), rect, classCount) With {.ID = classCount}
+                DrawTour(IDMap, contours.bestContour, classCount, -1)
+                Dim rc = New rcData(IDMap(rect), rect, classCount) With {.ID = classCount}
                 If rc.pixels >= task.minCellSize Then
                     sortlist.Add(rc.pixels, rc)
                     classCount += 1
@@ -1548,20 +1548,20 @@ Namespace VBClasses
             Next
             dst3 = ApplyPal(dst1)
 
-            rcMap.SetTo(0)
-            rcIndex.SetTo(0)
+            IDMap.SetTo(0)
+            indexMap.SetTo(0)
             For Each rc In rcList
                 If rc.ID = 0 Then Continue For
                 If rc.age > 1 Then matched += 1
                 Circle(dst3, rc.maxDist, task.DotSize, task.highlight, -1)
                 SetTrueText(CStr(rc.ID), rc.maxDStable, 3)
-                rcIndex(rc.rect).SetTo(rc.index, rc.mask)
-                rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+                indexMap(rc.rect).SetTo(rc.index, rc.mask)
+                IDMap(rc.rect).SetTo(rc.ID, rc.mask)
             Next
-            dst2 = ApplyPal(rcMap)
+            dst2 = ApplyPal(IDMap)
 
             'If standaloneTest() Then
-            '    Dim index = rcMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+            '    Dim index = IDMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
             '    If index > 0 Then InRange(dst1, index, index, dst3)
             'End If
             labels(2) = "Regions found: " + CStr(classCount)
@@ -1710,7 +1710,7 @@ Namespace VBClasses
             dst1 = contours.dst1
 
             If standaloneTest() Then
-                Dim index = contours.rcIndex.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+                Dim index = contours.indexMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
                 If index < contours.rcList.Count Then
                     Dim rc = contours.rcList(index)
                     InRange(dst1, rc.ID, rc.ID, dst3)

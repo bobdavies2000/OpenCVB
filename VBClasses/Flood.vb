@@ -44,7 +44,7 @@ Namespace VBClasses
     Public Class XR_Flood_Original : Inherits TaskParent
         Implements IDisposable
         Public rcList As New List(Of rcData)
-        Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
+        Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public fLess As New XR_FeatureLess_DepthFull
         Dim lastCenters As New HashSet(Of cv.Rect)
         Public Sub New()
@@ -79,7 +79,7 @@ Namespace VBClasses
 
             rcList.Clear()
             rcList.Add(New rcData) ' placeholder for zero...
-            rcMap.SetTo(0)
+            IDMap.SetTo(0)
             dst2.SetTo(0)
             Dim gRectSize = New cv.Size(task.gridWH, task.gridWH)
             For Each r In rects
@@ -98,7 +98,7 @@ Namespace VBClasses
                         rc.index = rcList.Count
                         rcList.Add(rc)
                         dst2(rc.rect).SetTo(task.scalarColors(rc.ID Mod 255), rc.mask)
-                        rcMap(rc.rect).SetTo(rc.ID, rc.mask)
+                        IDMap(rc.rect).SetTo(rc.ID, rc.mask)
                     End If
                 End If
             Next
@@ -224,14 +224,14 @@ Namespace VBClasses
 
             Dim rcList = RedCloud_Core.sweepImage(dst3)
 
-            Static rcIndex As Integer
+            Static indexMap As Integer
             dst1.SetTo(0)
-            If rcIndex >= rcList.Count Then rcIndex = 0
-            Dim rc = rcList(rcIndex)
+            If indexMap >= rcList.Count Then indexMap = 0
+            Dim rc = rcList(indexMap)
             dst1(rc.rect).SetTo(task.scalarColors(rc.ID), rc.mask)
             If heartbeatLTX() Then
-                rcIndex += 1
-                If rcIndex >= rcList.Count Then rcIndex = 0
+                indexMap += 1
+                If indexMap >= rcList.Count Then indexMap = 0
             End If
 
             dst2.SetTo(0)

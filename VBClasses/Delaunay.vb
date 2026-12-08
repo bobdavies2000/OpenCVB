@@ -600,7 +600,7 @@ Namespace VBClasses
 
 
     Public Class Delaunay_FeatureLess : Inherits TaskParent
-        Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public rcInput As New List(Of rcData)
         Public ptList As New List(Of cv.Point2f)
         Public ptLatest As New List(Of cv.Point2f)
@@ -621,22 +621,22 @@ Namespace VBClasses
                         ptList.Add(rc.maxDist)
                     Next
 
-                    rcMap.SetTo(0)
+                    IDMap.SetTo(0)
                 End If
                 facetList = Delaunay_Basics.buildFacets(ptList)
                 For i = 0 To facetList.Count - 1
-                    FillConvexPoly(rcMap, facetList(i), i + 1, LineTypes.Link4)
+                    FillConvexPoly(IDMap, facetList(i), i + 1, LineTypes.Link4)
                 Next
 
                 For Each rc In rcInput
                     If rc.contour.Count = 0 Then Continue For
-                    rc.ID = rcMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                    DrawTour(rcMap(rc.rect), rc.contour, rc.ID, -1)
+                    rc.ID = IDMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                    DrawTour(IDMap(rc.rect), rc.contour, rc.ID, -1)
                 Next
 
-                dst2 = ApplyPal(rcMap, 0)
+                dst2 = ApplyPal(IDMap, 0)
 
-                labels(2) = CStr(rcInput.Count) + " cells in the rcMap"
+                labels(2) = CStr(rcInput.Count) + " cells in the IDMap"
             End If
 
             ptLatest.Clear()

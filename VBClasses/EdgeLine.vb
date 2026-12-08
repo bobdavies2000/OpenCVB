@@ -4,7 +4,7 @@ Namespace VBClasses
     Public Class EdgeLine_Basics : Inherits TaskParent
         Implements IDisposable
         Public rcList As New List(Of rcData)
-        Public rcMap As New Mat
+        Public IDMap As New Mat
         Public classCount As Integer
         Dim fless As New FeatureLess_Basics
         Public Sub New()
@@ -23,7 +23,7 @@ Namespace VBClasses
             Dim imagePtr = EdgeLineRaw_RunCPP(cPtr, handlesrc.AddrOfPinnedObject(), src.Rows, src.Cols, task.lineWidth)
             handlesrc.Free()
             Dim tmp = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_32S, imagePtr)
-            tmp.ConvertTo(rcMap, cv.MatType.CV_8U)
+            tmp.ConvertTo(IDMap, cv.MatType.CV_8U)
 
             Dim rectPtr = EdgeLineRaw_Rects(cPtr)
             If rectPtr = IntPtr.Zero Then Exit Sub ' no rects
@@ -41,7 +41,7 @@ Namespace VBClasses
             For i = 0 To classCount - 1
                 Dim index = rcList.Count
                 Dim r = ValidateRect(rects(i))
-                Dim mask = rcMap(r)
+                Dim mask = IDMap(r)
                 Dim rc = New rcData(mask, r, index) With {.index = rcList.Count}
                 rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rcList.Add(rc)
@@ -463,8 +463,8 @@ Namespace VBClasses
             Dim handlesrc = GCHandle.Alloc(cppData, GCHandleType.Pinned)
             Dim imagePtr = EdgeLineRaw_RunCPP(cPtr, handlesrc.AddrOfPinnedObject(), src.Rows, src.Cols, task.lineWidth)
             handlesrc.Free()
-            Dim rcMap = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_32S, imagePtr)
-            rcMap.ConvertTo(dst2, MatType.CV_8U)
+            Dim IDMap = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_32S, imagePtr)
+            IDMap.ConvertTo(dst2, MatType.CV_8U)
 
             Dim imageEdgeWidth = If(dst2.Width >= 1280, 4, 2)
 
@@ -484,7 +484,7 @@ Namespace VBClasses
             dst3.SetTo(0)
             keyList.Clear()
             For i = 0 To classCount - 1
-                Dim key As New keyData With {.rect = rects(i), .mask = rcMap(rects(i))}
+                Dim key As New keyData With {.rect = rects(i), .mask = IDMap(rects(i))}
                 keyList.Add(key)
             Next
 

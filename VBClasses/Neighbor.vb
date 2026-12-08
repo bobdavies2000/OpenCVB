@@ -14,7 +14,7 @@ Namespace VBClasses
             If standalone Then
                 dst2 = task.redC.dst2
                 labels(2) = task.redC.labels(2)
-                strOut = RedC_Basics.indexClick(task.redC.rcList, task.redC.rcIndex)
+                strOut = RedC_Basics.indexClick(task.redC.rcList, task.redC.indexMap)
                 SetTrueText(strOut, 3)
                 rc = task.rcD
             End If
@@ -26,7 +26,7 @@ Namespace VBClasses
             dst1(rc.rect).SetTo(0)
             DrawTour(dst1(rc.rect), rc.contour, white, task.lineWidth * 2)
 
-            CalcHist({task.redC.rcIndex(rc.rect)}, {0}, dst1(rc.rect), histogram, 1, {bins}, ranges)
+            CalcHist({task.redC.indexMap(rc.rect)}, {0}, dst1(rc.rect), histogram, 1, {bins}, ranges)
 
             Dim histArray(bins) As Single
             histogram.GetArray(Of Single)(histArray)
@@ -68,7 +68,7 @@ Namespace VBClasses
 
             dst2 = task.redC.dst2
             labels(2) = task.redC.labels(2)
-            strOut = RedC_Basics.indexClick(task.redC.rcList, task.redC.rcIndex)
+            strOut = RedC_Basics.indexClick(task.redC.rcList, task.redC.indexMap)
             SetTrueText(strOut, 3)
 
             If task.rcD Is Nothing Then Exit Sub
@@ -80,7 +80,7 @@ Namespace VBClasses
             Dim rectPlus As cv.Rect = RedC_Basics.getRectPlus(rc)
             dilate.Run(rc.mask)
 
-            CalcHist({task.redC.rcIndex(rc.rect)}, {0}, dilate.dst1(rc.rect), histogram, 1, {bins}, ranges)
+            CalcHist({task.redC.indexMap(rc.rect)}, {0}, dilate.dst1(rc.rect), histogram, 1, {bins}, ranges)
 
             Dim histArray(bins) As Single
             histogram.GetArray(Of Single)(histArray)
@@ -117,7 +117,7 @@ Namespace VBClasses
             options.Run()
             dst2 = task.redC.dst2
             labels(2) = task.redC.labels(2)
-            strOut = RedC_Basics.indexClick(task.redC.rcList, task.redC.rcIndex)
+            strOut = RedC_Basics.indexClick(task.redC.rcList, task.redC.indexMap)
             SetTrueText(strOut, 3)
 
             If task.rcD Is Nothing Then Exit Sub
@@ -127,14 +127,14 @@ Namespace VBClasses
             Dim bins = task.redC.rcList.Count
             Dim ranges = {New Rangef(0, bins + 1)}
             Dim rectPlus As cv.Rect = RedC_Basics.getRectPlus(rc)
-            CalcHist({task.redC.rcIndex(rectPlus)}, {0}, emptyMat, histogram, 1, {bins}, ranges)
+            CalcHist({task.redC.indexMap(rectPlus)}, {0}, emptyMat, histogram, 1, {bins}, ranges)
 
             Dim histArray(bins) As Single
             histogram.GetArray(Of Single)(histArray)
             dst1.SetTo(0)
 
             Dim tmp As New cv.Mat
-            InRange(task.redC.rcIndex(rectPlus), 1, 1, tmp)
+            InRange(task.redC.indexMap(rectPlus), 1, 1, tmp)
             If CountNonZero(tmp) Then
                 Dim rcTest = task.redC.rcList(1)
                 dst1(rcTest.rect).SetTo(255, rcTest.mask)
@@ -183,14 +183,14 @@ Namespace VBClasses
             Dim bins = task.redCloud.rcList.Count
             Dim ranges = {New Rangef(0, bins + 1)}
             Dim rectPlus As cv.Rect = RedCloud_Basics.getRectPlus(rc)
-            CalcHist({task.redCloud.rcIndex(rectPlus)}, {0}, emptyMat, histogram, 1, {bins}, ranges)
+            CalcHist({task.redCloud.indexMap(rectPlus)}, {0}, emptyMat, histogram, 1, {bins}, ranges)
 
             Dim histArray(bins) As Single
             histogram.GetArray(Of Single)(histArray)
             dst1.SetTo(0)
 
             Dim tmp As New cv.Mat
-            InRange(task.redCloud.rcIndex(rectPlus), 1, 1, tmp)
+            InRange(task.redCloud.indexMap(rectPlus), 1, 1, tmp)
             If CountNonZero(tmp) Then
                 Dim rcTest = task.redCloud.rcList(1)
                 dst1(rcTest.rect).SetTo(255, rcTest.mask)
@@ -235,7 +235,7 @@ Namespace VBClasses
             Dim bins = task.redCloud.rcList.Count
             Dim ranges = {New Rangef(0, bins + 1)}
             Dim rectPlus As cv.Rect = RedCloud_Basics.getRectPlus(rc)
-            CalcHist({task.redCloud.rcIndex(rectPlus)}, {0}, emptyMat, histogram, 1, {bins}, ranges)
+            CalcHist({task.redCloud.indexMap(rectPlus)}, {0}, emptyMat, histogram, 1, {bins}, ranges)
 
             Dim histArray(bins) As Single
             histogram.GetArray(Of Single)(histArray)
@@ -277,7 +277,7 @@ Namespace VBClasses
                 Dim histogram As New Mat
                 Dim bins = task.redC.rcList.Count
                 Dim ranges = {New Rangef(0, bins + 1)}
-                CalcHist({task.redC.rcMap(rc.rect)}, {0}, emptyMat, histogram, 1, {bins}, ranges)
+                CalcHist({task.redC.IDMap(rc.rect)}, {0}, emptyMat, histogram, 1, {bins}, ranges)
 
                 Dim histArray(bins) As Single
                 histogram.GetArray(Of Single)(histArray)
