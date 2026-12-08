@@ -854,7 +854,7 @@ Namespace VBClasses
         Public mats As New Mat_4Click
         Public Sub New()
             If task.edges Is Nothing Then task.edges = New Edge_Basics
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             labels(2) = "Canny Edges (0), RedCloud output (1), RedCloud Edges(2), 0 And'd with 2"
             labels(3) = "Cell boundaries that are also real edges."
             desc = "Identify cell boundaries that are also edges."

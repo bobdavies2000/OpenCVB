@@ -135,7 +135,7 @@ Namespace VBClasses
     Public Class XR_FitEllipse_RedC : Inherits TaskParent
         Dim fitE As New FitEllipse_Basics
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             desc = "Create an ellipse from a contour"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)

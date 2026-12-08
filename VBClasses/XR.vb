@@ -686,7 +686,7 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_BasicsUnMerged : Inherits TaskParent
+    Public Class XR_RedC_BasicsUnMerged : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_Basics
@@ -769,7 +769,7 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_BasicsSimple : Inherits TaskParent
+    Public Class XR_RedC_BasicsSimple : Inherits TaskParent
         Dim color8u As New Color8U_Basics
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat
@@ -812,7 +812,7 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_CPP : Inherits TaskParent
+    Public Class XR_RedC_CPP : Inherits TaskParent
         Implements IDisposable
         Public classCount As Integer
         Public rcList As New List(Of rcData)
@@ -905,11 +905,11 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_Bricks : Inherits TaskParent
+    Public Class XR_RedC_Bricks : Inherits TaskParent
         Dim bricks As New Brick_Basics
         Dim color8u As New Color8U_Basics
         Public brickList As New List(Of brickData)
-        Dim redCloud As New RedColor_Basics
+        Dim redCloud As New RedC_Basics
         Public Sub New()
             If standalone Then task.gOptions.showMyDst0.Checked = True
             desc = "Attach an color8u Class To Each r."
@@ -945,7 +945,7 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_Hulls : Inherits TaskParent
+    Public Class XR_RedC_Hulls : Inherits TaskParent
         Public rclist As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_32F, 0)
         Dim redCloud As New RedCC_Core
@@ -986,7 +986,7 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_Lines : Inherits TaskParent
+    Public Class XR_RedC_Lines : Inherits TaskParent
         Dim redCloud As New RedCloud_Basics
         Public Sub New()
             If task.lines Is Nothing Then task.lines = New Line_Basics
@@ -1019,8 +1019,8 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_LineSingle : Inherits TaskParent
-        Dim track As New XR_RedColor_Contour
+    Public Class XR_RedC_LineSingle : Inherits TaskParent
+        Dim track As New XR_RedC_Contour
         Dim leftMost As Integer, rightmost As Integer
         Dim leftCenter As cv.Point, rightCenter As cv.Point
         Public Sub New()
@@ -1086,7 +1086,7 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_FeaturesKNN : Inherits TaskParent
+    Public Class XR_RedC_FeaturesKNN : Inherits TaskParent
         Public knn As New KNN_Basics
         Dim feat As New Feature_Basics
         Public Sub New()
@@ -1123,7 +1123,7 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_GoodCellInput : Inherits TaskParent
+    Public Class XR_RedC_GoodCellInput : Inherits TaskParent
         Public knn As New KNN_Basics
         Public featureList As New List(Of Point2f)
         Dim feat As New Feature_Basics
@@ -1162,8 +1162,8 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_Points : Inherits TaskParent
-        Dim track As New XR_RedColor_Contour
+    Public Class XR_RedC_Points : Inherits TaskParent
+        Dim track As New XR_RedC_Contour
         Public Sub New()
             If task.lines Is Nothing Then task.lines = New Line_Basics
             dst3 = New Mat(dst3.Size(), MatType.CV_8U, Scalar.All(0))
@@ -1197,8 +1197,8 @@ Namespace VBClasses
     ''' pick a salient cell at the image center that is not the dominant background, then composite that region onto a neutral backdrop.
     ''' Click a cell (task.rcD) when available to override the auto-picked subject.
     ''' </summary>
-    Public Class XR_RedColor_Isolate : Inherits TaskParent
-        Dim redCloud As New RedColor_Basics
+    Public Class XR_RedC_Isolate : Inherits TaskParent
+        Dim redCloud As New RedC_Basics
         Public Sub New()
             desc = "Cursor.ai: Isolate subject via RedColor cells: auto-pick center cell (non-background size); use selected cell if set."
         End Sub
@@ -1299,7 +1299,7 @@ Namespace VBClasses
             labels(2) = "Subject index=" + CStr(subject.index) + ", pixels=" + CStr(subject.pixels) +
                     " (RedColor cell cutout; not ML portrait matting)."
             labels(3) = "white = kept region. Select another cell with RedColor UI to retarget."
-            strOut = "Uses RedCloud color flood cells (RedColor_Basics). Auto-pick avoids cells covering most of the frame." + vbCrLf +
+            strOut = "Uses RedCloud color flood cells (RedC_Basics). Auto-pick avoids cells covering most of the frame." + vbCrLf +
                  "For iPhone-like quality you would need a learned segmenter; this is a fast geometric proxy."
             SetTrueText(strOut, 3)
         End Sub
@@ -1310,12 +1310,12 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_FeatureLess : Inherits TaskParent
+    Public Class XR_RedC_FeatureLess : Inherits TaskParent
         Public redCloud As New RedCC_Core
         Dim fLess As New XR_FeatureLess_BasicsOld
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
-            desc = "Use the output of the FeatureLess_BasicsOld as input the RedColor_Basics."
+            desc = "Use the output of the FeatureLess_BasicsOld as input the RedC_Basics."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             fLess.Run(task.gray)
@@ -1335,9 +1335,9 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_Contour : Inherits TaskParent
+    Public Class XR_RedC_Contour : Inherits TaskParent
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             If New Size(task.workRes.Width, task.workRes.Height) <> New Size(168, 94) Then task.fOptions.FrameHistoryCount.Value = 1
             desc = "Get stats on each RedColor cell."
         End Sub

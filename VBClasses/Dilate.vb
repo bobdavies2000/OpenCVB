@@ -99,7 +99,7 @@ Namespace VBClasses
         Dim options As New Options_Dilate
         Public useMask As Boolean = True
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             dst1 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
             desc = "Dilate a mask to capture the surrounding pixels."
         End Sub
@@ -110,7 +110,7 @@ Namespace VBClasses
 
             If task.rcD Is Nothing Then Exit Sub
             Dim rc = task.rcD
-            Dim rectPlus As cv.Rect = RedColor_Basics.getRectPlus(rc)
+            Dim rectPlus As cv.Rect = RedC_Basics.getRectPlus(rc)
 
             dst1.SetTo(0)
             dst1(rc.rect).SetTo(255, rc.mask)
@@ -133,7 +133,7 @@ Namespace VBClasses
     Public Class Dilate_Color : Inherits TaskParent
         Dim options As New Options_Dilate
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             dst1 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
             desc = "Dilate a mask to capture the surrounding pixels."
         End Sub

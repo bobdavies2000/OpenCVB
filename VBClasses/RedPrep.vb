@@ -203,11 +203,11 @@ Namespace VBClasses
 
 
     Public Class RedPrep_MapList : Inherits TaskParent
-        Public redC As New RedColor_Basics
+        Public redC As New RedC_Basics
         Public redMap As New RedPrep_Map
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
-            desc = "Run RedColor_Basics with the output of the RedPrep_Map.rcMap"
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
+            desc = "Run RedC_Basics with the output of the RedPrep_Map.rcMap"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             redMap.Run(emptyMat)

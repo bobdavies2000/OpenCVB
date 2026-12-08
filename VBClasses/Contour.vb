@@ -406,7 +406,7 @@ Namespace VBClasses
     Public Class XR_Contour_Compare : Inherits TaskParent
         Public options As New Options_Contours
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             desc = "Compare findContours options - ApproxSimple, ApproxNone, etc."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -437,7 +437,7 @@ Namespace VBClasses
     Public Class XR_Contour_Smoothing : Inherits TaskParent
         Dim options As New Options_Contours2
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels(3) = "The white outline is the truest contour while the red is the selected approximation."
             desc = "Compare contours of the selected cell.  Approximation has a lot fewer points."

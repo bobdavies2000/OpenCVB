@@ -75,7 +75,7 @@ Namespace VBClasses
 
     Public Class XR_Bin2Way_RedC : Inherits TaskParent
         Dim bin2 As New Bin2Way_Gradation
-        Dim redCloud As New RedColor_Basics
+        Dim redCloud As New RedC_Basics
         Public Sub New()
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
             desc = "Identify 4 gradations of light and combine them for input to RedColor"

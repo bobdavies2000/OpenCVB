@@ -3,7 +3,7 @@ Imports OpenCvSharp.Cv2 : Imports OpenCvSharp : Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class Smoothing_Basics : Inherits TaskParent
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
             desc = "ApproxPoly is an interior and hull is an exterior"
         End Sub

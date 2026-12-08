@@ -2,7 +2,7 @@ Imports OpenCvSharp.Cv2 : Imports OpenCvSharp : Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class Boundary_Basics : Inherits TaskParent
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             task.fOptions.Color8USource.SelectedItem = "Bin4Way_Regions"
             dst3 = New Mat(dst2.Size(), MatType.CV_8U, Scalar.All(0))
             desc = "Create a mask of the RedCloud cell boundaries"

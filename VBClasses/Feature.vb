@@ -572,7 +572,7 @@ Namespace VBClasses
     Public Class XR_Feature_RedC : Inherits TaskParent
         Dim feat As New Feature_Basics
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             desc = "Show the feature points in the RedC output."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)

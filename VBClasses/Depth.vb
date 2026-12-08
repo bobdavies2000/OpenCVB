@@ -928,7 +928,7 @@ Namespace VBClasses
     Public Class XR_Depth_CellTiers : Inherits TaskParent
         Public valley As New HistValley_Count
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             desc = "Find the number of valleys (tiers) in a RedCloud cell."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)

@@ -5,7 +5,7 @@ Namespace VBClasses
         Dim binSplit(0) As Integer
         Public classCount As Integer
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)
             If standalone Then task.gOptions.showMyDst1.Checked = True
             desc = "Run RedColor for each gradation from light to dark."

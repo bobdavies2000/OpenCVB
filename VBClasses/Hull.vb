@@ -3,7 +3,7 @@ Imports OpenCvSharp.Cv2
 Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class Hull_Basics : Inherits TaskParent
-        Dim redC As New RedColor_Basics
+        Dim redC As New RedC_Basics
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
             desc = "Compare hulls and contours for the redCloud cells."
@@ -36,7 +36,7 @@ Namespace VBClasses
     Public Class Hull_Edges : Inherits TaskParent
         Public Sub New()
             If task.edges Is Nothing Then task.edges = New Edge_Basics
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             labels(3) = "Edges found for the RedColor cells."
             desc = "Match hull edges that are also real edges."
         End Sub
@@ -149,7 +149,7 @@ Namespace VBClasses
 
     Public Class Hull_Contour : Inherits TaskParent
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels(1) = "Contour is in white and hull is highlighted."
             desc = "Compare the hull to the contour of a cell"
@@ -222,7 +222,7 @@ Namespace VBClasses
         Public rclist As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             labels = {"", "Cells where convexity defects failed", "", "Defect regions filled for each RedC hull"}
             desc = "Cursor.ai: Fill convexity defect regions for each hull in RedC.rcList"
         End Sub

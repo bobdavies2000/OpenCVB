@@ -1,7 +1,6 @@
 Imports OpenCvSharp : Imports OpenCvSharp.Cv2 : Imports cv = OpenCvSharp
-Imports OpenCvSharp : Imports OpenCvSharp.Cv2 : Imports cv = OpenCvSharp
 Namespace VBClasses
-    Public Class RedColor_Basics : Inherits TaskParent
+    Public Class RedC_Basics : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public rcIndex As New Mat(dst2.Size, MatType.CV_8U, 0)
@@ -103,19 +102,18 @@ Namespace VBClasses
             Next
 
             dst2 = ApplyPal(rcMap)
+            dst2.SetTo(0, rcList(0).mask)
 
             If standaloneTest() Then
                 dst1.SetTo(0)
                 For Each rc In rcList
                     DrawTour(dst1(rc.rect), rc.contour, white, task.lineWidth)
                 Next
+                SetTrueText(RedC_Basics.indexClick(rcList, rcIndex), 3)
             End If
 
-            strOut = RedColor_Basics.indexClick(rcList, rcIndex)
-            SetTrueText(strOut, 3)
-
             labels(2) = "Below is the color8u output with " + CStr(task.color8U.classCount) + " colors resulting in " +
-                        CStr(rcList.Count) + " cells."
+                         CStr(rcList.Count) + " cells."
             labels(3) = task.color8U.labels(3)
         End Sub
     End Class
@@ -124,13 +122,13 @@ Namespace VBClasses
 
 
 
-    Public Class RedColor_Consolidate : Inherits TaskParent
+    Public Class RedC_Consolidate : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public rcIndex As New Mat(dst2.Size, MatType.CV_8U, 0)
-        Dim redC As New RedColor_Basics
+        Dim redC As New RedC_Basics
         Public Sub New()
-            desc = "Cursor.ai: Consolidate RedColor_Basics cells that share a class into one cell per class."
+            desc = "Cursor.ai: Consolidate RedC_Basics cells that share a class into one cell per class."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             redC.Run(src)
@@ -175,9 +173,9 @@ Namespace VBClasses
 
             dst2 = ApplyPal(rcMap, 0)
 
-            If standalone Then SetTrueText(RedColor_Basics.indexClick(rcList, rcIndex), 3)
+            If standalone Then SetTrueText(RedC_Basics.indexClick(rcList, rcIndex), 3)
 
-            labels(2) = CStr(redC.rcList.Count - 1) + " RedColor_Basics cells consolidated into " +
+            labels(2) = CStr(redC.rcList.Count - 1) + " RedC_Basics cells consolidated into " +
                         CStr(rcList.Count - 1) + " classes."
             labels(3) = redC.labels(2)
         End Sub
@@ -187,13 +185,13 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_Basics2Step : Inherits TaskParent
+    Public Class XR_RedC_Basics2Step : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public rcIndex As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public mask As New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
-        Dim floodAll As New RedColor_FloodMask
-        Dim floodPart As New RedColor_FloodMask
+        Dim floodAll As New RedC_FloodMask
+        Dim floodPart As New RedC_FloodMask
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
             floodAll.updateAge = True
@@ -258,7 +256,7 @@ Namespace VBClasses
                 Next
             End If
 
-            If standalone Then SetTrueText(RedColor_Basics.indexClick(rcList, rcIndex), 3)
+            If standalone Then SetTrueText(RedC_Basics.indexClick(rcList, rcIndex), 3)
 
             labels(2) = CStr(sortList.Count) + " cells found."
             labels(3) = CStr(fLess.rcList.Count) + " cell classes.  CV_8U version of dst2 with cell ID's."
@@ -272,7 +270,7 @@ Namespace VBClasses
 
 
 
-    Public Class RedColor_FloodMask : Inherits TaskParent
+    Public Class RedC_FloodMask : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public updateAge As Boolean
         Public mask As New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
@@ -331,7 +329,7 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_FloodToID : Inherits TaskParent
+    Public Class XR_RedC_FloodToID : Inherits TaskParent
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public rcList As New List(Of rcData) ' includes cloud data.
         Dim flood As New Flood_Basics
@@ -386,10 +384,10 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_GridRects : Inherits TaskParent
+    Public Class XR_RedC_GridRects : Inherits TaskParent
         Public rcGridMap As New Mat(dst2.Size, MatType.CV_8U, 0) ' map of rc data to grid map
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             labels(3) = "RedColor output mapped into the gridRects."
             desc = "Create a triangle representation of the cv.Point cloud with RedCloud data"
         End Sub
@@ -417,13 +415,13 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_InRange : Inherits TaskParent
+    Public Class XR_RedC_InRange : Inherits TaskParent
         Public inputRemoved As New Mat
         Public showSelected As Boolean = True
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             labels(3) = "The inputRemoved mask is used to limit how much of the image is processed."
-            desc = "Use InRange to prepare an 8U input image for RedColor_Basics"
+            desc = "Use InRange to prepare an 8U input image for RedC_Basics"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             InRange(task.pcSplit(2), task.MaxZmeters, 1000, inputRemoved)
@@ -446,11 +444,11 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_Flippers : Inherits TaskParent
+    Public Class XR_RedC_Flippers : Inherits TaskParent
         Public Sub New()
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             desc = "Find the cells which are flipping."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -478,12 +476,12 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_Missing : Inherits TaskParent
+    Public Class XR_RedC_Missing : Inherits TaskParent
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             desc = "Find the cells which are missing."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -517,7 +515,7 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_FLessBasics : Inherits TaskParent
+    Public Class XR_RedC_FLessBasics : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_32F, 0)
         Dim fLess As New FeatureLess_Basics
@@ -587,9 +585,9 @@ Namespace VBClasses
 
 
 
-    Public Class RedColor_MapHoles : Inherits TaskParent
+    Public Class RedC_MapHoles : Inherits TaskParent
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             desc = "Display the holes in the RedColor rcMap output."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -604,13 +602,13 @@ Namespace VBClasses
 
 
 
-    Public Class RedColor_DepthBoundaries : Inherits TaskParent
+    Public Class RedC_DepthBoundaries : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Dim redPrep As New RedPrep_Basics
-        Dim redNoDepth As New RedColor_NoDepth1
+        Dim redNoDepth As New RedC_NoDepth1
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             desc = "Limit the floodfill of colors with the depth boundaries."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -651,10 +649,10 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedColor_NoDepth : Inherits TaskParent
+    Public Class XR_RedC_NoDepth : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
-        Dim redC As New RedColor_BasicsMerge
+        Dim redC As New RedC_BasicsMerge
         Public Sub New()
             task.gOptions.stableDepthRGB.Checked = True
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
@@ -673,10 +671,10 @@ Namespace VBClasses
 
 
 
-    Public Class RedColor_NoDepth1 : Inherits TaskParent
+    Public Class RedC_NoDepth1 : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             task.gOptions.stableDepthRGB.Checked = True
             dst0 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
@@ -701,7 +699,7 @@ Namespace VBClasses
             dst3 = ApplyPal(dst1, 0)
 
             If standaloneTest() Then
-                Dim clickText = RedColor_Basics.indexClick(rcList, task.redC.rcIndex)
+                Dim clickText = RedC_Basics.indexClick(rcList, task.redC.rcIndex)
                 SetTrueText(clickText, 2)
             End If
 
@@ -713,12 +711,12 @@ Namespace VBClasses
 
 
 
-    Public Class RedColor_LeftRight : Inherits TaskParent
-        Dim redLeft As New RedColor_Basics
-        Dim redRight As New RedColor_Basics
+    Public Class RedC_LeftRight : Inherits TaskParent
+        Dim redLeft As New RedC_Basics
+        Dim redRight As New RedC_Basics
         Dim reduction As New Reduction_Basics
         Public Sub New()
-            desc = "Display the RedColor_Basics output For both the left And right images."
+            desc = "Display the RedC_Basics output For both the left And right images."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             reduction.Run(task.leftView)
@@ -739,7 +737,7 @@ Namespace VBClasses
 
 
 
-    Public Class RedColor_Phase1 : Inherits TaskParent
+    Public Class RedC_Phase1 : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public mask As New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
@@ -795,7 +793,7 @@ Namespace VBClasses
 
 
 
-    Public Class RedColor_Phase2 : Inherits TaskParent
+    Public Class RedC_Phase2 : Inherits TaskParent
         Public inputList As New List(Of rcData)
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
@@ -808,7 +806,7 @@ Namespace VBClasses
             fLess.Run(task.gray)
 
             If standalone Then
-                Static redC1 As New RedColor_Phase1
+                Static redC1 As New RedC_Phase1
                 redC1.Run(src)
                 inputList = redC1.rcList
             End If
@@ -876,12 +874,12 @@ Namespace VBClasses
 
 
 
-    Public Class RedColor_Phase3 : Inherits TaskParent
+    Public Class RedC_Phase3 : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public rcIndex As New Mat(dst2.Size, MatType.CV_8U, 0)
-        Dim redC1 As New RedColor_Phase1
-        Dim redC2 As New RedColor_Phase2
+        Dim redC1 As New RedC_Phase1
+        Dim redC2 As New RedC_Phase2
         Public Sub New()
             desc = "FloodFill cells in the Color8U input and track them if above a minimum size."
         End Sub
@@ -925,7 +923,7 @@ Namespace VBClasses
 
             dst2 = ApplyPal(rcMap, 0)
 
-            If standalone Then SetTrueText(RedColor_Basics.idClick(rcList, rcMap), 3)
+            If standalone Then SetTrueText(RedC_Basics.idClick(rcList, rcMap), 3)
 
             labels(2) = CStr(rcListC2.Count) + " cells merged into " + CStr(rcList.Count) + ". "
             If rcList.Count > 255 Then
@@ -937,7 +935,7 @@ Namespace VBClasses
 
 
 
-    Public Class RedColor_Color8U : Inherits TaskParent
+    Public Class RedC_Color8U : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public mask As New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
@@ -992,7 +990,7 @@ Namespace VBClasses
 
 
 
-    Public Class RedColor_BasicsMerge : Inherits TaskParent
+    Public Class RedC_BasicsMerge : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public rcMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public rcIndex As New Mat(dst2.Size, MatType.CV_8U, 0)
@@ -1105,7 +1103,7 @@ Namespace VBClasses
 
             dst2 = ApplyPal(rcMap, 0)
 
-            If standalone Then SetTrueText(RedColor_Basics.idClick(rcList, rcMap), 3)
+            If standalone Then SetTrueText(RedC_Basics.idClick(rcList, rcMap), 3)
 
             labels(2) = CStr(sortList.Count) + " cells merged into " + CStr(rcList.Count) + ". " + CStr(matches) +
                         " were matched to previous frame.  Click any cell to see details in dst3."
@@ -1118,10 +1116,10 @@ Namespace VBClasses
 
 
 
-    Public Class RedColor_MovingEdges : Inherits TaskParent
+    Public Class RedC_MovingEdges : Inherits TaskParent
         Dim diff As New Diff_Basics
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             dst2 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
             desc = "Find the edges that are moving - they are likely just gradients or shading."
@@ -1142,13 +1140,13 @@ Namespace VBClasses
 
 
 
-    Public Class RedColor_Data : Inherits TaskParent
+    Public Class RedC_Data : Inherits TaskParent
         Dim diff As New Diff_Basics
         Public rcList As New List(Of rcData)
         Public rcIndex As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim nabes As New Neighbor_Basics
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             desc = "Update some fields (age, maxDStable, nabeList) in the rcData entries."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -1186,8 +1184,70 @@ Namespace VBClasses
                 rcIndex(rc.rect).SetTo(rc.index, rc.mask)
             Next
 
-            SetTrueText(CStr(task.rcD.age), task.rcD.maxDStable, 2)
-            SetTrueText(RedColor_Basics.indexClick(rcList, rcIndex), 3)
+            If standalone Then SetTrueText(RedC_Basics.indexClick(rcList, rcIndex), 3)
         End Sub
     End Class
+
+
+
+
+
+    Public Class RedC_Objects : Inherits TaskParent
+        Dim redData As New RedC_Data
+        Dim rclist As New List(Of rcData)
+        Dim rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Dim rcIndex As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public Sub New()
+            desc = "Consolidate the neighbors into a single cell when appropriate."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            redData.Run(src)
+            labels(2) = redData.labels(2)
+
+            Dim mask As New Mat(dst2.Size, MatType.CV_8U, 0)
+            Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
+
+            rcIndex.SetTo(0)
+            rcMap.SetTo(0)
+            Dim usedList As New List(Of Integer)
+            For Each rc In redData.rcList
+                If rc.index = 0 Then Continue For
+                If usedList.Contains(rc.index) Then Continue For
+                Dim rect = rc.rect
+                For Each index In rc.nabeList
+                    Dim rcNext = redData.rcList(index)
+                    rect = rect.Union(rcNext.rect)
+                    rc.age = Math.Min(rc.age, rcNext.age)
+                Next
+
+                mask(rect).SetTo(0)
+                For Each index In rc.nabeList
+                    usedList.Add(index)
+                    If index <> rc.index Then
+                        Dim rcNext = redData.rcList(index)
+                        mask(rcNext.rect).SetTo(255, rcNext.mask)
+                    End If
+                Next
+
+                ' sortlist.count + 1 because rcList(0) is inserted later.
+                Dim merged As New rcData(mask(rect), rect, 255) With {.age = rc.age, .maxDStable = rc.maxDStable,
+                                                                      .index = sortList.Count + 1, .ID = rc.ID}
+                sortList.Add(merged.pixels, merged)
+
+                rcMap(merged.rect).SetTo(merged.ID, merged.mask)
+                rcIndex(merged.rect).SetTo(merged.index, merged.mask)
+            Next
+
+            rclist = New List(Of rcData)(sortList.Values)
+            rclist.Insert(0, redData.rcList(0))
+
+            dst2 = ApplyPal(rcMap)
+
+            If standalone Then SetTrueText(RedC_Basics.indexClick(rclist, rcIndex), 3)
+
+            labels(2) = "Below is the color8u output with " + CStr(task.color8U.classCount) + " colors resulting in " +
+                        CStr(rclist.Count) + " cells."
+        End Sub
+    End Class
+
 End Namespace

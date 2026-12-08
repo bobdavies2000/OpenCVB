@@ -5,16 +5,16 @@ Namespace VBClasses
     Public Class Neighbor_Basics : Inherits TaskParent
         Public rc As rcData
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             labels(3) = "rcData details are for the selected cell only."
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
             desc = "Limit the definition of neighbor to cells that actually touch."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            If standaloneTest() Then
+            If standalone Then
                 dst2 = task.redC.dst2
                 labels(2) = task.redC.labels(2)
-                strOut = RedColor_Basics.indexClick(task.redC.rcList, task.redC.rcIndex)
+                strOut = RedC_Basics.indexClick(task.redC.rcList, task.redC.rcIndex)
                 SetTrueText(strOut, 3)
                 rc = task.rcD
             End If
@@ -58,7 +58,7 @@ Namespace VBClasses
         Dim options As New Options_Dilate
         Dim dilate As New Dilate_Color
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             labels(3) = "rcData details are for the selected cell only."
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
             desc = "Limit the definition of neighbor to cells that actually touch."
@@ -68,7 +68,7 @@ Namespace VBClasses
 
             dst2 = task.redC.dst2
             labels(2) = task.redC.labels(2)
-            strOut = RedColor_Basics.indexClick(task.redC.rcList, task.redC.rcIndex)
+            strOut = RedC_Basics.indexClick(task.redC.rcList, task.redC.rcIndex)
             SetTrueText(strOut, 3)
 
             If task.rcD Is Nothing Then Exit Sub
@@ -77,7 +77,7 @@ Namespace VBClasses
             Dim histogram As New Mat
             Dim bins = task.redC.rcList.Count
             Dim ranges = {New Rangef(0, bins + 1)} ' range excludes boundaries values.
-            Dim rectPlus As cv.Rect = RedColor_Basics.getRectPlus(rc)
+            Dim rectPlus As cv.Rect = RedC_Basics.getRectPlus(rc)
             dilate.Run(rc.mask)
 
             CalcHist({task.redC.rcIndex(rc.rect)}, {0}, dilate.dst1(rc.rect), histogram, 1, {bins}, ranges)
@@ -108,7 +108,7 @@ Namespace VBClasses
     Public Class XR_Neighbor_BasicsRect : Inherits TaskParent
         Dim options As New Options_Dilate
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             labels(3) = "rcData details are for the selected cell only."
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
             desc = "Find all the neighbors in color with CalcHist"
@@ -117,7 +117,7 @@ Namespace VBClasses
             options.Run()
             dst2 = task.redC.dst2
             labels(2) = task.redC.labels(2)
-            strOut = RedColor_Basics.indexClick(task.redC.rcList, task.redC.rcIndex)
+            strOut = RedC_Basics.indexClick(task.redC.rcList, task.redC.rcIndex)
             SetTrueText(strOut, 3)
 
             If task.rcD Is Nothing Then Exit Sub
@@ -126,7 +126,7 @@ Namespace VBClasses
             Dim histogram As New Mat
             Dim bins = task.redC.rcList.Count
             Dim ranges = {New Rangef(0, bins + 1)}
-            Dim rectPlus As cv.Rect = RedColor_Basics.getRectPlus(rc)
+            Dim rectPlus As cv.Rect = RedC_Basics.getRectPlus(rc)
             CalcHist({task.redC.rcIndex(rectPlus)}, {0}, emptyMat, histogram, 1, {bins}, ranges)
 
             Dim histArray(bins) As Single
@@ -265,7 +265,7 @@ Namespace VBClasses
     Public Class XR_Neighbor_Basics : Inherits TaskParent
         Public nabes As New List(Of Integer)
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             desc = "Find all the neighbors with CalcHist and the neighborMask"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -342,7 +342,7 @@ Namespace VBClasses
     Public Class Neighbor_UpdateAll : Inherits TaskParent
         Dim neighbor As New Neighbor_Basics
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
             labels(3) = "Click on any cell in the lower left to see their neighbors in the lower right."
             desc = "Update the list of neighbors in rcData"

@@ -8,7 +8,7 @@ Namespace VBClasses
         Public showRectangles As Boolean = True
         Dim histTop As New Projection_HistTop
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             desc = "Find all the masks, rects, and counts in the input"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -69,7 +69,7 @@ Namespace VBClasses
                 End If
             Next
 
-            if heartbeatx() then 
+            If heartbeatX() Then
                 Dim check1 = Sum(src)(0)
                 Dim depthCount = CountNonZero(task.pcSplit(2))
                 strOut += "Sum above   " + vbTab + CStr(check2) + " pixels" + " (losses from histogram ranges?)" + vbCrLf
@@ -106,7 +106,7 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
 
-            if heartbeatx() then 
+            If heartbeatX() Then
                 dst1.SetTo(0)
                 dst3.SetTo(0)
             End If
@@ -244,10 +244,10 @@ Namespace VBClasses
         Dim heat As New HeatMap_Basics
         Dim heatCell As New HeatMap_Basics
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             dst0 = New Mat(dst0.Size(), MatType.CV_32FC3, 0)
             If standalone Then task.gOptions.showMyDst1.Checked = True
-            labels = {"", "Top View projection of the selected cell", "RedColor_Basics output - select a cell to project at right and above", "Side projection of the selected cell"}
+            labels = {"", "Top View projection of the selected cell", "RedC_Basics output - select a cell to project at right and above", "Side projection of the selected cell"}
             desc = "Create a top and side projection of the selected cell"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)

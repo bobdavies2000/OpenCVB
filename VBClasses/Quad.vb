@@ -28,7 +28,7 @@ Namespace VBClasses
         Public oglOptions As New Options_OpenGLFunctions
         Const depthListMaxCount As Integer = 10
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             labels(3) = "Values indicate the depth of the brick at that location."
             desc = "Create a representation of the cv.Point cloud with RedCloud data"
         End Sub
@@ -130,7 +130,7 @@ Namespace VBClasses
         Public depthList As New List(Of List(Of Single))
         Public colorList As New List(Of Scalar)
         Public oglOptions As New Options_OpenGLFunctions
-        Dim hulls As New XR_RedColor_Hulls
+        Dim hulls As New XR_RedC_Hulls
         Const depthListMaxCount As Integer = 10
         Public Sub New()
             desc = "Create a triangle representation of the cv.Point cloud with RedCloud data"
@@ -212,7 +212,7 @@ Namespace VBClasses
         Dim depthMaxList As New List(Of List(Of Single))
         Dim myListMax = 10
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             desc = "Create triangles from each gRect in cv.Point cloud"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)

@@ -2153,7 +2153,7 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
             desc = "Track the FeatureLess cells points."

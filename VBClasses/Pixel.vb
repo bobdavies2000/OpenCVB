@@ -658,7 +658,7 @@ Namespace VBClasses
         Dim hColor As New Hist3Dcolor_Basics
         Public pixelVector As New List(Of List(Of Single))
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             OptionParent.FindSlider("Histogram 3D Bins").Value = 3
             labels = {"", "RedFlood_List output", "3D Histogram counts for each of the cells at left", ""}
@@ -705,7 +705,7 @@ Namespace VBClasses
         Public pixelVector As New List(Of Single())
         Public rclist As New List(Of rcData)
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             labels = {"", "", "RedFlood_List output", ""}
             desc = "Create a vector for each cell's 3D histogram."
         End Sub

@@ -64,7 +64,7 @@ Namespace VBClasses
         Public rc As New rcData
         Dim options As New Options_MatchShapes
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             labels(3) = "All the shapes that match since the last heartbeat."
             desc = "Find similar shapes in the redCloud cells."
         End Sub
@@ -128,10 +128,10 @@ Namespace VBClasses
 
     Public Class XR_MatchShapes_Hulls : Inherits TaskParent
         Dim options As New Options_MatchShapes
-        Dim redCloud As New XR_RedColor_Hulls
+        Dim redCloud As New XR_RedC_Hulls
         Public Sub New()
             OptionParent.FindSlider("Match Threshold %").Value = 3
-            labels = {"", "", "Output of XR_RedColor_Hulls", "All RedCloud cells that matched the selected cell with the current settings are below."}
+            labels = {"", "", "Output of XR_RedC_Hulls", "All RedCloud cells that matched the selected cell with the current settings are below."}
             desc = "Find all RedCloud hull shapes similar to the one selected.  Use sliders and radio buttons to see impact."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -165,7 +165,7 @@ Namespace VBClasses
     Public Class XR_MatchShapes_Contours : Inherits TaskParent
         Dim options As New Options_MatchShapes
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             OptionParent.FindSlider("Match Threshold %").Value = 3
             labels = {"", "", "Output of RedFlood_List", "All RedCloud cells that matched the selected cell with the current settings are below."}
             desc = "Find all RedCloud contours similar to the one selected.  Use sliders and radio buttons to see impact."
@@ -205,9 +205,9 @@ Namespace VBClasses
         Public bestCell As Integer
         Dim rc As New rcData
         Dim options As New Options_MatchShapes
-        Dim redCloud As New XR_RedColor_Hulls
+        Dim redCloud As New XR_RedC_Hulls
         Public Sub New()
-            labels = {"", "", "Output of XR_RedColor_Hulls", "Cells similar to selected cell"}
+            labels = {"", "", "Output of XR_RedC_Hulls", "Cells similar to selected cell"}
             desc = "MatchShapes: Find all the reasonable matches (< 1.0 for matchVal)"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)

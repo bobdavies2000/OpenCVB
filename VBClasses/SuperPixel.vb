@@ -3,7 +3,7 @@ Imports System.Runtime.InteropServices
 Namespace VBClasses
     Public Class SuperPixel_Basics : Inherits TaskParent
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             desc = "A superpixel algorithm that might be better"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)

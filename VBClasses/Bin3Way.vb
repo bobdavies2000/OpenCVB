@@ -172,7 +172,7 @@ Namespace VBClasses
 
 
     Public Class XR_Bin3Way_RedC : Inherits TaskParent
-        Dim redC As New RedColor_Basics
+        Dim redC As New RedC_Basics
         Dim bin3 As New Bin3Way_GrayScale
         Public Sub New()
             dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)

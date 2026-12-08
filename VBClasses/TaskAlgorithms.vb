@@ -13,7 +13,7 @@ Namespace VBClasses
                                        "IMU_Basics", "Motion_Basics", "HeartBeat_Basics",
                                        "Edge_Basics", "Delaunay_FeatureLess", "FeatureLess_Basics",
                                        "StableDepth_Basics", "StableGray_Basics", "Grid_Basics",
-                                       "Filter_Basics", "LeftRight_Brightness", "RedColor_Basics",
+                                       "Filter_Basics", "LeftRight_Brightness", "RedC_Basics",
                                        "RedCloud_Basics", "SteadyCam_Basics"})
         Public Sub New()
             task.heartBeats = New HeartBeat_Basics

@@ -4,8 +4,8 @@ Namespace VBClasses
     Public Class Triangle_Basics : Inherits TaskParent
         Public triangles As New List(Of Point3f)
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
-            labels = {"", "", "RedColor_Basics output", "Selected contour - each pixel has depth"}
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
+            labels = {"", "", "RedC_Basics output", "Selected contour - each pixel has depth"}
             desc = "Given a contour, convert that contour to a series of triangles"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -49,7 +49,7 @@ Namespace VBClasses
         Dim hulls As New XR_RedCC_Hulls
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
-            labels = {"", "Selected hull", "RedColor_Basics output", "Selected contour"}
+            labels = {"", "Selected hull", "RedC_Basics output", "Selected contour"}
             desc = "Given a contour, convert that contour to a series of triangles"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -86,7 +86,7 @@ Namespace VBClasses
     Public Class XR_Triangle_Cell : Inherits TaskParent
         Public triangles As New List(Of Point3f)
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels = {"", "", "RedFlood_List output", "Selected contour - each pixel has depth"}
             desc = "Given a contour, convert that contour to a series of triangles"
@@ -147,7 +147,7 @@ Namespace VBClasses
     Public Class XR_Triangle_Mask : Inherits TaskParent
         Public triangles As New List(Of Point3f)
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels = {"", "", "RedFlood_List output", "Selected rc.mask - each pixel has depth. red dot is maxDist."}
             desc = "Given a RedCloud cell, resize it and show the points with depth."

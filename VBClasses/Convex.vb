@@ -59,7 +59,7 @@ Namespace VBClasses
     Public Class XR_Convex_RedC : Inherits TaskParent
         Dim convex As New Convex_Basics
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             labels = {"", "", "Selected contour - line shows hull with white is contour.  Click to select another contour.", "RedCloud cells"}
             desc = "Get lots of odd shapes from the Convex_Basics output and use ConvexHull to simplify them."
         End Sub
@@ -87,7 +87,7 @@ Namespace VBClasses
     Public Class Convex_RedCDefects : Inherits TaskParent
         Dim contours As New Contour_LargestSimple
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels(2) = "Hull outline in yellow, red is hull with defects removed.  Select any cell in the upper right..."
             labels(3) = "Original mask that produces the hull at left"

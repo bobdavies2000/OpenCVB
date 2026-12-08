@@ -252,7 +252,7 @@ Namespace VBClasses
         Public inputRemoved As New Mat
         Public showSelected As Boolean = True
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             labels(3) = "The inputRemoved mask is used to limit how much of the image is processed."
             desc = "Floodfill by color as usual."
         End Sub
@@ -279,7 +279,7 @@ Namespace VBClasses
         Dim fLess As New XR_FeatureLess_DepthFull
         Dim edges As New Edge_Basics
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             desc = "Match flooded cells with FeatureLess clusters"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)

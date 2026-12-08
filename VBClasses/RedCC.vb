@@ -3,8 +3,8 @@ Namespace VBClasses
     Public Class RedCC_Basics : Inherits TaskParent
         Dim redCloud As New RedCloud_Basics
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
-            desc = "Create maps of the RedCloud_Basics and RedColor_Basics"
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
+            desc = "Create maps of the RedCloud_Basics and RedC_Basics"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             redCloud.Run(src)
@@ -21,14 +21,14 @@ Namespace VBClasses
 
 
     Public Class XR_RedCC_Basics : Inherits TaskParent
-        Dim redNoDepth As New RedColor_NoDepth1
+        Dim redNoDepth As New RedC_NoDepth1
         Dim redCloud As New RedCloud_Basics
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
             dst1 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
-            desc = "Combine the RedColor_NoDepth1 with the RedCloud_Basics output."
+            desc = "Combine the RedC_NoDepth1 with the RedCloud_Basics output."
         End Sub
         Public Shared Function rcFinder(myList As List(Of rcData), id As Integer) As rcData
             If id = 0 Then Return Nothing
@@ -106,7 +106,7 @@ Namespace VBClasses
 
             dst2 = ApplyPal(rcMap, 0)
 
-            If standalone Then SetTrueText(RedColor_Basics.idClick(rcList, rcMap), 3)
+            If standalone Then SetTrueText(RedC_Basics.idClick(rcList, rcMap), 3)
 
             For Each rc In rcList
                 If rc.ID = 0 Then Continue For
@@ -123,13 +123,13 @@ Namespace VBClasses
 
 
     Public Class XR_RedCC_BasicsOld : Inherits TaskParent
-        Dim redNoDepth As New RedColor_NoDepth1
+        Dim redNoDepth As New RedC_NoDepth1
         Dim redCloud As New RedCloud_Basics
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
-            desc = "Combine the RedColor_NoDepth1 with the RedCloud_Basics output."
+            desc = "Combine the RedC_NoDepth1 with the RedCloud_Basics output."
         End Sub
         Public Shared Function rcFinder(myList As List(Of rcData), id As Integer) As rcData
             If id = 0 Then Return Nothing
@@ -200,7 +200,7 @@ Namespace VBClasses
 
             dst2 = ApplyPal(rcMap, 0)
 
-            If standalone Then SetTrueText(RedColor_Basics.idClick(rcList, rcMap), 3)
+            If standalone Then SetTrueText(RedC_Basics.idClick(rcList, rcMap), 3)
 
             For Each rc In rcList
                 If rc.ID = 0 Then Continue For
@@ -221,14 +221,14 @@ Namespace VBClasses
 
 
     Public Class RedCC_Simple : Inherits TaskParent
-        Dim redNoDepth As New RedColor_NoDepth1
+        Dim redNoDepth As New RedC_NoDepth1
         Dim redCloud As New RedCloud_Basics
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
             dst1 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
-            desc = "Combine the RedColor_NoDepth1 with the RedCloud_Basics output."
+            desc = "Combine the RedC_NoDepth1 with the RedCloud_Basics output."
         End Sub
         Public Shared Function rcFinder(myList As List(Of rcData), id As Integer) As rcData
             If id = 0 Then Return Nothing
@@ -270,7 +270,7 @@ Namespace VBClasses
 
             dst2 = ApplyPal(rcMap, 0)
 
-            If standalone Then SetTrueText(RedColor_Basics.idClick(rcList, rcMap), 3)
+            If standalone Then SetTrueText(RedC_Basics.idClick(rcList, rcMap), 3)
 
             For Each rc In rcList
                 If rc.ID = 0 Then Continue For
@@ -295,7 +295,7 @@ Namespace VBClasses
         Dim fLess As New FeatureLess_Basics
         Dim delaunayFless As New Delaunay_FeatureLess
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
             labels(3) = "The heartbeat maxDStable is show. The line is travel distance to the current maxDStable."
@@ -415,7 +415,7 @@ Namespace VBClasses
         Dim rcMapLast As cv.Mat
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
             desc = "Identify each cell using color"
@@ -624,7 +624,7 @@ Namespace VBClasses
 
 
     Public Class RedCC_Depth : Inherits TaskParent
-        Dim redC As New RedColor_Basics
+        Dim redC As New RedC_Basics
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
             dst0 = New Mat(dst0.Size(), MatType.CV_8U, Scalar.All(0))
@@ -963,7 +963,7 @@ Namespace VBClasses
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             desc = "Use CalcHist on FeatureLess_Tracker cells to merge Color8U floodfill regions."
         End Sub
         Public Shared Function displayCell(rclist As List(Of rcData), clickIndex As Integer) As String
@@ -1240,7 +1240,7 @@ Namespace VBClasses
             dst3 = rcMap
 
             If standaloneTest() Then
-                Dim clickText = RedColor_Basics.indexClick(rcList, rcIndex)
+                Dim clickText = RedC_Basics.indexClick(rcList, rcIndex)
                 SetTrueText(clickText, 3)
             End If
 

@@ -233,7 +233,7 @@ Namespace VBClasses
     Public Class XR_Match_TraceRedC : Inherits TaskParent
         Dim frameList As New List(Of Mat)
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             dst0 = New Mat(dst0.Size(), MatType.CV_32S, 0)
             dst1 = New Mat(dst1.Size(), MatType.CV_32S, 0)
             dst2 = New Mat(dst2.Size(), MatType.CV_8U, Scalar.All(0))
@@ -692,7 +692,7 @@ Namespace VBClasses
     Public Class Match_RedC : Inherits TaskParent
         Dim matchFeat As New Match_Features
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             desc = "Create a stable RedC output image."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -716,7 +716,7 @@ Namespace VBClasses
 
 
     Public Class XR_Match_ClickPoint : Inherits TaskParent
-        Dim redC As New RedColor_Basics
+        Dim redC As New RedC_Basics
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels(3) = "Once a second, the SteadyCam M factor is updated and this image will match the current cells."

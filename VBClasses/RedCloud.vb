@@ -69,7 +69,7 @@ Namespace VBClasses
 
 
     Public Class RedCloud_BasicsOld : Inherits TaskParent
-        Dim redC As New RedColor_BasicsMerge
+        Dim redC As New RedC_BasicsMerge
         Public rcList As New List(Of rcData)
         Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public prepEdges As New RedPrep_Basics
@@ -536,7 +536,7 @@ Namespace VBClasses
             If task.edges Is Nothing Then task.edges = New Edge_Basics
             task.MaxZmeters = 20
             task.gOptions.stableDepthRGB.Checked = True
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             desc = "Create a Delaunay map using the RedCloud maxDist points."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -678,7 +678,7 @@ Namespace VBClasses
         Public redMap As New RedPrep_Map
         Public Sub New()
             task.gOptions.HistBinBar.Value = 32
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             desc = "Classify the redC cells by their depth to create tiers."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -778,7 +778,7 @@ Namespace VBClasses
     'Public Class XR_RedCloud_TierRanges : Inherits TaskParent
     '    Public rcMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
     '    Dim redCloud As New RedCloud_Basics
-    '    Dim redC As New RedColor_Basics
+    '    Dim redC As New RedC_Basics
     '    Public Sub New()
     '        task.gOptions.HistBinBar.Value = 32
     '        desc = "Identify the ranges of the different layers of depth data."
@@ -914,7 +914,7 @@ Namespace VBClasses
     Public Class RedCloud_CellHistogram : Inherits TaskParent
         Dim plot As New PlotBar_Basics
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             task.gOptions.setHistogramBins(100)
             plot.createHistogram = True
@@ -927,7 +927,7 @@ Namespace VBClasses
 
             If task.rcD Is Nothing Then Exit Sub
 
-            Dim clickText = RedColor_Basics.indexClick(task.redC.rcList, task.redC.rcIndex)
+            Dim clickText = RedC_Basics.indexClick(task.redC.rcList, task.redC.rcIndex)
             SetTrueText(clickText, 1)
 
             labels(3) = "Select a cell to see the histogram of the depth values for that cell."
@@ -999,7 +999,7 @@ Namespace VBClasses
 
     Public Class XR_RedCloud_CellHistogram : Inherits TaskParent
         Dim redCloud As New RedCloud_Basics
-        Dim redC As New RedColor_Basics
+        Dim redC As New RedC_Basics
         Public Sub New()
             desc = "Display the histogram of the RedCloud cells."
         End Sub
@@ -1371,7 +1371,7 @@ Namespace VBClasses
 
     Public Class RedCloud_PointCloud : Inherits TaskParent
         Dim reduction As New Reduction_Basics
-        Dim redC As New RedColor_Basics
+        Dim redC As New RedC_Basics
         Public Sub New()
             labels(2) = "8-bit reduced depth"
             task.gOptions.stableDepthRGB.Checked = True

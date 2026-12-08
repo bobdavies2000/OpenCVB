@@ -4,7 +4,7 @@ Namespace VBClasses
     Public Class MSER_Basics : Inherits TaskParent
         Dim detect As New MSER_CPP
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             labels(3) = "MSER (Maximally Stable Extremal Region) output that is input to RedColor."
             desc = "Create cells for each region in MSER (Maximally Stable Extremal Region) output"
         End Sub
@@ -26,7 +26,7 @@ Namespace VBClasses
         Public mserCells As New List(Of rcData)
         Public floodPoints As New List(Of cv.Point)
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             desc = "Create cells for each region in MSER (Maximally Stable Extremal Region) output"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -574,7 +574,7 @@ Namespace VBClasses
         Dim options As New Options_MSER
         Public classCount As Integer
         Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedColor_Basics
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
             OptionParent.FindCheckBox("Use grayscale input").Checked = False
             options.Run()
             cPtr = MSER_Open(options.delta, options.minArea, options.maxArea, options.maxVariation, options.minDiversity,
