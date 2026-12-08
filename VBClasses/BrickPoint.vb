@@ -363,7 +363,7 @@ Namespace VBClasses
             contours.Run(src)
             dst1 = contours.dst3
             dst2 = contours.dst2
-            dst3 = ShowAddweighted(dst2, src, labels(3))
+            dst3 = ShowAddweighted(dst2, src.Clone, labels(3))
             classCount = contours.rcList.Count
             labels(2) = contours.labels(2)
             labels(3) = "Of the " + CStr(contours.rcList.Count) + " contours " + CStr(classCount) +
