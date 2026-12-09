@@ -295,7 +295,7 @@ Namespace VBClasses
         Implements IDisposable
         Dim mats As New Mat_4to1
         Dim resizer As New Resize_Smaller
-        Dim colorizer As New DepthColorizer_CPP
+        Dim colorizer As New DepthColorizer_VB
         Dim rtree As RTrees
         Public Sub New()
             labels(2) = "Predicted Depth"

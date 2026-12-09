@@ -104,8 +104,6 @@ Depth_GuidedFilter
 Depth_Outline
 Depth_WorldXYZ
 DepthColorizer_Basics
-DepthColorizer_CloudPixels
-DepthColorizer_CPP
 DepthColorizer_Mean
 DepthColorizer_VB
 DepthLinear_Input
@@ -855,7 +853,6 @@ XR_Bitmap_ToMat
 XR_Blob_Basics
 XR_Blob_Input
 XR_Blob_RenderBlobs
-XR_BlockMatching_Basics
 XR_Blur_Deblur
 XR_Blur_Depth
 XR_Blur_Detection

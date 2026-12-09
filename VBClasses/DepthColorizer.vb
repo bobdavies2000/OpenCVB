@@ -109,38 +109,9 @@ Namespace VBClasses
 
 
 
-
-    Public Class DepthColorizer_CPP : Inherits TaskParent
-        Implements IDisposable
-        Public Sub New()
-            cPtr = Depth_Colorizer_Open()
-            desc = "Display depth data with InRange.  Higher contrast than others - yellow to blue always present."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            If src.Type <> MatType.CV_32F Then src = task.pcSplit(2)
-
-            Dim depthData(src.Total - 1) As Single
-            src.GetArray(Of Single)(depthData)
-            Dim handleSrc = GCHandle.Alloc(depthData, GCHandleType.Pinned)
-            Dim imagePtr = Depth_Colorizer_Run(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, task.MaxZmeters)
-            handleSrc.Free()
-
-            If imagePtr <> 0 Then dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC3, imagePtr)
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = Depth_Colorizer_Close(cPtr)
-        End Sub
-    End Class
-
-
-
-
-
-
-
     Public Class DepthColorizer_Mean : Inherits TaskParent
         Public avg As New Math_ImageAverage
-        Public colorize As New DepthColorizer_CPP
+        Public colorize As New DepthColorizer_VB
         Public Sub New()
             labels(3) = "32-bit format depth data"
             desc = "Take the average depth at each pixel but eliminate any pixels that had zero depth."
@@ -154,37 +125,6 @@ Namespace VBClasses
             dst2 = colorize.dst2
         End Sub
     End Class
-
-
-
-
-    Public Class DepthColorizer_CloudPixels : Inherits TaskParent
-        Dim pcMotion As New Motion_CloudPixel
-        Public Sub New()
-            cPtr = Depth_Colorizer_Open()
-            labels = {"", "", "Mask of unstable cloud pixels", "Colorized depth after removing unstable pixels."}
-            desc = "Show the depth colorizer output after removing the unstable pixels."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            pcMotion.Run(emptyMat)
-            dst2 = pcMotion.dst2
-
-            dst1 = task.pcSplit(2)
-            dst1.SetTo(0, dst2)
-
-            Dim depthData(task.pcSplit(2).Total - 1) As Single
-            task.pcSplit(2).GetArray(Of Single)(depthData)
-            Dim handleSrc = GCHandle.Alloc(depthData, GCHandleType.Pinned)
-            Dim imagePtr = Depth_Colorizer_Run(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, task.MaxZmeters)
-            handleSrc.Free()
-
-            If imagePtr <> 0 Then dst3 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC3, imagePtr)
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = Depth_Colorizer_Close(cPtr)
-        End Sub
-    End Class
-
 
 
 

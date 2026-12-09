@@ -87,7 +87,7 @@ Namespace VBClasses
 
 
     Public Class XR_Cloud_Inverse : Inherits TaskParent
-        Dim colorizer As New DepthColorizer_CPP
+        Dim colorizer As New DepthColorizer_VB
         Public Sub New()
             dst2 = New Mat(dst2.Size, MatType.CV_32F, 0)
             desc = "Given a cv.Point cloud element, convert it to a depth image in image coordinates."

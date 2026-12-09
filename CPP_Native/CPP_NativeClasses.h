@@ -737,65 +737,6 @@ public:
 
 
 
-
-class Depth_Colorizer
-{
-private:
-public:
-    Mat depth32f, output;
-    int histSize = 255;
-    Depth_Colorizer() {}
-    void Run(float maxDepth)
-    {
-        float nearColor[3] = { 0, 1.0f, 1.0f };
-        float farColor[3] = { 1.0f, 0, 0 };
-        output = Mat(depth32f.size(), CV_8UC3);
-        auto rgb = (unsigned char*)output.data;
-        float* depthImage = (float*)depth32f.data;
-        for (int i = 0; i < output.total(); i++)
-        {
-            float t = depthImage[i] / maxDepth;
-            if (t > 0 && t <= 1)
-            {
-                *rgb++ = unsigned char(((1 - t) * nearColor[0] + t * farColor[0]) * 255);
-                *rgb++ = unsigned char(((1 - t) * nearColor[1] + t * farColor[1]) * 255);
-                *rgb++ = unsigned char(((1 - t) * nearColor[2] + t * farColor[2]) * 255);
-            }
-            else {
-                *rgb++ = 0; *rgb++ = 0; *rgb++ = 0;
-            }
-        }
-    }
-};
-
-extern "C" __declspec(dllexport)
-Depth_Colorizer* Depth_Colorizer_Open()
-{
-    Depth_Colorizer* cPtr = new Depth_Colorizer();
-    return cPtr;
-}
-
-extern "C" __declspec(dllexport)
-int* Depth_Colorizer_Close(Depth_Colorizer* cPtr)
-{
-    delete cPtr;
-    return (int*)0;
-}
-
-extern "C" __declspec(dllexport)
-int* Depth_Colorizer_Run(Depth_Colorizer* cPtr, int* depthPtr, int rows, int cols, float maxDepth)
-{
-    cPtr->depth32f = Mat(rows, cols, CV_32F, depthPtr);
-    cPtr->Run(maxDepth);
-    return (int*)cPtr->output.data;
-}
-
-
-
-
-
-
-
 class SimpleProjection
 {
 private:

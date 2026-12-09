@@ -1,7 +1,7 @@
 Imports OpenCvSharp.Cv2 : Imports OpenCvSharp : Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class StableDepth_Basics : Inherits TaskParent
-        Dim colorize As New DepthColorizer_CPP
+        Dim colorize As New DepthColorizer_VB
         Public pointcloud As New cv.Mat(dst2.Size, cv.MatType.CV_32FC3, 0)
         Public pcSplit(2) As cv.Mat
         Public Sub New()
@@ -56,7 +56,7 @@ Namespace VBClasses
 
 
     Public Class StableDepth_Max : Inherits TaskParent
-        Dim colorize As New DepthColorizer_CPP
+        Dim colorize As New DepthColorizer_VB
         Public pointcloud As New Mat
         Public pcsplit() As Mat = Nothing
         Public Sub New()

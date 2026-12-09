@@ -1083,7 +1083,7 @@ Namespace VBClasses
 
     Public Class XR_Depth_World : Inherits TaskParent
         Dim template As New Math_Intrinsics
-        Dim colorizer As New DepthColorizer_CPP
+        Dim colorizer As New DepthColorizer_VB
         Public Sub New()
             labels = {"", "", "Merged templates and depth32f - should be similar to upper right image", ""}
             desc = "Build the (approximate) cv.Point cloud using camera intrinsics - see CameraOakD.vb for comparable calculations"
@@ -1110,7 +1110,7 @@ Namespace VBClasses
 
     Public Class XR_Depth_StableMaxMotion : Inherits TaskParent
         Public stableMax As Mat
-        Dim colorize As New DepthColorizer_CPP
+        Dim colorize As New DepthColorizer_VB
         Dim pcMotion As New Motion_CloudPixel
         Public Sub New()
             desc = "Accumulate the farthest depth value at each pixel"
@@ -1133,7 +1133,7 @@ Namespace VBClasses
 
     Public Class XR_Depth_StableMinMotion : Inherits TaskParent
         Public stableMin As Mat
-        Dim colorize As New DepthColorizer_CPP
+        Dim colorize As New DepthColorizer_VB
         Dim pcMotion As New Motion_CloudPixel
         Public Sub New()
             labels = {"", "", "InRange depth with low quality depth removed.", "Motion in the BGR image. Depth updated in rectangle."}
@@ -1166,7 +1166,7 @@ Namespace VBClasses
 
     Public Class XR_Depth_StableMax : Inherits TaskParent
         Public stableDepth As Mat
-        Dim colorize As New DepthColorizer_CPP
+        Dim colorize As New DepthColorizer_VB
         Public Sub New()
             labels(2) = "Collected maximum values at each depth pixel.  Updated using RGB motion."
             desc = "Stabilize the depth data by updating the depth with the maximum value."
@@ -1195,7 +1195,7 @@ Namespace VBClasses
 
     Public Class XR_Depth_StableMin : Inherits TaskParent
         Public stableDepth As Mat
-        Dim colorize As New DepthColorizer_CPP
+        Dim colorize As New DepthColorizer_VB
         Public Sub New()
             labels(2) = "Collected minimum values at each depth pixel.  Updated using RGB motion."
             desc = "Stabilize the depth data by updating the depth with the minimum value."
@@ -1630,7 +1630,7 @@ Namespace VBClasses
 
     ' https://docs.opencv.org/4.x/da/d17/group__ximgproc__filters.html
     Public Class Depth_GuidedFilter : Inherits TaskParent
-        Dim colorizer As New DepthColorizer_CPP
+        Dim colorizer As New DepthColorizer_VB
         Public Sub New()
             If sliders.Setup(traceName) Then
                 sliders.setupTrackBar("Guided filter radius", 1, 64, 8)
