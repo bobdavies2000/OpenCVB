@@ -107,6 +107,7 @@ DepthColorizer_Basics
 DepthColorizer_CloudPixels
 DepthColorizer_CPP
 DepthColorizer_Mean
+DepthColorizer_VB
 DepthLinear_Input
 DepthLinear_InputX
 DepthLinear_InputY

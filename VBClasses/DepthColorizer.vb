@@ -5,7 +5,7 @@ Imports OpenCvSharp.Cv2
 Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class DepthColorizer_Basics : Inherits TaskParent
-        Implements IDisposable
+        Dim colorizer As New DepthColorizer_VB
         Private Shared Function RandomWithoutReplacement() As Byte()
             Dim values(255) As Byte
             For i = 0 To 255
@@ -24,7 +24,6 @@ Namespace VBClasses
             Return values
         End Function
         Private Sub initializeTaskStructures()
-            cPtr = Depth_Colorizer_Open()
             Dim gradientWidth = Math.Min(task.workRes.Width, 256)
             Dim f As Double = 1.0
             Dim color1 = Scalar.Blue, color2 = Scalar.Yellow
@@ -87,12 +86,8 @@ Namespace VBClasses
             If task.optionsChanged Then initializeTaskStructures()
             If task.gOptions.showMyDst1.Checked = False Or standaloneTest() Then
                 If task.gOptions.stableDepthRGB.Checked = False Then
-                    Dim depthData(task.pcSplit(2).Total - 1) As Single
-                    task.pcSplit(2).GetArray(Of Single)(depthData)
-                    Dim handleSrc = GCHandle.Alloc(depthData, GCHandleType.Pinned)
-                    Dim imagePtr = Depth_Colorizer_Run(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, task.MaxZmeters)
-                    handleSrc.Free()
-                    If imagePtr <> 0 Then task.depthRGB = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC3, imagePtr)
+                    colorizer.Run(task.pcSplit(2))
+                    task.depthRGB = colorizer.dst2
                 End If
 
                 Dim depth = task.pcSplit(2).Get(Of Single)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
@@ -108,9 +103,6 @@ Namespace VBClasses
                 task.depthAndDepthRange = ""
             End If
             dst2 = task.depthRGB
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = Depth_Colorizer_Close(cPtr)
         End Sub
     End Class
 
@@ -190,6 +182,43 @@ Namespace VBClasses
         End Sub
         Protected Overrides Sub Finalize()
             If cPtr <> 0 Then cPtr = Depth_Colorizer_Close(cPtr)
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class DepthColorizer_VB : Inherits TaskParent
+        Public Sub New()
+            desc = "Produce the DepthRGB image in VB.Net. Near depth is yellow, far depth is blue."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If src.Type <> MatType.CV_32F Then src = task.pcSplit(2)
+
+            If dst2.Rows <> src.Rows OrElse dst2.Cols <> src.Cols OrElse dst2.Type <> MatType.CV_8UC3 Then
+                dst2 = New Mat(src.Rows, src.Cols, MatType.CV_8UC3)
+            End If
+
+            Dim depthData(src.Total - 1) As Single
+            src.GetArray(Of Single)(depthData)
+
+            ' Same blend as Depth_Colorizer: B = t * 255, G = R = (1 - t) * 255, invalid depth stays black.
+            Dim rgb(depthData.Length * 3 - 1) As Byte
+            For i = 0 To depthData.Length - 1
+                Dim t = depthData(i) / task.MaxZmeters
+                If t > 0 AndAlso t <= 1 Then
+                    Dim p = i * 3
+                    rgb(p) = CByte(Math.Floor(t * 255.0F))
+                    Dim yellowGreen = CByte(Math.Floor((1.0F - t) * 255.0F))
+                    rgb(p + 1) = yellowGreen
+                    rgb(p + 2) = yellowGreen
+                End If
+            Next
+
+            Marshal.Copy(rgb, 0, dst2.Data, rgb.Length)
+            task.depthRGB = dst2
+            labels(2) = "DepthRGB in VB.Net, 0 to " + task.MaxZmeters.ToString(fmt1) + "m"
         End Sub
     End Class
 End Namespace
