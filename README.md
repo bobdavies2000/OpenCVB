@@ -1,21 +1,21 @@
-**December 7, 2026 – Neighbors, RedColor, RedData**
+**December 8, 2026 – Neighbors, RedColor, RedData**
 
 -   There are over 1700 algorithms in various stages of development.
-    -   1769 classes will be visible in the user interface
-    -   Total source lines for visible classes: 68730
-    -   XR\_ Reference algorithm count: 1001
+    -   1777 classes will be visible in the user interface
+    -   Total source lines for visible classes: 68963
+    -   XR\_ Reference algorithm count: 1011
     -   Cursor.ai algorithms: 75
     -   Average lines per visible algorithm: 38
     -   Algorithm groups: 202
 -   Neighbors are found for RedColor cells using their contour.
     -   A thick line of the contour creates a mask that can find the neighbors.
-    -   CalcHist with the mask against the cell index map identifies neighbors.
-    -   Neighbor_Basics processes a single RedColor cell.
-    -   Neighbor_UpdateAll adds a neighbor list to each cell’s infor.
-    -   Using the predefined color maps produces too many similar shades.
+        -   A thick contour is drawn in an empty Mat to create a mask.
+    -   CalcHist with the mask using the index map identifies neighbors.
+    -   Neighbor_Basics processes a single RedColor cell at a time.
+    -   Neighbor_UpdateAll adds a neighbor list to each cell’s info.
 -   RedColor_Basics now creates a contour outline for each cell in dst1.
-    -   Thin lines are actual edges while thicker lines are caused by shading.
--   More features are available in rcData for each cell.
+    -   Thin lines are actual edges while thicker lines are the result of shading.
+-   More features for each cell are available in the rcData structure.
     -   The grayscale average, min, and max are computed for each cell.
     -   RedC_Data updates the cell’s age and maxDStable.
         -   MaxDStable is a maxDist variable that remains in the cell.
@@ -23,7 +23,7 @@
 
 ![](media/9051eb276458c6eaedc19276cf6dcbba.gif)
 
-**Neighbor_Basics:** *The lower left view shows the identified RedColor (reduced color) cells. Clicking on a cell in the lower left will show the selected cell and its neighbors in the lower right. The text displayed in the lower right describes the features of the selected cell.*
+**Neighbor_Basics:** *The lower left view shows the RedColor (reduced color) cells. Clicking on a cell in the lower left will show the selected cell and its neighbors in the lower right. The text displayed in the lower right describes the features of the selected cell.*
 
 **November 23, 2026 – TreeView, RedCloud, RedColor, RedCC, Pause/Run, Palettes, Color8U, ColorMap**
 
