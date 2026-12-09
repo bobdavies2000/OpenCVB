@@ -162,6 +162,7 @@ Edge_SobelCustomV
 Edge_SobelH
 Edge_SobelNaive
 Edge_SobelV
+Edge_SplitMean
 Edge_StableLeftRight
 EdgeLine_Compare
 EdgeLine_LeftRightMotion
@@ -578,10 +579,12 @@ Rectangle_Quadrants
 Rectangle_Rotated
 RedC_Basics
 RedC_Data
+RedC_Edges
 RedC_EdgesLR
 RedC_MovingEdges
 RedC_NoDepth
 RedC_Objects
+RedC_PrepEdges
 RedC_ViewLeft
 RedC_ViewLR
 RedC_ViewRight
@@ -849,8 +852,6 @@ XR_CellularAutomata_Life
 XR_CellularAutomata_LifeColor
 XR_CellularAutomata_LifePopulation
 XR_CellularAutomata_MultiPoint
-XR_Classifier_Basics_CPP
-XR_Classifier_Bayesian
 XR_Clone_Basics
 XR_Clone_ColorChange
 XR_Clone_Eagle
@@ -1028,7 +1029,6 @@ XR_Edge_SobelQT
 XR_Edge_SobelVertical
 XR_Edge_Stability
 XR_Edge_Sweep
-XR_EdgeLine_SplitMean
 XR_Eigen_Basics
 XR_Eigen_Fitline
 XR_EMax_VB_Failing
@@ -1398,7 +1398,6 @@ XR_OEX_Filter2D
 XR_OEX_FitEllipse
 XR_OEX_MeanShift
 XR_OEX_PointPolygon_demo
-XR_OEX_Points_Classifier
 XR_OEX_Remap
 XR_OEX_Threshold
 XR_OEX_Threshold_Inrange

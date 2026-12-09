@@ -1265,4 +1265,46 @@ Namespace VBClasses
                         CStr(rclist.Count) + " cells."
         End Sub
     End Class
+
+
+
+
+    Public Class RedC_Edges : Inherits TaskParent
+        Dim edges As New Edge_Basics
+        Dim redC As New RedC_Basics
+        Public Sub New()
+            desc = "Create cells for the regions based on edge detection"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            edges.Run(src)
+            redC.Run(Not edges.dst2)
+            dst2 = redC.dst2
+            labels(2) = redC.labels(2)
+
+            dst2.SetTo(0, edges.dst2)
+
+            If standalone Then SetTrueText(RedC_Basics.indexClick(redC.rcList, redC.indexMap), 3)
+        End Sub
+    End Class
+
+
+
+
+    Public Class RedC_PrepEdges : Inherits TaskParent
+        Dim edges As New RedPrep_Edges
+        Dim redC As New RedC_Basics
+        Public Sub New()
+            desc = "Cluster depth regions thru depth reduction and create cells with the result."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            edges.Run(src)
+            redC.Run(Not edges.dst2)
+            dst2 = redC.dst2
+            labels(2) = redC.labels(2)
+
+            dst2.SetTo(0, edges.dst2)
+
+            If standalone Then SetTrueText(RedC_Basics.indexClick(redC.rcList, redC.indexMap), 3)
+        End Sub
+    End Class
 End Namespace

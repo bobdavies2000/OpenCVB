@@ -19,8 +19,8 @@ Namespace VBClasses
                 Dim x As Double = a * rho
                 Dim y As Double = b * rho
 
-                Dim pt1 As cv.Point = New cv.Point(x + 1000 * -b, y + 1000 * a)
-                Dim pt2 As cv.Point = New cv.Point(x - 1000 * -b, y - 1000 * a)
+                Dim pt1 = New cv.Point(x + 1000 * -b, y + 1000 * a)
+                Dim pt2 = New cv.Point(x - 1000 * -b, y - 1000 * a)
                 Line(dst, pt1, pt2, Scalar.red, task.lineWidth + 1, task.lineType, 0)
             Next
         End Sub
@@ -58,7 +58,7 @@ Namespace VBClasses
             desc = "Successful use of Hough to find lines in Sudoku grid."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            Resize(ImRead(task.homeDir + "opencv/Samples/Data/sudoku.png"), dst2, dst2.Size)
+            Resize(ImRead(task.homeDir + "Data/sudoku.png"), dst2, dst2.Size)
             dst3 = dst2.Clone
             hough.Run(dst2)
             Hough_Basics.houghShowLines(dst3, hough.segments, hough.options.lineCount)

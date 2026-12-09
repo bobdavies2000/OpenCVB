@@ -172,34 +172,6 @@ Namespace VBClasses
 
 
 
-
-
-
-
-    Public Class XR_EdgeLine_SplitMean : Inherits TaskParent
-        Dim binary As New Bin4Way_SplitMean
-        Dim edges As New Edge_Basics
-        Public Sub New()
-            dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)
-            desc = "find the edges in a 4-way color split of the image."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            binary.Run(src)
-
-            dst2.SetTo(0)
-            For i = 0 To binary.mats.mat.Length - 1
-                edges.Run(binary.mats.mat(i))
-                dst2 = dst2 Or edges.dst2
-            Next
-            edges.Run(src)
-            dst3 = edges.dst2
-        End Sub
-    End Class
-
-
-
-
-
     'Public Class XR_EdgeLine_Segments : Inherits TaskParent
     '    Implements IDisposable
     '    Public segments As New List(Of List(Of cv.Point))

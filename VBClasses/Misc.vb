@@ -417,7 +417,7 @@ Namespace VBClasses
             desc = "Convert a color and grayscale bitmap to a Mat"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            Dim filePath As String = task.homeDir + "opencv/Samples/Data/lena.jpg"
+            Dim filePath As String = task.homeDir + "Data/lena.jpg"
             Dim bitmap = New System.Drawing.Bitmap(filePath)
             Resize(gdip.BitmapConverter.ToMat(bitmap), dst2, src.Size)
 

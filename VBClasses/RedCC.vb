@@ -1124,6 +1124,7 @@ Namespace VBClasses
                 rcTarget = task.rcD
             End If
 
+            If rcTarget Is Nothing Then Exit Sub
             Dim histogram As New cv.Mat
             Dim ranges() As Rangef = {New Rangef(0, redCloud.rcList.Count)}
             Rectangle(dst2, rcTarget.rect, task.highlight, task.lineWidth)

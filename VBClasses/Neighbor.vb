@@ -181,7 +181,7 @@ Namespace VBClasses
             Dim histogram As New Mat
             Dim bins = task.redCloud.rcList.Count
             Dim ranges = {New Rangef(0, bins + 1)}
-            Dim rectPlus As cv.Rect = RedCloud_Basics.getRectPlus(rc)
+            Dim rectPlus As cv.Rect = XR_Neighbor_DepthRect.getRectPlus(rc)
             CalcHist({task.redCloud.indexMap(rectPlus)}, {0}, emptyMat, histogram, 1, {bins}, ranges)
 
             Dim histArray(bins) As Single
@@ -198,7 +198,7 @@ Namespace VBClasses
             For i = 1 To bins - 1
                 If histArray(i) > 0 AndAlso i < task.redCloud.rcList.Count - 1 Then
                     Dim rcNext = task.redCloud.rcList(i + 1)
-                    dst1(rcNext.rect).SetTo(rcNext.index, rcNext.mask)
+                    dst1(rcNext.rect).SetTo(rcNext.Index, rcNext.mask)
                 End If
             Next
 
@@ -233,7 +233,7 @@ Namespace VBClasses
             Dim histogram As New Mat
             Dim bins = task.redCloud.rcList.Count
             Dim ranges = {New Rangef(0, bins + 1)}
-            Dim rectPlus As cv.Rect = RedCloud_Basics.getRectPlus(rc)
+            Dim rectPlus As cv.Rect = XR_Neighbor_DepthRect.getRectPlus(rc)
             CalcHist({task.redCloud.indexMap(rectPlus)}, {0}, emptyMat, histogram, 1, {bins}, ranges)
 
             Dim histArray(bins) As Single
@@ -243,7 +243,7 @@ Namespace VBClasses
             For i = 1 To bins - 1
                 If histArray(i) > 0 AndAlso i < task.redCloud.rcList.Count - 1 Then
                     Dim rcNext = task.redCloud.rcList(i + 1)
-                    dst1(rcNext.rect).SetTo(rcNext.index, rcNext.mask)
+                    dst1(rcNext.rect).SetTo(rcNext.Index, rcNext.mask)
                 End If
             Next
 
@@ -305,6 +305,9 @@ Namespace VBClasses
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
             desc = "Find all the neighbors in depth rect intersection"
         End Sub
+        Public Shared Function getRectPlus(rc As rcData) As cv.Rect
+            Return ValidateRect(New cv.Rect(rc.rect.X - 2, rc.rect.Y - 2, rc.rect.Width + 4, rc.rect.Height + 4))
+        End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
             dst2 = task.redCloud.dst2
@@ -317,8 +320,8 @@ Namespace VBClasses
             End If
 
             Dim rcList = New List(Of rcData)(task.redCloud.rcList)
-            Static rectPlus As cv.Rect = RedCloud_Basics.getRectPlus(task.rcD)
-            If task.heartBeat Then rectPlus = RedCloud_Basics.getRectPlus(task.rcD)
+            Static rectPlus As cv.Rect = XR_Neighbor_DepthRect.getRectPlus(task.rcD)
+            If task.heartBeat Then rectPlus = XR_Neighbor_DepthRect.getRectPlus(task.rcD)
 
             dst1.SetTo(0)
             For Each rc In rcList

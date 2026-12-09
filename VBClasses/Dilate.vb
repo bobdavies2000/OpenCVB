@@ -78,7 +78,7 @@ Namespace VBClasses
 
             If task.rcD Is Nothing Then Exit Sub
             Dim rc = task.rcD
-            Dim rectPlus As cv.Rect = RedCloud_Basics.getRectPlus(rc)
+            Dim rectPlus As cv.Rect = XR_Neighbor_DepthRect.getRectPlus(rc)
 
             dst1.SetTo(0)
             dst1(rc.rect).SetTo(255, rc.mask)

@@ -429,19 +429,19 @@ Namespace VBClasses
 
 
 
-    Public Class XR_OEX_Points_Classifier : Inherits TaskParent
-        Dim basics As New XR_Classifier_Basics_CPP
-        Public Sub New()
-            desc = "OpenCV Example Points_Classifier became Classifier_Basics"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            basics.Run(src)
-            dst2 = basics.dst2
-            dst3 = basics.dst3
-            labels = basics.labels
-            SetTrueText("Click the global DebugCheckBox to get another set of points.", 2)
-        End Sub
-    End Class
+    'Public Class XR_OEX_Points_Classifier : Inherits TaskParent
+    '    Dim basics As New XR_Classifier_Basics_CPP
+    '    Public Sub New()
+    '        desc = "OpenCV Example Points_Classifier became Classifier_Basics"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        basics.Run(src)
+    '        dst2 = basics.dst2
+    '        dst3 = basics.dst3
+    '        labels = basics.labels
+    '        SetTrueText("Click the global DebugCheckBox to get another set of points.", 2)
+    '    End Sub
+    'End Class
 
 
 

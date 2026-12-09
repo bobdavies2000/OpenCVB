@@ -93,7 +93,7 @@ Namespace VBClasses
 
 
     Public Class PlotBar_HistCoreRange : Inherits TaskParent
-        Public redCore As New RedPrep_Core
+        Public prep As New RedPrep_Core
         Public minRange As Single
         Public maxRange As Single
         Public plotHist As New PlotBar_Basics
@@ -106,11 +106,11 @@ Namespace VBClasses
             desc = "Remove outliers from the histogram by finding the single range with no gaps."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            If standalone Then redCore.Run(src)
+            If standalone Then prep.Run(src)
 
             plotHist.minRange = RedPrep_Core.wcMinVal
             plotHist.maxRange = RedPrep_Core.wcMaxVal
-            plotHist.Run(redCore.reduced32f)
+            plotHist.Run(prep.reduced32f)
             Dim histArray = plotHist.histArray
             Dim incr = (RedPrep_Core.wcMaxVal - RedPrep_Core.wcMinVal) / task.gOptions.HistBinBar.Value
             dst2 = plotHist.dst2
@@ -138,7 +138,7 @@ Namespace VBClasses
 
             plotHistNew.minRange = minRange
             plotHistNew.maxRange = maxRange
-            plotHistNew.Run(redCore.reduced32f)
+            plotHistNew.Run(prep.reduced32f)
             dst3 = plotHistNew.dst2
         End Sub
     End Class

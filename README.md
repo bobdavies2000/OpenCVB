@@ -2,8 +2,8 @@
 
 -   There are over 1500 algorithms in various stages of development.
     -   1598 classes will be visible in the user interface
-    -   Total source lines for visible classes: 61982
-    -   XR\_ Reference algorithm count: 892
+    -   Total source lines for visible classes: 61963
+    -   XR\_ Reference algorithm count: 888
     -   Cursor.ai algorithms: 74
     -   Average lines per visible algorithm: 38
     -   Algorithm groups: 194

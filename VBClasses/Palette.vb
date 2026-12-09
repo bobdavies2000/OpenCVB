@@ -446,7 +446,7 @@ Namespace VBClasses
         Public Sub New()
             labels(2) = "ColorMap = " + task.gOptions.Palettes.Text
             If standalone Then
-                Dim cMapDir As New DirectoryInfo(task.homeDir + "opencv/modules/imgproc/doc/pics/colormaps")
+                Dim cMapDir As New DirectoryInfo(task.homeDir + "data/ColorMaps")
                 Dim str = cMapDir.FullName + "/colorscale_" + task.gOptions.Palettes.Text + ".jpg"
                 Dim mapFile As New FileInfo(str)
                 Dim tmp = ImRead(mapFile.FullName)
@@ -566,7 +566,7 @@ Namespace VBClasses
     Public Class Palette_LoadColorMap : Inherits TaskParent
         Public whitebackground As Boolean
         Public colorMap As New Mat
-        Dim cMapDir As New DirectoryInfo(task.homeDir + "opencv/modules/imgproc/doc/pics/colormaps")
+        Dim cMapDir As New DirectoryInfo(task.homeDir + "data/ColorMaps")
         Public Sub New()
             desc = "Apply the different color maps in OpenCV"
         End Sub

@@ -153,14 +153,14 @@ Namespace VBClasses
             reduced32s.ConvertTo(reduced32f, MatType.CV_32F)
 
             ' everything gets slammed between -1000 and 1000.  Good idea? I dunno...
-            dst2 = (reduced32s - wcMinVal) * 254 / (wcMaxVal - wcMinVal)
-            Normalize(dst2, dst2, 255, 0, cv.NormTypes.MinMax)
-            dst2.SetTo(0, task.noDepthMask)
+            dst1 = (reduced32s - wcMinVal) * 254 / (wcMaxVal - wcMinVal)
+            Normalize(dst1, dst1, 255, 0, cv.NormTypes.MinMax)
+            dst1.SetTo(0, task.noDepthMask)
 
             labels(2) = "Using reduction amount = " + CStr(reduction)
 
-            dst2.ConvertTo(dst1, cv.MatType.CV_8U)
-            dst3 = ApplyPal(dst2, 0)
+            dst1.ConvertTo(dst2, cv.MatType.CV_8U)
+            If standaloneTest() Then dst3 = ApplyPal(dst2, 0)
         End Sub
     End Class
 
