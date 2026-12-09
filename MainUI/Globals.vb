@@ -4,13 +4,13 @@ Module GlobalVariables
     Public settings As jsonShared.Settings
     Public cameraNames As New List(Of String)({"Intel(R) RealSense(TM) Depth Camera 435i",
                                                "Intel(R) RealSense(TM) Depth Camera 455",
-                                               "Oak-3D camera",
-                                               "Oak-4D camera",
                                                "Orbbec Gemini 335",
                                                "Orbbec Gemini 335L",
                                                "Orbbec Gemini 336L",
                                                "StereoLabs ZED 2/2i"
                                                })
+    '  "Oak-3D camera",
+    '"Oak-4D camera",
 
     Public Class GdiMonitor
         <DllImport("user32.dll")>

@@ -1,4 +1,4 @@
-**December 9, 2026 – C++ Supprt**
+**December 9, 2026 – C++ Supprt, Oak-D**
 
 -   There are over 1500 algorithms in various stages of development.
     -   1598 classes will be visible in the user interface
@@ -14,6 +14,9 @@
     -   OpenCV C++ is the most time-consuming part of installation.
     -   CPP_Native project is present but unused.
     -   About 200 algorithms were commented out.
+-   Oak-3 and Oak-4 camera support is temporarily dropped as well.
+    -   It was dependent on the C++ OpenCV download.
+    -   RealSense, Orbbec, StereoLabs camera still supported
 
 **December 8, 2026 – Neighbors, RedColor, RedData**
 
