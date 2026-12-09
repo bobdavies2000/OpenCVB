@@ -382,9 +382,10 @@ Namespace VBClasses
                     strout += "Number of contours = " + CStr(contoursEx.Count) + vbCrLf
                 End If
 
-                strout += "depthAvg = " + depthAvg.ToString(fmt2) + "m" + vbCrLf
-                strout += "depthMax = " + depthMax.ToString(fmt2) + "m" + vbCrLf
-                strout += "depthMin = " + depthMin.ToString(fmt2) + "m" + vbCrLf
+                strout += "depthMin/Avg/Max = " + depthMin.ToString(fmt2) + "/"
+                strout += depthAvg.ToString(fmt2) + "/" + depthMax.ToString(fmt2) + vbCrLf
+                strout += "grayMin/Avg/Max = " + grayMin.ToString(fmt2) + "/"
+                strout += grayAvg.ToString(fmt2) + "/" + grayMax.ToString(fmt2) + vbCrLf
                 strout += "MaxDist = " + CStr(maxDist.X) + ", " + CStr(maxDist.Y) + vbCrLf
                 strout += "MaxDStable = " + CStr(maxDStable.X) + ", " + CStr(maxDStable.Y) + vbCrLf
                 strout += "NabeList.count = " + CStr(nabeList.Count) + vbCrLf

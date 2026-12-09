@@ -3,6 +3,8 @@ Namespace VBClasses
     Public Class PlotMouse_Basics : Inherits TaskParent
         Public plotHist As New PlotBar_Basics
         Public histogram As New Mat
+        Public useDepthData As Boolean = True
+        Public mask As New cv.Mat
         Public Sub New()
             plotHist.removeZeroEntry = False
             plotHist.createHistogram = True
@@ -28,7 +30,7 @@ Namespace VBClasses
             End If
             dst3 = task.color.Clone
 
-            plotHist.maxRange = task.MaxZmeters
+            If useDepthData Then plotHist.maxRange = task.MaxZmeters
             plotHist.Run(src)
             dst2 = plotHist.dst2
 
@@ -37,7 +39,6 @@ Namespace VBClasses
             Dim minRange = (plotHist.ranges(0).End - plotHist.ranges(0).Start) * histIndex / task.histogramBins
             Dim maxRange = (plotHist.ranges(0).End - plotHist.ranges(0).Start) * (histIndex + 1) / task.histogramBins
             Dim bpRanges = New Rangef() {New Rangef(minRange, maxRange)}
-            Dim mask As New cv.Mat
             CalcBackProject({src}, {0}, plotHist.histogram, mask, bpRanges)
             mask.ConvertTo(mask, MatType.CV_8U)
 

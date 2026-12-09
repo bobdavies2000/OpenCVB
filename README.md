@@ -1,4 +1,4 @@
-**December 7, 2026 – Neighbors, RedColor,**
+**December 7, 2026 – Neighbors, RedColor, RedData**
 
 -   There are over 1700 algorithms in various stages of development.
     -   1769 classes will be visible in the user interface
@@ -13,9 +13,13 @@
     -   Neighbor_Basics processes a single RedColor cell.
     -   Neighbor_UpdateAll adds a neighbor list to each cell’s infor.
     -   Using the predefined color maps produces too many similar shades.
--   RedColor_Basics now includes the contour outline for each cell.
+-   RedColor_Basics now creates a contour outline for each cell in dst1.
     -   Thin lines are actual edges while thicker lines are caused by shading.
--   .
+-   More features are available in rcData for each cell.
+    -   The grayscale average, min, and max are computed for each cell.
+    -   RedC_Data updates the cell’s age and maxDStable.
+        -   MaxDStable is a maxDist variable that remains in the cell.
+    -   RedC_Data also maintains the neighbor list for each cell.
 
 ![](media/9051eb276458c6eaedc19276cf6dcbba.gif)
 

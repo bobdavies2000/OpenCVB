@@ -453,4 +453,39 @@ Namespace VBClasses
             lastFrame = dst3.Clone
         End Sub
     End Class
+
+
+
+
+
+    Public Class Color8U_GrayHist : Inherits TaskParent
+        Dim hist As New PlotMouse_Basics
+        Public Sub New()
+            hist.useDepthData = False
+            hist.plotHist.maxRange = 255
+            task.gOptions.HistBinBar.Value = 30
+            dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
+            desc = "Identify the average gray levels in the RedC cells."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            For Each rc In task.redC.rcList
+                dst0(rc.rect).SetTo(rc.grayAvg, rc.mask)
+            Next
+
+            hist.Run(dst0)
+            dst2 = hist.dst2
+            labels(2) = hist.labels(2)
+
+            dst3 = hist.dst3
+            labels(3) = hist.labels(3)
+
+            If task.gOptions.DebugCheckBox.Checked Then
+                dst1.SetTo(0)
+                task.gOptions.DebugCheckBox.Checked = False
+            End If
+            ' If heartbeatLTX() Then dst1.SetTo(0)
+            dst1.SetTo(255, hist.mask)
+        End Sub
+    End Class
 End Namespace

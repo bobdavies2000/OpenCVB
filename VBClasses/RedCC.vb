@@ -21,19 +21,19 @@ Namespace VBClasses
 
 
     Public Class XR_RedCC_Basics : Inherits TaskParent
-        Dim redNoDepth As New RedC_NoDepth1
+        Dim redNoDepth As New RedC_NoDepth
         Dim redCloud As New RedCloud_Basics
         Public rcList As New List(Of rcData)
         Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
             dst1 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
-            desc = "Combine the RedC_NoDepth1 with the RedCloud_Basics output."
+            desc = "Combine the RedC_NoDepth with the RedCloud_Basics output."
         End Sub
         Public Shared Function rcFinder(myList As List(Of rcData), id As Integer) As rcData
             If id = 0 Then Return Nothing
             For Each rc In myList
-                If rc.ID = id Then Return myList(rc.index)
+                If rc.ID = id Then Return myList(rc.Index)
             Next
             Return Nothing
         End Function
@@ -65,7 +65,7 @@ Namespace VBClasses
                 Dim index = sortList.Values.IndexOf(rc)
                 For i = index + 1 To sortList.Count - 1
                     If sortList.Values(i).depthMin = 0 Then Continue For
-                    If rc.depthMin = sortList.Values(i).depthMin Then sortList.Values(i).index = -1
+                    If rc.depthMin = sortList.Values(i).depthMin Then sortList.Values(i).Index = -1
                 Next
             Next
 
@@ -77,11 +77,11 @@ Namespace VBClasses
             Dim tmp = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
             Dim tmpList As New List(Of rcData)
             For Each rc In rcSorted
-                If rc.index < 0 Then Continue For
+                If rc.Index < 0 Then Continue For
                 Dim index = rcSorted.IndexOf(rc)
                 For i = index + 1 To rcSorted.Count - 1
                     Dim rcNext = rcSorted(i)
-                    If rcNext.index < 0 Then Continue For
+                    If rcNext.Index < 0 Then Continue For
                     If rc.ID = rcNext.ID Then
                         Dim ID = rc.ID
                         Dim rect = rc.rect.Union(rcNext.rect)
@@ -89,7 +89,7 @@ Namespace VBClasses
                         rc.mask.CopyTo(tmp(rc.rect))
                         rcNext.mask.CopyTo(tmp(rcNext.rect))
                         rc = New rcData(tmp(rect), rect, 255) With {.ID = ID}
-                        rcSorted(i).index = -1
+                        rcSorted(i).Index = -1
                     End If
                 Next
                 tmpList.Add(rc)
@@ -99,7 +99,7 @@ Namespace VBClasses
             rcList.Add(New rcData)
             For Each rc In tmpList
                 rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                rc.index = rcList.Count
+                rc.Index = rcList.Count
                 rcList.Add(rc)
                 IDMap(rc.rect).SetTo(rc.ID, rc.mask)
             Next
@@ -123,18 +123,18 @@ Namespace VBClasses
 
 
     Public Class XR_RedCC_BasicsOld : Inherits TaskParent
-        Dim redNoDepth As New RedC_NoDepth1
+        Dim redNoDepth As New RedC_NoDepth
         Dim redCloud As New RedCloud_Basics
         Public rcList As New List(Of rcData)
         Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
-            desc = "Combine the RedC_NoDepth1 with the RedCloud_Basics output."
+            desc = "Combine the RedC_NoDepth with the RedCloud_Basics output."
         End Sub
         Public Shared Function rcFinder(myList As List(Of rcData), id As Integer) As rcData
             If id = 0 Then Return Nothing
             For Each rc In myList
-                If rc.ID = id Then Return myList(rc.index)
+                If rc.ID = id Then Return myList(rc.Index)
             Next
             Return Nothing
         End Function
@@ -157,17 +157,17 @@ Namespace VBClasses
             Dim rcSorted As New List(Of rcData)(sortList.Values)
             For Each rc In sortList.Values
                 rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                rc.index = rcSorted.Count
+                rc.Index = rcSorted.Count
                 rcSorted.Add(rc)
             Next
 
             Dim tmp = New cv.Mat(dst2.Size, cv.MatType.CV_8U)
             Dim tmpList As New List(Of rcData)
             For Each rc In rcSorted
-                If rc.index < 0 Then Continue For
-                For i = rc.index + 1 To rcSorted.Count - 1
+                If rc.Index < 0 Then Continue For
+                For i = rc.Index + 1 To rcSorted.Count - 1
                     Dim rcNext = rcSorted(i)
-                    If rcNext.index < 0 Then Continue For
+                    If rcNext.Index < 0 Then Continue For
                     If rc.ID = rcNext.ID Then
                         Dim ID = rc.ID
                         Dim rect = rc.rect.Union(rcNext.rect)
@@ -175,7 +175,7 @@ Namespace VBClasses
                         rc.mask.CopyTo(tmp(rc.rect))
                         rcNext.mask.CopyTo(tmp(rcNext.rect))
                         rc = New rcData(tmp(rect), rect, 255) With {.ID = ID}
-                        rcSorted(i).index = -1
+                        rcSorted(i).Index = -1
                     End If
                 Next
                 tmpList.Add(rc)
@@ -191,8 +191,8 @@ Namespace VBClasses
             rcList.Add(New rcData)
             IDMap.SetTo(0)
             For Each rc In sortList.Values
-                If rc.index < 0 Then Continue For
-                rc.index = rcList.Count
+                If rc.Index < 0 Then Continue For
+                rc.Index = rcList.Count
                 rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rcList.Add(rc)
                 IDMap(rc.rect).SetTo(rc.ID, rc.mask)
@@ -206,7 +206,7 @@ Namespace VBClasses
                 If rc.ID = 0 Then Continue For
                 If rc.depthAvg > 0 Then
                     SetTrueText(rc.depthMin.ToString(fmt3) + "m", rc.maxDStable, 2)
-                    If rc.index = 1 Then Rectangle(dst2, rc.rect, black, task.lineWidth)
+                    If rc.Index = 1 Then Rectangle(dst2, rc.rect, black, task.lineWidth)
                     ' Debug.WriteLine(CStr(rc.index) + ": " + rc.depthMin.ToString(fmt3))
                 End If
             Next
@@ -221,14 +221,14 @@ Namespace VBClasses
 
 
     Public Class RedCC_Simple : Inherits TaskParent
-        Dim redNoDepth As New RedC_NoDepth1
+        Dim redNoDepth As New RedC_NoDepth
         Dim redCloud As New RedCloud_Basics
         Public rcList As New List(Of rcData)
         Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
             dst1 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
-            desc = "Combine the RedC_NoDepth1 with the RedCloud_Basics output."
+            desc = "Combine the RedC_NoDepth with the RedCloud_Basics output."
         End Sub
         Public Shared Function rcFinder(myList As List(Of rcData), id As Integer) As rcData
             If id = 0 Then Return Nothing

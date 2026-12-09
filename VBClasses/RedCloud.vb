@@ -69,7 +69,7 @@ Namespace VBClasses
 
 
     Public Class RedCloud_BasicsOld : Inherits TaskParent
-        Dim redC As New RedC_BasicsMerge
+        Dim redC As New XR_RedC_BasicsMerge
         Public rcList As New List(Of rcData)
         Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public prepEdges As New RedPrep_Basics
@@ -1394,4 +1394,93 @@ Namespace VBClasses
             labels(3) = redC.labels(2)
         End Sub
     End Class
+
+
+
+
+
+    Public Class RedC_ViewLeft : Inherits TaskParent
+        Dim redC As New RedC_Basics
+        Dim color8U As New Color8U_Basics
+        Public Sub New()
+            dst2 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+            desc = "Create a cell map for the left camera image"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If src.Channels = 1 Then color8U.Run(src) Else color8U.Run(task.leftView)
+            redC.Run(color8U.dst2)
+            dst2.SetTo(0)
+            For Each rc In redC.rcList
+                dst2(rc.rect).SetTo(rc.grayAvg, rc.mask)
+            Next
+            labels(2) = redC.labels(2)
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class RedC_ViewRight : Inherits TaskParent
+        Dim redC As New RedC_Basics
+        Dim color8U As New Color8U_Basics
+        Public Sub New()
+            dst2 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+            desc = "Create a cell map for the right camera image"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If src.Channels = 1 Then color8U.Run(src) Else color8U.Run(task.rightView)
+            redC.Run(color8U.dst2)
+            dst2.SetTo(0)
+            For Each rc In redC.rcList
+                dst2(rc.rect).SetTo(rc.grayAvg, rc.mask)
+            Next
+            labels(2) = redC.labels(2)
+        End Sub
+    End Class
+
+
+
+
+    Public Class RedC_ViewLR : Inherits TaskParent
+        Dim redLeft As New RedC_ViewLeft
+        Dim redRight As New RedC_ViewRight
+        Public Sub New()
+            desc = "Display both the left view cells and right view cells"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            redLeft.Run(emptyMat)
+            dst2 = redLeft.dst2
+            labels(2) = "Left View: " + redLeft.labels(2)
+
+            redRight.Run(emptyMat)
+            dst3 = redRight.dst2
+            labels(3) = "Right View: " + redRight.labels(2)
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class RedC_EdgesLR : Inherits TaskParent
+        Dim edgesLR As New Edge_LeftRight
+        Dim redLeft As New RedC_ViewLeft
+        Dim redRight As New RedC_ViewRight
+        Public Sub New()
+            desc = "Get the cells for the EdgesLR images."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            edgesLR.Run(emptyMat)
+
+            redLeft.Run(edgesLR.dst2)
+            dst2 = redLeft.dst2
+            labels(2) = "Left View" + redLeft.labels(2)
+
+            redRight.Run(edgesLR.dst3)
+            dst3 = redRight.dst2
+            labels(3) = "Right View: " + redRight.labels(2)
+        End Sub
+    End Class
+
 End Namespace
