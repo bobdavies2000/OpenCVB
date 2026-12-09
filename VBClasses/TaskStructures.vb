@@ -1,6 +1,14 @@
-﻿Imports OpenCvSharp.Cv2 : Imports cv = OpenCvSharp
+﻿Imports System.Runtime.InteropServices
+Imports OpenCvSharp.Cv2 : Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Module Structures
+
+        <DllImport("gdi32.dll")>
+        Public Function BitBlt(ByVal hdc As IntPtr, ByVal nXDest As Integer, ByVal nYDest As Integer, ByVal nWidth As Integer, ByVal nHeight As Integer,
+                                ByVal hdcSrc As IntPtr, ByVal nXSrc As Integer, ByVal nYSrc As Integer, ByVal dwRop As CopyPixelOperation) As Boolean
+        End Function
+
+        Public Const histDelta = 0.00001
         Public Class compareAllowIdenticalDoubleInverted : Implements IComparer(Of Double)
             Public Function Compare(ByVal a As Double, ByVal b As Double) As Integer Implements IComparer(Of Double).Compare
                 ' why have compare for just unequal?  So we can get duplicates.  Nothing below returns a zero (equal)

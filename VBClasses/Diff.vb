@@ -45,27 +45,27 @@ Namespace VBClasses
 
 
 
-    Public Class Diff_UnstableDepthAndColor : Inherits TaskParent
-        Public diff As New Diff_Basics
-        Public depth As New XR_Depth_NotMissing
-        Public Sub New()
-            labels = {"", "", "Stable depth and color", "Unstable depth/color mask"}
-            desc = "Build a mask for any pixels that have either unstable depth or color"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            diff.Run(src)
-            Dim unstableGray = diff.dst2.Clone()
-            depth.Run(task.depthRGB)
-            Dim unstableDepth As Mat
-            Dim mask As Mat
-            unstableDepth = Not depth.dst3
-            If unstableGray.Channels() = 3 Then CvtColor(unstableGray, unstableGray, ColorConversionCodes.BGR2GRAY)
-            mask = unstableGray Or unstableDepth
-            dst2 = src.Clone()
-            dst2.SetTo(0, mask)
-            dst3 = mask
-        End Sub
-    End Class
+    'Public Class Diff_UnstableDepthAndColor : Inherits TaskParent
+    '    Public diff As New Diff_Basics
+    '    Public depth As New XR_Depth_NotMissing
+    '    Public Sub New()
+    '        labels = {"", "", "Stable depth and color", "Unstable depth/color mask"}
+    '        desc = "Build a mask for any pixels that have either unstable depth or color"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        diff.Run(src)
+    '        Dim unstableGray = diff.dst2.Clone()
+    '        depth.Run(task.depthRGB)
+    '        Dim unstableDepth As Mat
+    '        Dim mask As Mat
+    '        unstableDepth = Not depth.dst3
+    '        If unstableGray.Channels() = 3 Then CvtColor(unstableGray, unstableGray, ColorConversionCodes.BGR2GRAY)
+    '        mask = unstableGray Or unstableDepth
+    '        dst2 = src.Clone()
+    '        dst2.SetTo(0, mask)
+    '        dst3 = mask
+    '    End Sub
+    'End Class
 
 
 

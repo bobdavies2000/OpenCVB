@@ -388,15 +388,15 @@ Namespace VBClasses
 
     Public Class XR_HistValley_EdgeDraw : Inherits TaskParent
         Dim valley As New HistValley_FromPeaks
-        Dim edgeline As New EdgeLine_Basics
+        Dim edges As New Edge_Basics
         Public Sub New()
             labels(3) = "Color image overlaid with edge lines."
             desc = "Remove edge color in RGB before HistValley_FromPeaks"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            edgeline.Run(task.gray)
+            edges.Run(task.gray)
             dst3 = src
-            dst3.SetTo(Scalar.Black, edgeline.dst2)
+            dst3.SetTo(Scalar.Black, edges.dst2)
 
             valley.Run(dst3)
             dst2 = valley.dst2
@@ -411,50 +411,50 @@ Namespace VBClasses
 
 
 
-    Public Class XR_HistValley_Simple : Inherits TaskParent
-        Dim trends As New SLR_Trends
-        Public depthRegions As New List(Of Integer)
-        Dim kalman As New Kalman_Basics
-        Public Sub New()
-            desc = "Identify ranges by marking the depth histogram entries from valley to valley"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            trends.Run(src)
-            If trends.resultingValues.Count = 0 Then Exit Sub
+    'Public Class XR_HistValley_Simple : Inherits TaskParent
+    '    Dim trends As New SLR_Trends
+    '    Public depthRegions As New List(Of Integer)
+    '    Dim kalman As New Kalman_Basics
+    '    Public Sub New()
+    '        desc = "Identify ranges by marking the depth histogram entries from valley to valley"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        trends.Run(src)
+    '        If trends.resultingValues.Count = 0 Then Exit Sub
 
-            If kalman.kInput.Length <> task.histogramBins Then ReDim kalman.kInput(task.histogramBins - 1)
-            kalman.kInput = trends.resultingValues.ToArray
-            kalman.Run(emptyMat)
+    '        If kalman.kInput.Length <> task.histogramBins Then ReDim kalman.kInput(task.histogramBins - 1)
+    '        kalman.kInput = trends.resultingValues.ToArray
+    '        kalman.Run(emptyMat)
 
-            dst2.SetTo(Scalar.Black)
-            Dim barWidth As Single = dst2.Width / trends.resultingValues.Count
-            Dim colorIndex As Integer
-            Dim color = task.scalarColors(colorIndex Mod 256)
-            Dim vals() = {-1, -1, -1}
-            For i = 0 To kalman.kOutput.Length - 1
-                Dim h = dst2.Height - kalman.kOutput(i)
-                vals(0) = vals(1)
-                vals(1) = vals(2)
-                vals(2) = h
-                If vals(0) >= 0 Then
-                    If vals(0) > vals(1) And vals(2) > vals(1) Then
-                        colorIndex += 1
-                        color = task.scalarColors(colorIndex Mod 256)
-                    End If
-                End If
-                Rectangle(dst2, New cv.Rect(i * barWidth, dst2.Height - h, barWidth, h), color, -1)
-                depthRegions.Add(colorIndex)
-            Next
+    '        dst2.SetTo(Scalar.Black)
+    '        Dim barWidth As Single = dst2.Width / trends.resultingValues.Count
+    '        Dim colorIndex As Integer
+    '        Dim color = task.scalarColors(colorIndex Mod 256)
+    '        Dim vals() = {-1, -1, -1}
+    '        For i = 0 To kalman.kOutput.Length - 1
+    '            Dim h = dst2.Height - kalman.kOutput(i)
+    '            vals(0) = vals(1)
+    '            vals(1) = vals(2)
+    '            vals(2) = h
+    '            If vals(0) >= 0 Then
+    '                If vals(0) > vals(1) And vals(2) > vals(1) Then
+    '                    colorIndex += 1
+    '                    color = task.scalarColors(colorIndex Mod 256)
+    '                End If
+    '            End If
+    '            Rectangle(dst2, New cv.Rect(i * barWidth, dst2.Height - h, barWidth, h), color, -1)
+    '            depthRegions.Add(colorIndex)
+    '        Next
 
-            Dim lastPoint As cv.Point = trends.resultingPoints(0)
-            For i = 1 To trends.resultingPoints.Count - 1
-                Dim p1 = trends.resultingPoints(i)
-                Line(dst2, lastPoint, p1, Scalar.Yellow, task.lineWidth, task.lineType)
-                lastPoint = p1
-            Next
-            labels(2) = "Depth regions between 0 and " + CStr(CInt(task.MaxZmeters + 1)) + " meters"
-        End Sub
-    End Class
+    '        Dim lastPoint As cv.Point = trends.resultingPoints(0)
+    '        For i = 1 To trends.resultingPoints.Count - 1
+    '            Dim p1 = trends.resultingPoints(i)
+    '            Line(dst2, lastPoint, p1, Scalar.Yellow, task.lineWidth, task.lineType)
+    '            lastPoint = p1
+    '        Next
+    '        labels(2) = "Depth regions between 0 and " + CStr(CInt(task.MaxZmeters + 1)) + " meters"
+    '    End Sub
+    'End Class
 
 
 

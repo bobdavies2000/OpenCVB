@@ -478,15 +478,15 @@ Namespace VBClasses
 
 
     Public Class XR_FeatureLess_Contours : Inherits TaskParent
-        Dim edgeline As New EdgeLine_Basics
+        Dim edges As New Edge_Basics
         Dim contours As New Contour_Finder
         Public Sub New()
             desc = "Use Contour_Finder to get the contour data for the top contours by size."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            If src.Channels = 1 Then edgeline.Run(src) Else edgeline.Run(task.gray)
+            If src.Channels = 1 Then edges.Run(src) Else edges.Run(task.gray)
             If src.Type <> MatType.CV_8U Then
-                contours.Run(edgeline.dst2)
+                contours.Run(edges.dst2)
                 dst2 = contours.dst2
                 labels = contours.labels
             Else
@@ -524,21 +524,21 @@ Namespace VBClasses
 
 
 
-    Public Class XR_FeatureLess_UniquePixels : Inherits TaskParent
-        Dim fless As New Hough_FeatureLessTopX
-        Dim sort As New Sort_1Channel
-        Public Sub New()
-            If standalone Then OptionParent.FindSlider("Threshold for sort input").Value = 0
-            labels = {"", "Gray scale input to sort/remove dups", "Unique pixels", ""}
-            desc = "Find the unique gray pixels for the featureless regions"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            fless.Run(task.gray)
-            dst2 = fless.dst2
-            sort.Run(dst2)
-            dst3 = sort.dst3
-        End Sub
-    End Class
+    'Public Class XR_FeatureLess_UniquePixels : Inherits TaskParent
+    '    Dim fless As New Hough_FeatureLessTopX
+    '    Dim sort As New Sort_1Channel
+    '    Public Sub New()
+    '        If standalone Then OptionParent.FindSlider("Threshold for sort input").Value = 0
+    '        labels = {"", "Gray scale input to sort/remove dups", "Unique pixels", ""}
+    '        desc = "Find the unique gray pixels for the featureless regions"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        fless.Run(task.gray)
+    '        dst2 = fless.dst2
+    '        sort.Run(dst2)
+    '        dst3 = sort.dst3
+    '    End Sub
+    'End Class
 
 
 
@@ -546,38 +546,38 @@ Namespace VBClasses
 
 
 
-    Public Class XR_FeatureLess_Unique3Pixels : Inherits TaskParent
-        Dim fLessTopX As New Hough_FeatureLessTopX
-        Dim sort3 As New Sort_3Channel
-        Public Sub New()
-            desc = "Find the unique 3-channel pixels for the featureless regions"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            fLessTopX.Run(src)
-            CvtColor(fLessTopX.dst2, dst2, ColorConversionCodes.BGR2GRAY)
+    'Public Class XR_FeatureLess_Unique3Pixels : Inherits TaskParent
+    '    Dim fLessTopX As New Hough_FeatureLessTopX
+    '    Dim sort3 As New Sort_3Channel
+    '    Public Sub New()
+    '        desc = "Find the unique 3-channel pixels for the featureless regions"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        fLessTopX.Run(src)
+    '        CvtColor(fLessTopX.dst2, dst2, ColorConversionCodes.BGR2GRAY)
 
-            sort3.Run(fLessTopX.dst2)
-            dst3 = sort3.dst2
-        End Sub
-    End Class
-
-
+    '        sort3.Run(fLessTopX.dst2)
+    '        dst3 = sort3.dst2
+    '    End Sub
+    'End Class
 
 
 
 
-    Public Class XR_FeatureLess_Histogram : Inherits TaskParent
-        Dim backP As New XR_BackProject_FeatureLess
-        Public Sub New()
-            desc = "Create a histogram of the featureless regions"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            backP.Run(src)
-            dst2 = backP.dst2
-            dst3 = backP.dst3
-            labels = backP.labels
-        End Sub
-    End Class
+
+
+    'Public Class XR_FeatureLess_Histogram : Inherits TaskParent
+    '    Dim backP As New XR_BackProject_FeatureLess
+    '    Public Sub New()
+    '        desc = "Create a histogram of the featureless regions"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        backP.Run(src)
+    '        dst2 = backP.dst2
+    '        dst3 = backP.dst3
+    '        labels = backP.labels
+    '    End Sub
+    'End Class
 
 
 

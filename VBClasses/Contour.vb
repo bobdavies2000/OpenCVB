@@ -59,7 +59,7 @@ Namespace VBClasses
         Public tourList As New List(Of cv.Point())
         Public areaList As New List(Of Integer) ' cv.Point counts for each contour in tourList above.
         Public options As New Options_Contours
-        Dim edgeline As New EdgeLine_Basics
+        Dim edges As New Edge_Basics
         Public Sub New()
             dst0 = New Mat(dst3.Size, MatType.CV_8U, 0)
             OptionParent.findRadio("FloodFill").Checked = True
@@ -69,8 +69,8 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
 
-            edgeline.Run(task.gray)
-            dst3 = edgeline.dst2
+            edges.Run(task.gray)
+            dst3 = edges.dst2
 
             Dim allContours As cv.Point()() = Nothing
             Dim mode = options.options2.ApproximationMode
@@ -111,45 +111,45 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Contour_Features : Inherits TaskParent
-        Dim contours As New XR_Contour_Finder
-        Dim feat As New Feature_Bricks
-        Public Sub New()
-            labels(3) = "Each of the feature points with their correlation coefficien"
-            desc = "Show contours and features"
-        End Sub
-        Public Shared Function getCorrelation(lrect As cv.Rect) As Single
-            Dim correlationMat As New Mat
-            Dim rRect As cv.Rect
-            Dim depth = Mean(task.pcSplit(2)(lrect), task.depthmask(lrect))
-            If depth = 0 Then Return 0 ' no correlation if there is no depth...
-            rRect = lrect
-            rRect.X -= task.calibData.baseline * task.calibData.leftIntrinsics.fx / depth.Val0
-            If rRect.X < 0 Or rRect.X + rRect.Width >= task.color.Width Then
-                Return 0 ' no correlation if there is no depth...
-            End If
+    'Public Class XR_Contour_Features : Inherits TaskParent
+    '    Dim contours As New XR_Contour_Finder
+    '    Dim feat As New Feature_Bricks
+    '    Public Sub New()
+    '        labels(3) = "Each of the feature points with their correlation coefficien"
+    '        desc = "Show contours and features"
+    '    End Sub
+    '    Public Shared Function getCorrelation(lrect As cv.Rect) As Single
+    '        Dim correlationMat As New Mat
+    '        Dim rRect As cv.Rect
+    '        Dim depth = Mean(task.pcSplit(2)(lrect), task.depthmask(lrect))
+    '        If depth = 0 Then Return 0 ' no correlation if there is no depth...
+    '        rRect = lrect
+    '        rRect.X -= task.calibData.baseline * task.calibData.leftIntrinsics.fx / depth.Val0
+    '        If rRect.X < 0 Or rRect.X + rRect.Width >= task.color.Width Then
+    '            Return 0 ' no correlation if there is no depth...
+    '        End If
 
-            MatchTemplate(task.leftView(lrect), task.rightView(rRect), correlationMat, TemplateMatchModes.CCoeffNormed)
-            Return correlationMat.Get(Of Single)(0, 0)
-        End Function
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            feat.Run(task.gray)
+    '        MatchTemplate(task.leftView(lrect), task.rightView(rRect), correlationMat, TemplateMatchModes.CCoeffNormed)
+    '        Return correlationMat.Get(Of Single)(0, 0)
+    '    End Function
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        feat.Run(task.gray)
 
-            contours.Run(src)
-            dst2 = contours.dst2
+    '        contours.Run(src)
+    '        dst2 = contours.dst2
 
-            dst3.SetTo(0)
-            For Each pt In feat.ptList
-                Circle(dst2, pt, task.DotSize, task.highlight, -1, task.lineType)
-                Circle(dst3, pt, task.DotSize, task.highlight, -1, task.lineType)
-                Dim rect = task.gridRects(task.gridMap.Get(Of Integer)(pt.Y, pt.X))
-                Dim correlation = getCorrelation(rect)
-                SetTrueText(correlation.ToString(fmt1), pt, 3)
-            Next
-            labels(2) = "There are " + CStr(contours.rcList.Count) + " contours and " +
-                        CStr(feat.ptList.Count) + " features."
-        End Sub
-    End Class
+    '        dst3.SetTo(0)
+    '        For Each pt In feat.ptList
+    '            Circle(dst2, pt, task.DotSize, task.highlight, -1, task.lineType)
+    '            Circle(dst3, pt, task.DotSize, task.highlight, -1, task.lineType)
+    '            Dim rect = task.gridRects(task.gridMap.Get(Of Integer)(pt.Y, pt.X))
+    '            Dim correlation = getCorrelation(rect)
+    '            SetTrueText(correlation.ToString(fmt1), pt, 3)
+    '        Next
+    '        labels(2) = "There are " + CStr(contours.rcList.Count) + " contours and " +
+    '                    CStr(feat.ptList.Count) + " features."
+    '    End Sub
+    'End Class
 
 
 
@@ -179,32 +179,32 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Contour_Delaunay : Inherits TaskParent
-        Dim delaunay As New Delaunay_Basics
-        Dim contours As New XR_Contour_Finder
-        Public Sub New()
-            desc = "Use Delaunay to track maxDist cv.Point."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            contours.Run(src)
-            dst3 = contours.dst2
-            labels(3) = contours.labels(2)
+    'Public Class XR_Contour_Delaunay : Inherits TaskParent
+    '    Dim delaunay As New Delaunay_Basics
+    '    Dim contours As New XR_Contour_Finder
+    '    Public Sub New()
+    '        desc = "Use Delaunay to track maxDist cv.Point."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        contours.Run(src)
+    '        dst3 = contours.dst2
+    '        labels(3) = contours.labels(2)
 
-            delaunay.ptList.Clear()
-            Dim maxList As New List(Of Point2f)
-            For Each contour In contours.rcList
-                maxList.Add(Distance_Basics.GetMaxDist(contour.mask, contour.rect))
-                delaunay.ptList.Add(Distance_Basics.GetMaxDist(contour.mask, contour.rect))
-            Next
+    '        delaunay.ptList.Clear()
+    '        Dim maxList As New List(Of Point2f)
+    '        For Each contour In contours.rcList
+    '            maxList.Add(Distance_Basics.GetMaxDist(contour.mask, contour.rect))
+    '            delaunay.ptList.Add(Distance_Basics.GetMaxDist(contour.mask, contour.rect))
+    '        Next
 
-            delaunay.Run(emptyMat)
-            dst2 = delaunay.dst2.Clone
+    '        delaunay.Run(emptyMat)
+    '        dst2 = delaunay.dst2.Clone
 
-            For Each pt In maxList
-                Circle(dst2, pt, task.DotSize, task.highlight, -1, task.lineType)
-            Next
-        End Sub
-    End Class
+    '        For Each pt In maxList
+    '            Circle(dst2, pt, task.DotSize, task.highlight, -1, task.lineType)
+    '        Next
+    '    End Sub
+    'End Class
 
 
 
@@ -657,74 +657,74 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Contour_EdgePoints : Inherits TaskParent
-        Dim plot As New PlotTime_Single
-        Dim rangeVal As Integer = 3
-        Dim contours As New XR_Contour_Finder
-        Public Sub New()
-            If task.lines Is Nothing Then task.lines = New Line_Basics
-            plot.useFixedRange = True
-            plot.max = rangeVal
-            plot.min = -rangeVal
-            task.gOptions.DebugSlider.Value = 50
-            dst1 = New Mat(dst1.Size, MatType.CV_32F, 0)
-            desc = "Find the edge points for each contour rect"
-        End Sub
-        Public Shared Function EdgePointOffset(ptIn As cv.Point, offset As Integer) As cv.Point
-            Dim pt = New cv.Point(ptIn.X, ptIn.Y)
-            If pt.X = 0 Then pt.X += offset
-            If pt.Y = 0 Then pt.Y += offset
-            If pt.X = 0 Then pt.X += offset
-            If pt.Y = 0 Then pt.Y += offset
-            If pt.X = task.workRes.Width - 1 Then pt.X -= offset
-            If pt.Y = task.workRes.Height - 1 Then pt.Y -= offset
-            If pt.X = task.workRes.Width - 1 Then pt.X -= offset
-            If pt.Y = task.workRes.Height - 1 Then pt.Y -= offset
-            Return pt
-        End Function
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            contours.Run(src)
-            dst0 = dst1.Clone
-            dst2 = task.lines.dst3
-            labels(2) = task.lines.labels(2)
+    'Public Class XR_Contour_EdgePoints : Inherits TaskParent
+    '    Dim plot As New PlotTime_Single
+    '    Dim rangeVal As Integer = 3
+    '    Dim contours As New XR_Contour_Finder
+    '    Public Sub New()
+    '        If task.lines Is Nothing Then task.lines = New Line_Basics
+    '        plot.useFixedRange = True
+    '        plot.max = rangeVal
+    '        plot.min = -rangeVal
+    '        task.gOptions.DebugSlider.Value = 50
+    '        dst1 = New Mat(dst1.Size, MatType.CV_32F, 0)
+    '        desc = "Find the edge points for each contour rect"
+    '    End Sub
+    '    Public Shared Function EdgePointOffset(ptIn As cv.Point, offset As Integer) As cv.Point
+    '        Dim pt = New cv.Point(ptIn.X, ptIn.Y)
+    '        If pt.X = 0 Then pt.X += offset
+    '        If pt.Y = 0 Then pt.Y += offset
+    '        If pt.X = 0 Then pt.X += offset
+    '        If pt.Y = 0 Then pt.Y += offset
+    '        If pt.X = task.workRes.Width - 1 Then pt.X -= offset
+    '        If pt.Y = task.workRes.Height - 1 Then pt.Y -= offset
+    '        If pt.X = task.workRes.Width - 1 Then pt.X -= offset
+    '        If pt.Y = task.workRes.Height - 1 Then pt.Y -= offset
+    '        Return pt
+    '    End Function
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        contours.Run(src)
+    '        dst0 = dst1.Clone
+    '        dst2 = task.lines.dst3
+    '        labels(2) = task.lines.labels(2)
 
-            Dim ptList As New List(Of cv.Point)
-            dst1.SetTo(0)
-            Dim maxLines = 3 ' task.gOptions.DebugSlider.Value * 2
-            For Each contour In contours.rcList
-                Dim index = contours.rcList.IndexOf(contour)
-                If index < 3 Then Continue For
-                ptList.Add(New cv.Point(0, contour.rect.Y))
-                ptList.Add(New cv.Point(contour.rect.X, 0))
+    '        Dim ptList As New List(Of cv.Point)
+    '        dst1.SetTo(0)
+    '        Dim maxLines = 3 ' task.gOptions.DebugSlider.Value * 2
+    '        For Each contour In contours.rcList
+    '            Dim index = contours.rcList.IndexOf(contour)
+    '            If index < 3 Then Continue For
+    '            ptList.Add(New cv.Point(0, contour.rect.Y))
+    '            ptList.Add(New cv.Point(contour.rect.X, 0))
 
-                Dim ptIndex = ptList.Count - 1
-                For i = 0 To 1
-                    Dim pt = ptList(ptIndex - i)
-                    dst1.Set(Of Single)(pt.Y, pt.X, index + 1)
-                    Circle(dst2, pt, task.DotSize, task.highlight, -1, task.lineType)
-                Next
-                If ptList.Count >= maxLines Then Exit For
-            Next
+    '            Dim ptIndex = ptList.Count - 1
+    '            For i = 0 To 1
+    '                Dim pt = ptList(ptIndex - i)
+    '                dst1.Set(Of Single)(pt.Y, pt.X, index + 1)
+    '                Circle(dst2, pt, task.DotSize, task.highlight, -1, task.lineType)
+    '            Next
+    '            If ptList.Count >= maxLines Then Exit For
+    '        Next
 
-            Dim distancesTop As New List(Of Integer)
-            For x = 0 To dst1.Width - 1
-                Dim contourIndex = dst1.Get(Of Single)(0, x)
-                If contourIndex <> 0 Then
-                    For xx = Math.Max(0, x - rangeVal) To Math.Min(dst2.Width - 1, x + rangeVal)
-                        Dim lastIndex = dst0.Get(Of Single)(0, xx)
-                        If lastIndex = contourIndex Then distancesTop.Add(xx - x)
-                    Next
-                End If
-            Next
+    '        Dim distancesTop As New List(Of Integer)
+    '        For x = 0 To dst1.Width - 1
+    '            Dim contourIndex = dst1.Get(Of Single)(0, x)
+    '            If contourIndex <> 0 Then
+    '                For xx = Math.Max(0, x - rangeVal) To Math.Min(dst2.Width - 1, x + rangeVal)
+    '                    Dim lastIndex = dst0.Get(Of Single)(0, xx)
+    '                    If lastIndex = contourIndex Then distancesTop.Add(xx - x)
+    '                Next
+    '            End If
+    '        Next
 
-            plot.plotData = 0
-            If distancesTop.Count > 0 Then plot.plotData = distancesTop.Average
-            plot.Run(src)
-            dst3 = plot.dst2
+    '        plot.plotData = 0
+    '        If distancesTop.Count > 0 Then plot.plotData = distancesTop.Average
+    '        plot.Run(src)
+    '        dst3 = plot.dst2
 
-            labels(3) = "Top count = " + CStr(distancesTop.Count)
-        End Sub
-    End Class
+    '        labels(3) = "Top count = " + CStr(distancesTop.Count)
+    '    End Sub
+    'End Class
 
 
 
@@ -804,33 +804,32 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Contour_Basics_List : Inherits TaskParent
-        Public rcList As New List(Of rcData)
-        Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
-        Public finder As New Contour_Finder
-        Public options As New Options_Contours
-        Dim edgeline As New EdgeLine_Basics
-        Public Sub New()
-            If standalone Then task.gOptions.showMyDst1.Checked = True
-            labels(1) = "Details for the selected contour."
-            task.fOptions.Color8USource.SelectedItem = "EdgeLine_Basics"
-            desc = "List retrieval mode contour finder"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
+    'Public Class XR_Contour_Basics_List : Inherits TaskParent
+    '    Public rcList As New List(Of rcData)
+    '    Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
+    '    Public finder As New Contour_Finder
+    '    Public options As New Options_Contours
+    '    Public Sub New()
+    '        If standalone Then task.gOptions.showMyDst1.Checked = True
+    '        labels(1) = "Details for the selected contour."
+    '        task.fOptions.Color8USource.SelectedItem = "EdgeLine_Basics"
+    '        desc = "List retrieval mode contour finder"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        options.Run()
 
-            If src.Channels <> 1 Then edgeline.Run(task.gray) Else edgeline.Run(src)
+    '        If src.Channels <> 1 Then edgeline.Run(task.gray) Else edgeline.Run(src)
 
-            finder.Run(src)
+    '        finder.Run(src)
 
-            rcList = finder.rcList
-            IDMap = finder.IDMap
-            labels(2) = CStr(rcList.Count) + " cells were found"
-            dst2 = finder.dst2
-            strOut = finder.strOut
-            SetTrueText(strOut, 1)
-        End Sub
-    End Class
+    '        rcList = finder.rcList
+    '        IDMap = finder.IDMap
+    '        labels(2) = CStr(rcList.Count) + " cells were found"
+    '        dst2 = finder.dst2
+    '        strOut = finder.strOut
+    '        SetTrueText(strOut, 1)
+    '    End Sub
+    'End Class
 
 
 
@@ -1045,123 +1044,123 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Contour_Finder : Inherits TaskParent
-        Public classCount As Integer
-        Public rcList As New List(Of rcData)
-        Public IDMap As New Mat(task.workRes, MatType.CV_8U, 0)
-        Public sortContours As New XR_Contour_SortTmp
-        Dim edgeline As New EdgeLine_Basics
-        Dim options As New Options_Contours
-        Public Sub New()
-            labels(3) = "Input to OpenCV's FindContours"
-            desc = "General purpose contour finder"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
+    'Public Class XR_Contour_Finder : Inherits TaskParent
+    '    Public classCount As Integer
+    '    Public rcList As New List(Of rcData)
+    '    Public IDMap As New Mat(task.workRes, MatType.CV_8U, 0)
+    '    Public sortContours As New XR_Contour_SortTmp
+    '    Dim edges As New Edge_Basics
+    '    Dim options As New Options_Contours
+    '    Public Sub New()
+    '        labels(3) = "Input to OpenCV's FindContours"
+    '        desc = "General purpose contour finder"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        options.Run()
 
-            edgeline.Run(task.gray)
-            dst3 = edgeline.IDMap
+    '        edges.Run(task.gray)
+    '        dst3 = edges.IDMap
 
-            Dim mode = options.options2.ApproximationMode
-            If options.retrievalMode = RetrievalModes.FloodFill Then
-                Dim dst As New Mat(task.workRes, MatType.CV_8U, 0)
-                dst3.ConvertTo(dst, MatType.CV_32SC1)
-                FindContours(dst, sortContours.allContours, Nothing, RetrievalModes.FloodFill, mode)
-            Else
-                FindContours(dst3, sortContours.allContours, Nothing, options.retrievalMode, mode)
-            End If
+    '        Dim mode = options.options2.ApproximationMode
+    '        If options.retrievalMode = RetrievalModes.FloodFill Then
+    '            Dim dst As New Mat(task.workRes, MatType.CV_8U, 0)
+    '            dst3.ConvertTo(dst, MatType.CV_32SC1)
+    '            FindContours(dst, sortContours.allContours, Nothing, RetrievalModes.FloodFill, mode)
+    '        Else
+    '            FindContours(dst3, sortContours.allContours, Nothing, options.retrievalMode, mode)
+    '        End If
 
-            If sortContours.allContours.Length <= 1 Then Exit Sub
+    '        If sortContours.allContours.Length <= 1 Then Exit Sub
 
-            sortContours.Run(src)
+    '        sortContours.Run(src)
 
-            rcList = sortContours.rcList
-            IDMap = sortContours.IDMap
-            labels(2) = sortContours.labels(2)
-            dst2 = sortContours.dst2
+    '        rcList = sortContours.rcList
+    '        IDMap = sortContours.IDMap
+    '        labels(2) = sortContours.labels(2)
+    '        dst2 = sortContours.dst2
 
-            classCount = rcList.Count
+    '        classCount = rcList.Count
 
-            labels(2) = CStr(rcList.Count) + " contours were found"
-        End Sub
-    End Class
-
-
+    '        labels(2) = CStr(rcList.Count) + " contours were found"
+    '    End Sub
+    'End Class
 
 
 
 
-    Public Class XR_Contour_SortTmp : Inherits TaskParent
-        Public allContours As cv.Point()()
-        Public rcList As New List(Of rcData)
-        Public IDMap As New Mat(task.workRes, MatType.CV_8U, 0)
-        Dim edgeline As New EdgeLine_Basics
-        Public Sub New()
-            dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
-            desc = "Sort the contours by size and prepare a contour map"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            edgeline.Run(task.gray)
-            allContours = Contour_Finder.buildContours(edgeline.IDMap)
 
-            Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalInteger)
-            Dim tmp As New Mat(task.workRes, MatType.CV_8U, 0)
-            dst1.SetTo(0)
-            For Each ptArray In allContours
-                Dim rc As New rcData With {.pixels = ContourArea(ptArray)}
-                If rc.pixels < 5 Then Continue For
-                rc.contour = New List(Of cv.Point)(ptArray)
-                If rc.pixels > task.color.Total * 3 / 4 Then Continue For ' toss this contour - it covers everything...
 
-                rc.rect = Contour_Core.buildRect(ptArray)
-                If rc.rect.Width = 0 Or rc.rect.Height = 0 Then Continue For
+    'Public Class XR_Contour_SortTmp : Inherits TaskParent
+    '    Public allContours As cv.Point()()
+    '    Public rcList As New List(Of rcData)
+    '    Public IDMap As New Mat(task.workRes, MatType.CV_8U, 0)
+    '    Dim edges As New Edge_Basics
+    '    Public Sub New()
+    '        dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
+    '        desc = "Sort the contours by size and prepare a contour map"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        edges.Run(task.gray)
+    '        allContours = Contour_Finder.buildContours(edges.IDMap)
 
-                tmp(rc.rect).SetTo(0)
-                Dim listOfPoints = New List(Of List(Of cv.Point))({ptArray.ToList})
-                DrawContours(tmp, listOfPoints, 0, New Scalar(sortList.Count), -1, LineTypes.Link8)
-                Threshold(tmp(rc.rect), rc.mask, 0, 255, ThresholdTypes.Binary)
-                rc.depthAvg = Mean(task.pcSplit(2)(rc.rect), task.depthmask(rc.rect))(0)
-                rc.maxDist = rc.buildMaxDist(rc.mask)
-                rc.ID = sortList.Count + 1
-                If rc.pixels < task.minCellSize Then rc.ID = 0
-                sortList.Add(rc.pixels, rc)
-                dst1(rc.rect).SetTo(rc.ID, rc.mask)
-            Next
-            If heartbeatLTX() Then IDMap = dst1.Clone
+    '        Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalInteger)
+    '        Dim tmp As New Mat(task.workRes, MatType.CV_8U, 0)
+    '        dst1.SetTo(0)
+    '        For Each ptArray In allContours
+    '            Dim rc As New rcData With {.pixels = ContourArea(ptArray)}
+    '            If rc.pixels < 5 Then Continue For
+    '            rc.contour = New List(Of cv.Point)(ptArray)
+    '            If rc.pixels > task.color.Total * 3 / 4 Then Continue For ' toss this contour - it covers everything...
 
-            Dim rcLastList As New List(Of rcData)(rcList)
-            Dim idMapLast = IDMap.Clone
+    '            rc.rect = Contour_Core.buildRect(ptArray)
+    '            If rc.rect.Width = 0 Or rc.rect.Height = 0 Then Continue For
 
-            dst2.SetTo(0)
-            rcList.Clear()
-            dst1.SetTo(0)
-            IDMap.SetTo(0)
-            For i = sortList.Values.Count - 1 To 0 Step -1
-                Dim rc = sortList.Values(i)
-                Dim idLast = CInt(idMapLast.Get(Of Integer)(rc.maxDist.Y, rc.maxDist.X))
-                For Each rcLast In rcLastList
-                    If idLast = rcLast.index And idLast > 0 Then
-                        rc.age = rcLast.age + 1
-                        Exit For
-                    End If
-                Next
+    '            tmp(rc.rect).SetTo(0)
+    '            Dim listOfPoints = New List(Of List(Of cv.Point))({ptArray.ToList})
+    '            DrawContours(tmp, listOfPoints, 0, New Scalar(sortList.Count), -1, LineTypes.Link8)
+    '            Threshold(tmp(rc.rect), rc.mask, 0, 255, ThresholdTypes.Binary)
+    '            rc.depthAvg = Mean(task.pcSplit(2)(rc.rect), task.depthmask(rc.rect))(0)
+    '            rc.maxDist = rc.buildMaxDist(rc.mask)
+    '            rc.ID = sortList.Count + 1
+    '            If rc.pixels < task.minCellSize Then rc.ID = 0
+    '            sortList.Add(rc.pixels, rc)
+    '            dst1(rc.rect).SetTo(rc.ID, rc.mask)
+    '        Next
+    '        If heartbeatLTX() Then IDMap = dst1.Clone
 
-                rcList.Add(rc)
-                IDMap(rc.rect).SetTo(rc.ID, rc.mask)
-                dst1(rc.rect).SetTo(rc.ID Mod 255, rc.mask)
-            Next
+    '        Dim rcLastList As New List(Of rcData)(rcList)
+    '        Dim idMapLast = IDMap.Clone
 
-            dst2 = ApplyPal(dst1, 0)
-            Dim matched As Integer
-            For Each tour In rcList
-                If tour.age > 1 Then matched += 1
-            Next
+    '        dst2.SetTo(0)
+    '        rcList.Clear()
+    '        dst1.SetTo(0)
+    '        IDMap.SetTo(0)
+    '        For i = sortList.Values.Count - 1 To 0 Step -1
+    '            Dim rc = sortList.Values(i)
+    '            Dim idLast = CInt(idMapLast.Get(Of Integer)(rc.maxDist.Y, rc.maxDist.X))
+    '            For Each rcLast In rcLastList
+    '                If idLast = rcLast.index And idLast > 0 Then
+    '                    rc.age = rcLast.age + 1
+    '                    Exit For
+    '                End If
+    '            Next
 
-            If heartbeatX() Then
-                labels(2) = "Matched " + CStr(matched) + "/" + CStr(rcList.Count) + " contours to the previous generation"
-            End If
-        End Sub
-    End Class
+    '            rcList.Add(rc)
+    '            IDMap(rc.rect).SetTo(rc.ID, rc.mask)
+    '            dst1(rc.rect).SetTo(rc.ID Mod 255, rc.mask)
+    '        Next
+
+    '        dst2 = ApplyPal(dst1, 0)
+    '        Dim matched As Integer
+    '        For Each tour In rcList
+    '            If tour.age > 1 Then matched += 1
+    '        Next
+
+    '        If heartbeatX() Then
+    '            labels(2) = "Matched " + CStr(matched) + "/" + CStr(rcList.Count) + " contours to the previous generation"
+    '        End If
+    '    End Sub
+    'End Class
 
 
 
@@ -1176,9 +1175,9 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             If standalone Then
-                Static edgeline As New EdgeLine_Basics
-                edgeline.Run(task.gray)
-                FindContours(edgeline.dst2, allContours, Nothing, RetrievalModes.List,
+                Static edges As New Edge_Basics
+                edges.Run(task.gray)
+                FindContours(edges.dst2, allContours, Nothing, RetrievalModes.List,
                              ContourApproximationModes.ApproxTC89KCOS)
             End If
 
@@ -1226,7 +1225,7 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Public IDMap As New Mat(task.workRes, MatType.CV_8U, 0)
         Public contourSort As New Contour_Sort
-        Dim edgeline As New EdgeLine_Basics
+        Dim edges As New Edge_Basics
         Dim options As New Options_Contours
         Public Sub New()
             labels(3) = "Input to OpenCV's FindContours"
@@ -1254,15 +1253,15 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
 
-            edgeline.Run(task.gray)
+            edges.Run(task.gray)
 
             Dim mode = options.options2.ApproximationMode
             If options.retrievalMode = RetrievalModes.FloodFill Then
                 Dim dst As New Mat(task.workRes, MatType.CV_8U, 0)
-                edgeline.dst2.ConvertTo(dst, MatType.CV_32SC1)
+                edges.dst2.ConvertTo(dst, MatType.CV_32SC1)
                 FindContours(dst, contourSort.allContours, Nothing, RetrievalModes.FloodFill, mode)
             Else
-                FindContours(edgeline.dst2, contourSort.allContours, Nothing, options.retrievalMode, mode)
+                FindContours(edges.dst2, contourSort.allContours, Nothing, options.retrievalMode, mode)
             End If
 
             If contourSort.allContours.Length <= 1 Then Exit Sub

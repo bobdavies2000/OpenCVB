@@ -955,66 +955,66 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Histogram_GotchaFixed_CPP : Inherits TaskParent
-        Implements IDisposable
-        Public Sub New()
-            cPtr = Histogram_1D_Open()
-            desc = "Testing the C++ CalcHist to investigate gotcha with sample counts"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            If src.Channels() <> 1 Then src = task.gray
+    'Public Class XR_Histogram_GotchaFixed_CPP : Inherits TaskParent
+    '    Implements IDisposable
+    '    Public Sub New()
+    '        cPtr = Histogram_1D_Open()
+    '        desc = "Testing the C++ CalcHist to investigate gotcha with sample counts"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        If src.Channels() <> 1 Then src = task.gray
 
-            Dim cppData(src.Total - 1) As Byte
-            src.GetArray(Of Byte)(cppData)
-            Dim handleSrc = GCHandle.Alloc(cppData, GCHandleType.Pinned)
-            Dim imagePtr = Histogram_1D_RunCPP(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, task.histogramBins)
-            handleSrc.Free()
+    '        Dim cppData(src.Total - 1) As Byte
+    '        src.GetArray(Of Byte)(cppData)
+    '        Dim handleSrc = GCHandle.Alloc(cppData, GCHandleType.Pinned)
+    '        Dim imagePtr = Histogram_1D_RunCPP(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, task.histogramBins)
+    '        handleSrc.Free()
 
-            if heartbeatx() then 
-                Dim actual = CInt(Histogram_1D_Sum(cPtr))
-                strOut = "Expected sample count:" + vbTab + CStr(dst2.Total) + vbCrLf +
-                         "Actual sample count:" + vbTab + CStr(actual) + vbCrLf +
-                         "Difference:" + vbTab + vbTab + CStr(Math.Abs(actual - dst2.Total)) + vbCrLf +
-                         "The number of samples input is the expected value." + vbCrLf +
-                         "The number of entries in the histogram is the 'actual' number of samples." + vbCrLf +
-                         "How can the values not be equal?  The ranges in the histogram are exclusive!"
-            End If
-            SetTrueText(strOut, 2)
-        End Sub
-        Protected Overrides Sub Finalize()
-            Histogram_1D_Close(cPtr)
-        End Sub
-    End Class
-
-
+    '        if heartbeatx() then 
+    '            Dim actual = CInt(Histogram_1D_Sum(cPtr))
+    '            strOut = "Expected sample count:" + vbTab + CStr(dst2.Total) + vbCrLf +
+    '                     "Actual sample count:" + vbTab + CStr(actual) + vbCrLf +
+    '                     "Difference:" + vbTab + vbTab + CStr(Math.Abs(actual - dst2.Total)) + vbCrLf +
+    '                     "The number of samples input is the expected value." + vbCrLf +
+    '                     "The number of entries in the histogram is the 'actual' number of samples." + vbCrLf +
+    '                     "How can the values not be equal?  The ranges in the histogram are exclusive!"
+    '        End If
+    '        SetTrueText(strOut, 2)
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        Histogram_1D_Close(cPtr)
+    '    End Sub
+    'End Class
 
 
-    Public Class XR_Histogram_Byte_CPP : Inherits TaskParent
-        Implements IDisposable
-        Public plotHist As New PlotBar_Basics
-        Public Sub New()
-            cPtr = Histogram_1D_Open()
-            desc = "For Byte histograms, the C++ code works but the .Net interface doesn't honor exclusive ranges."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            If src.Channels() <> 1 Then src = task.gray
 
-            Dim cppData(src.Total - 1) As Byte
-            src.GetArray(Of Byte)(cppData)
-            Dim handleSrc = GCHandle.Alloc(cppData, GCHandleType.Pinned)
-            Dim imagePtr = Histogram_1D_RunCPP(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, task.histogramBins)
-            handleSrc.Free()
 
-            Dim histogram = Mat.FromPixelData(task.histogramBins, 1, MatType.CV_32F, imagePtr)
-            plotHist.Run(histogram)
-            dst2 = plotHist.dst2
+    'Public Class XR_Histogram_Byte_CPP : Inherits TaskParent
+    '    Implements IDisposable
+    '    Public plotHist As New PlotBar_Basics
+    '    Public Sub New()
+    '        cPtr = Histogram_1D_Open()
+    '        desc = "For Byte histograms, the C++ code works but the .Net interface doesn't honor exclusive ranges."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        If src.Channels() <> 1 Then src = task.gray
 
-            SetTrueText(strOut, 2)
-        End Sub
-        Protected Overrides Sub Finalize()
-            Histogram_1D_Close(cPtr)
-        End Sub
-    End Class
+    '        Dim cppData(src.Total - 1) As Byte
+    '        src.GetArray(Of Byte)(cppData)
+    '        Dim handleSrc = GCHandle.Alloc(cppData, GCHandleType.Pinned)
+    '        Dim imagePtr = Histogram_1D_RunCPP(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, task.histogramBins)
+    '        handleSrc.Free()
+
+    '        Dim histogram = Mat.FromPixelData(task.histogramBins, 1, MatType.CV_32F, imagePtr)
+    '        plotHist.Run(histogram)
+    '        dst2 = plotHist.dst2
+
+    '        SetTrueText(strOut, 2)
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        Histogram_1D_Close(cPtr)
+    '    End Sub
+    'End Class
 
 
 
@@ -1263,33 +1263,33 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Histogram_ToggleFeatureLess : Inherits TaskParent
-        Dim fLessBricks As New XR_BrickPoint_FeatureLess
-        Dim plotHist As New PlotBar_Basics
-        Public Sub New()
-            plotHist.maxRange = 255
-            plotHist.minRange = 0
-            plotHist.removeZeroEntry = False
-            plotHist.createHistogram = True
-            task.gOptions.setHistogramBins(255)
-            desc = "Toggle between a histogram of the entire image and one of the featureless regions found with grid points."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            fLessBricks.Run(src)
-            dst3 = fLessBricks.dst2
-            labels(3) = fLessBricks.labels(2)
+    'Public Class XR_Histogram_ToggleFeatureLess : Inherits TaskParent
+    '    Dim fLessBricks As New XR_BrickPoint_FeatureLess
+    '    Dim plotHist As New PlotBar_Basics
+    '    Public Sub New()
+    '        plotHist.maxRange = 255
+    '        plotHist.minRange = 0
+    '        plotHist.removeZeroEntry = False
+    '        plotHist.createHistogram = True
+    '        task.gOptions.setHistogramBins(255)
+    '        desc = "Toggle between a histogram of the entire image and one of the featureless regions found with grid points."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        fLessBricks.Run(src)
+    '        dst3 = fLessBricks.dst2
+    '        labels(3) = fLessBricks.labels(2)
 
-            If task.toggleOn Then
-                plotHist.histMask = New Mat
-                labels(2) = "Histogram of the whole image."
-            Else
-                plotHist.histMask = fLessBricks.dst1.Clone
-                labels(2) = "Histogram of just the featureless regions."
-            End If
-            plotHist.Run(task.gray)
-            dst2 = plotHist.dst2
-        End Sub
-    End Class
+    '        If task.toggleOn Then
+    '            plotHist.histMask = New Mat
+    '            labels(2) = "Histogram of the whole image."
+    '        Else
+    '            plotHist.histMask = fLessBricks.dst1.Clone
+    '            labels(2) = "Histogram of just the featureless regions."
+    '        End If
+    '        plotHist.Run(task.gray)
+    '        dst2 = plotHist.dst2
+    '    End Sub
+    'End Class
 
 
 

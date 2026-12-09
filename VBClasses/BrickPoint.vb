@@ -330,46 +330,46 @@ Namespace VBClasses
 
 
 
-    Public Class XR_BrickPoint_ContourCompare : Inherits TaskParent
-        Dim fLess As New XR_BrickPoint_FeatureLess
-        Dim contours As New XR_Contour_Finder
-        Public Sub New()
-            desc = "Compare Contour_Finder to XR_BrickPoint_FeatureLess"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            fLess.Run(task.gray)
+    'Public Class XR_BrickPoint_ContourCompare : Inherits TaskParent
+    '    Dim fLess As New XR_BrickPoint_FeatureLess
+    '    Dim contours As New XR_Contour_Finder
+    '    Public Sub New()
+    '        desc = "Compare Contour_Finder to XR_BrickPoint_FeatureLess"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        fLess.Run(task.gray)
 
-            contours.Run(src)
-            dst2 = ShowAddweighted(contours.dst2, fLess.dst3, labels(2)).Clone
-            dst3 = ShowAddweighted(src, fLess.dst3, labels(2))
-        End Sub
-    End Class
-
-
+    '        contours.Run(src)
+    '        dst2 = ShowAddweighted(contours.dst2, fLess.dst3, labels(2)).Clone
+    '        dst3 = ShowAddweighted(src, fLess.dst3, labels(2))
+    '    End Sub
+    'End Class
 
 
 
 
 
 
-    Public Class XR_BrickPoint_FeatureLess : Inherits TaskParent
-        Public classCount As Integer
-        Public contours As New XR_Contour_Finder
-        Public Sub New()
-            dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)  ' mask for the featureless regions.
-            desc = "Identify each grid square as part of a contour or not."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            contours.Run(src)
-            dst1 = contours.dst3
-            dst2 = contours.dst2
-            dst3 = ShowAddweighted(dst2, src.Clone, labels(3))
-            classCount = contours.rcList.Count
-            labels(2) = contours.labels(2)
-            labels(3) = "Of the " + CStr(contours.rcList.Count) + " contours " + CStr(classCount) +
-                            " have complete bricks inside them."
-        End Sub
-    End Class
+
+
+    'Public Class XR_BrickPoint_FeatureLess : Inherits TaskParent
+    '    Public classCount As Integer
+    '    Public contours As New XR_Contour_Finder
+    '    Public Sub New()
+    '        dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)  ' mask for the featureless regions.
+    '        desc = "Identify each grid square as part of a contour or not."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        contours.Run(src)
+    '        dst1 = contours.dst3
+    '        dst2 = contours.dst2
+    '        dst3 = ShowAddweighted(dst2, src.Clone, labels(3))
+    '        classCount = contours.rcList.Count
+    '        labels(2) = contours.labels(2)
+    '        labels(3) = "Of the " + CStr(contours.rcList.Count) + " contours " + CStr(classCount) +
+    '                        " have complete bricks inside them."
+    '    End Sub
+    'End Class
 
 
 

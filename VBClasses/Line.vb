@@ -1126,7 +1126,7 @@ Namespace VBClasses
 
 
     Public Class XR_Line_EdgeLineCompare : Inherits TaskParent
-        Dim edgeLine As New EdgeLine_Basics
+        Dim edges As New Edge_Basics
         Public Sub New()
             If task.lines Is Nothing Then task.lines = New Line_Basics
             dst3 = New Mat(dst2.Size, MatType.CV_8U, 0)
@@ -1134,9 +1134,9 @@ Namespace VBClasses
             desc = "Compare the output of EdgeLine_Basics and Line_Basics"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            edgeLine.Run(src)
-            dst2 = edgeLine.dst2
-            labels(2) = edgeLine.labels(2)
+            edges.Run(src)
+            dst2 = edges.dst2
+            labels(2) = edges.labels(2)
 
             dst3 = task.lines.dst3
         End Sub
@@ -1178,18 +1178,18 @@ Namespace VBClasses
 
 
     Public Class XR_Line_EdgeLine : Inherits TaskParent
-        Dim edgeLine As New EdgeLine_Basics
+        Dim edges As New Edge_Basics
         Dim lines As New Line_Basics
         Public Sub New()
             dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)
             desc = "Search for lines in the EdgeLine output."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            edgeLine.Run(task.gray)
+            edges.Run(task.gray)
 
             Static matList As New List(Of Mat)
             Dim _thrEdge As New Mat
-            Threshold(edgeLine.dst2, _thrEdge, 0, 255, ThresholdTypes.Binary)
+            Threshold(edges.dst2, _thrEdge, 0, 255, ThresholdTypes.Binary)
             matList.Add(_thrEdge)
             If matList.Count > 5 Then matList.RemoveAt(0)
 

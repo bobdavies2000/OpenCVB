@@ -44,45 +44,45 @@ Namespace VBClasses
 
 
     ' https://docs.opencvb.org/3.4.2/de/dc7/fitellipse_8cpp-example.html
-    Public Class XR_FitEllipse_AMS_CPP : Inherits TaskParent
-        Dim options As New Options_MinArea
-        Public inputPoints As New List(Of Point2f)
-        Public Sub New()
-            labels(2) = "NR_FitEllipse_AMS_CPP C++ "
-            desc = "Use FitEllipse_AMS to draw around a set of points"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            If Not heartbeatX() Then Exit Sub
-            If standaloneTest() Then
-                options.Run()
-                inputPoints = options.srcPoints
-            End If
-            dst2.SetTo(0)
-            For Each pt In inputPoints
-                Circle(dst2, pt, task.DotSize, white, -1, task.lineType)
-            Next
+    'Public Class XR_FitEllipse_AMS_CPP : Inherits TaskParent
+    '    Dim options As New Options_MinArea
+    '    Public inputPoints As New List(Of Point2f)
+    '    Public Sub New()
+    '        labels(2) = "NR_FitEllipse_AMS_CPP C++ "
+    '        desc = "Use FitEllipse_AMS to draw around a set of points"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        If Not heartbeatX() Then Exit Sub
+    '        If standaloneTest() Then
+    '            options.Run()
+    '            inputPoints = options.srcPoints
+    '        End If
+    '        dst2.SetTo(0)
+    '        For Each pt In inputPoints
+    '            Circle(dst2, pt, task.DotSize, white, -1, task.lineType)
+    '        Next
 
-            Dim input As Mat = Mat.FromPixelData(inputPoints.Count, 1, MatType.CV_32FC2, inputPoints.ToArray)
-            Dim dataSrc(inputPoints.Count * 2 - 1) As Single
-            Marshal.Copy(input.Data, dataSrc, 0, dataSrc.Length)
+    '        Dim input As Mat = Mat.FromPixelData(inputPoints.Count, 1, MatType.CV_32FC2, inputPoints.ToArray)
+    '        Dim dataSrc(inputPoints.Count * 2 - 1) As Single
+    '        Marshal.Copy(input.Data, dataSrc, 0, dataSrc.Length)
 
-            Dim srcHandle = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
-            Dim boxPtr = FitEllipse_AMS(srcHandle.AddrOfPinnedObject(), inputPoints.Count)
-            srcHandle.Free()
+    '        Dim srcHandle = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
+    '        Dim boxPtr = FitEllipse_AMS(srcHandle.AddrOfPinnedObject(), inputPoints.Count)
+    '        srcHandle.Free()
 
-            Dim ellipses(5 - 1) As Single
-            Marshal.Copy(boxPtr, ellipses, 0, ellipses.Length)
+    '        Dim ellipses(5 - 1) As Single
+    '        Marshal.Copy(boxPtr, ellipses, 0, ellipses.Length)
 
-            Dim angle = ellipses(0)
-            Dim center = validatePoint(New Point2f(ellipses(1), ellipses(2)))
-            Dim size As New Size2f(ellipses(3), ellipses(4))
-            If Single.IsNaN(ellipses(3)) Or Single.IsNaN(ellipses(4)) Then Exit Sub ' one of the random points is the same
-            If size.Width < task.lineWidth + 1 Or size.Height < task.lineWidth + 1 Then Exit Sub
+    '        Dim angle = ellipses(0)
+    '        Dim center = validatePoint(New Point2f(ellipses(1), ellipses(2)))
+    '        Dim size As New Size2f(ellipses(3), ellipses(4))
+    '        If Single.IsNaN(ellipses(3)) Or Single.IsNaN(ellipses(4)) Then Exit Sub ' one of the random points is the same
+    '        If size.Width < task.lineWidth + 1 Or size.Height < task.lineWidth + 1 Then Exit Sub
 
-            Dim box = New RotatedRect(center, size, angle)
-            Cv2.Ellipse(dst2, box, Scalar.Yellow, task.lineWidth, task.lineType)
-        End Sub
-    End Class
+    '        Dim box = New RotatedRect(center, size, angle)
+    '        Cv2.Ellipse(dst2, box, Scalar.Yellow, task.lineWidth, task.lineType)
+    '    End Sub
+    'End Class
 
 
 
@@ -90,41 +90,41 @@ Namespace VBClasses
 
 
     ' https://docs.opencvb.org/3.4.2/de/dc7/fitellipse_8cpp-example.html
-    Public Class XR_FitEllipse_Direct_CPP : Inherits TaskParent
-        Dim options As New Options_MinArea
-        Public Sub New()
-            labels(2) = "The FitEllipse_Direct C++ "
-            desc = "Use FitEllipse to draw around a set of points"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            If Not heartbeatX() Then Exit Sub
-            options.Run()
-            Dim dataSrc(options.srcPoints.Count * 2 - 1) As Single
+    'Public Class XR_FitEllipse_Direct_CPP : Inherits TaskParent
+    '    Dim options As New Options_MinArea
+    '    Public Sub New()
+    '        labels(2) = "The FitEllipse_Direct C++ "
+    '        desc = "Use FitEllipse to draw around a set of points"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        If Not heartbeatX() Then Exit Sub
+    '        options.Run()
+    '        Dim dataSrc(options.srcPoints.Count * 2 - 1) As Single
 
-            dst2.SetTo(0)
-            For Each pt In options.srcPoints
-                Circle(dst2, pt, task.DotSize, white, -1, task.lineType)
-            Next
+    '        dst2.SetTo(0)
+    '        For Each pt In options.srcPoints
+    '            Circle(dst2, pt, task.DotSize, white, -1, task.lineType)
+    '        Next
 
-            Dim input As Mat = Mat.FromPixelData(options.srcPoints.Count, 1, MatType.CV_32FC2, options.srcPoints.ToArray)
-            Marshal.Copy(input.Data, dataSrc, 0, dataSrc.Length)
+    '        Dim input As Mat = Mat.FromPixelData(options.srcPoints.Count, 1, MatType.CV_32FC2, options.srcPoints.ToArray)
+    '        Marshal.Copy(input.Data, dataSrc, 0, dataSrc.Length)
 
-            Dim srcHandle = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
-            Dim boxPtr = FitEllipse_Direct(srcHandle.AddrOfPinnedObject(), options.srcPoints.Count)
-            srcHandle.Free()
+    '        Dim srcHandle = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
+    '        Dim boxPtr = FitEllipse_Direct(srcHandle.AddrOfPinnedObject(), options.srcPoints.Count)
+    '        srcHandle.Free()
 
-            Dim ellipses(5 - 1) As Single
-            Marshal.Copy(boxPtr, ellipses, 0, ellipses.Length)
+    '        Dim ellipses(5 - 1) As Single
+    '        Marshal.Copy(boxPtr, ellipses, 0, ellipses.Length)
 
-            Dim angle = ellipses(0)
-            Dim center As New Point2f(ellipses(1), ellipses(2))
-            Dim size As New Size2f(ellipses(3), ellipses(4))
-            If size.Width < task.lineWidth + 1 Or size.Height < task.lineWidth + 1 Then Exit Sub
+    '        Dim angle = ellipses(0)
+    '        Dim center As New Point2f(ellipses(1), ellipses(2))
+    '        Dim size As New Size2f(ellipses(3), ellipses(4))
+    '        If size.Width < task.lineWidth + 1 Or size.Height < task.lineWidth + 1 Then Exit Sub
 
-            Dim box = New RotatedRect(center, size, angle)
-            Cv2.Ellipse(dst2, box, Scalar.Yellow, task.lineWidth, task.lineType)
-        End Sub
-    End Class
+    '        Dim box = New RotatedRect(center, size, angle)
+    '        Cv2.Ellipse(dst2, box, Scalar.Yellow, task.lineWidth, task.lineType)
+    '    End Sub
+    'End Class
 
 
 

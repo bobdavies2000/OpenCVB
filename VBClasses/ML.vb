@@ -527,31 +527,31 @@ Namespace VBClasses
 
 
 
-    Public Class ML_RemoveDups_CPP : Inherits TaskParent
-        Implements IDisposable
-        Public Sub New()
-            cPtr = ML_RemoveDups_Open()
-            labels = {"", "", "BGR input below is converted to BGRA and sorted as integers", ""}
-            desc = "The input is BGR, convert to BGRA, and sorted as an integer.  The output is a sorted BGR Mat file with duplicates removed."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            If src.Type = MatType.CV_8U Then dst2 = src.Clone Else dst2 = task.gray
+    'Public Class ML_RemoveDups_CPP : Inherits TaskParent
+    '    Implements IDisposable
+    '    Public Sub New()
+    '        cPtr = ML_RemoveDups_Open()
+    '        labels = {"", "", "BGR input below is converted to BGRA and sorted as integers", ""}
+    '        desc = "The input is BGR, convert to BGRA, and sorted as an integer.  The output is a sorted BGR Mat file with duplicates removed."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        If src.Type = MatType.CV_8U Then dst2 = src.Clone Else dst2 = task.gray
 
-            Dim dataSrc(dst2.Total * dst2.ElemSize) As Byte
-            Marshal.Copy(dst2.Data, dataSrc, 0, dataSrc.Length)
-            Dim handleSrc = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
-            Dim imagePtr = ML_RemoveDups_Run(cPtr, handleSrc.AddrOfPinnedObject(), dst2.Rows, dst2.Cols, dst2.Type)
-            handleSrc.Free()
+    '        Dim dataSrc(dst2.Total * dst2.ElemSize) As Byte
+    '        Marshal.Copy(dst2.Data, dataSrc, 0, dataSrc.Length)
+    '        Dim handleSrc = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
+    '        Dim imagePtr = ML_RemoveDups_Run(cPtr, handleSrc.AddrOfPinnedObject(), dst2.Rows, dst2.Cols, dst2.Type)
+    '        handleSrc.Free()
 
-            Dim compressedCount = ML_RemoveDups_GetCount(cPtr)
-            dst3 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8U, imagePtr).Clone
+    '        Dim compressedCount = ML_RemoveDups_GetCount(cPtr)
+    '        dst3 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8U, imagePtr).Clone
 
-            labels(3) = "The BGR data in dst2 after removing duplicate BGR entries.  Input count = " + CStr(dst2.Total) + " output = " + CStr(compressedCount)
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = ML_RemoveDups_Close(cPtr)
-        End Sub
-    End Class
+    '        labels(3) = "The BGR data in dst2 after removing duplicate BGR entries.  Input count = " + CStr(dst2.Total) + " output = " + CStr(compressedCount)
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        If cPtr <> 0 Then cPtr = ML_RemoveDups_Close(cPtr)
+    '    End Sub
+    'End Class
 
 
 

@@ -317,48 +317,48 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Cloud_SurfaceH_CPP : Inherits TaskParent
-        Public heat As New HeatMap_Basics
-        Public plot As New PlotOpenCV_CPP
-        Public topRow As Integer
-        Public botRow As Integer
-        Public peakRow As Integer
-        Public Sub New()
-            desc = "Find the horizontal surfaces With a projects Of the SideView histogram."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            heat.Run(src)
-            dst2 = heat.dst3
+    'Public Class XR_Cloud_SurfaceH_CPP : Inherits TaskParent
+    '    Public heat As New HeatMap_Basics
+    '    Public plot As New PlotOpenCV_CPP
+    '    Public topRow As Integer
+    '    Public botRow As Integer
+    '    Public peakRow As Integer
+    '    Public Sub New()
+    '        desc = "Find the horizontal surfaces With a projects Of the SideView histogram."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        heat.Run(src)
+    '        dst2 = heat.dst3
 
-            topRow = 0
-            botRow = 0
-            peakRow = 0
-            Dim peakVal As Integer
-            For i = 0 To dst2.Height - 1
-                plot.srcX.Add(i)
-                If dst2.Channels() = 1 Then
-                    plot.srcY.Add(CountNonZero(dst2.Row(i)))
-                Else
-                    Dim _cvt1 As New Mat
-                    CvtColor(dst2.Row(i), _cvt1, ColorConversionCodes.BGR2GRAY)
-                    plot.srcY.Add(CountNonZero(_cvt1))
-                End If
-                If peakVal < plot.srcY(i) Then
-                    peakVal = plot.srcY(i)
-                    peakRow = i
-                End If
-                If topRow = 0 And plot.srcY(i) > 10 Then topRow = i
-            Next
+    '        topRow = 0
+    '        botRow = 0
+    '        peakRow = 0
+    '        Dim peakVal As Integer
+    '        For i = 0 To dst2.Height - 1
+    '            plot.srcX.Add(i)
+    '            If dst2.Channels() = 1 Then
+    '                plot.srcY.Add(CountNonZero(dst2.Row(i)))
+    '            Else
+    '                Dim _cvt1 As New Mat
+    '                CvtColor(dst2.Row(i), _cvt1, ColorConversionCodes.BGR2GRAY)
+    '                plot.srcY.Add(CountNonZero(_cvt1))
+    '            End If
+    '            If peakVal < plot.srcY(i) Then
+    '                peakVal = plot.srcY(i)
+    '                peakRow = i
+    '            End If
+    '            If topRow = 0 And plot.srcY(i) > 10 Then topRow = i
+    '        Next
 
-            For i = plot.srcY.Count - 1 To 0 Step -1
-                If botRow = 0 And plot.srcY(i) > 10 Then botRow = i
-            Next
-            plot.Run(src)
-            Transpose(plot.dst2, dst3)
-            Flip(dst3, dst3, FlipMode.Y)
-            labels(2) = "Top row = " + CStr(topRow) + " peak row = " + CStr(peakRow) + " bottom row = " + CStr(botRow)
-        End Sub
-    End Class
+    '        For i = plot.srcY.Count - 1 To 0 Step -1
+    '            If botRow = 0 And plot.srcY(i) > 10 Then botRow = i
+    '        Next
+    '        plot.Run(src)
+    '        Transpose(plot.dst2, dst3)
+    '        Flip(dst3, dst3, FlipMode.Y)
+    '        labels(2) = "Top row = " + CStr(topRow) + " peak row = " + CStr(peakRow) + " bottom row = " + CStr(botRow)
+    '    End Sub
+    'End Class
 
 
 
@@ -716,52 +716,52 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Cloud_Templates : Inherits TaskParent
-        Public templateX As New Mat, templateY As New Mat
-        Dim contours As New XR_Contour_Finder
-        Public Sub New()
-            templateX = New Mat(task.workRes, MatType.CV_32F)
-            templateY = New Mat(task.workRes, MatType.CV_32F)
-            For i = 0 To templateX.Width - 1
-                templateX.Set(Of Single)(0, i, i)
-            Next
+    'Public Class XR_Cloud_Templates : Inherits TaskParent
+    '    Public templateX As New Mat, templateY As New Mat
+    '    Dim contours As New XR_Contour_Finder
+    '    Public Sub New()
+    '        templateX = New Mat(task.workRes, MatType.CV_32F)
+    '        templateY = New Mat(task.workRes, MatType.CV_32F)
+    '        For i = 0 To templateX.Width - 1
+    '            templateX.Set(Of Single)(0, i, i)
+    '        Next
 
-            For i = 1 To templateX.Height - 1
-                templateX.Row(0).CopyTo(templateX.Row(i))
-                templateY.Set(Of Single)(i, 0, i)
-            Next
+    '        For i = 1 To templateX.Height - 1
+    '            templateX.Row(0).CopyTo(templateX.Row(i))
+    '            templateY.Set(Of Single)(i, 0, i)
+    '        Next
 
-            For i = 1 To templateY.Width - 1
-                templateY.Col(0).CopyTo(templateY.Col(i))
-            Next
-            templateX -= Scalar.All(task.calibData.leftIntrinsics.ppx)
-            templateY -= Scalar.All(task.calibData.leftIntrinsics.ppy)
+    '        For i = 1 To templateY.Width - 1
+    '            templateY.Col(0).CopyTo(templateY.Col(i))
+    '        Next
+    '        templateX -= Scalar.All(task.calibData.leftIntrinsics.ppx)
+    '        templateY -= Scalar.All(task.calibData.leftIntrinsics.ppy)
 
-            desc = "Prepare for injecting depth into the cv.Point cloud."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            contours.Run(src)
-            If standalone Then
-                src = New Mat(dst1.Size, MatType.CV_32F, 0)
-                For Each contour In contours.rcList
-                    If contour.depthAvg = 0 Then Continue For
-                    contour.depthAvg = Mean(task.pcSplit(2)(contour.rect), contour.mask)
-                    src(contour.rect).SetTo(contour.depthAvg, contour.mask)
-                Next
-            End If
-            Dim fxTemplate = task.calibData.leftIntrinsics.fx
-            Dim fyTemplate = task.calibData.leftIntrinsics.fy
-            Dim worldX As New Mat, worldY As New Mat
+    '        desc = "Prepare for injecting depth into the cv.Point cloud."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        contours.Run(src)
+    '        If standalone Then
+    '            src = New Mat(dst1.Size, MatType.CV_32F, 0)
+    '            For Each contour In contours.rcList
+    '                If contour.depthAvg = 0 Then Continue For
+    '                contour.depthAvg = Mean(task.pcSplit(2)(contour.rect), contour.mask)
+    '                src(contour.rect).SetTo(contour.depthAvg, contour.mask)
+    '            Next
+    '        End If
+    '        Dim fxTemplate = task.calibData.leftIntrinsics.fx
+    '        Dim fyTemplate = task.calibData.leftIntrinsics.fy
+    '        Dim worldX As New Mat, worldY As New Mat
 
-            Multiply(templateX, src, worldX)
-            worldX *= Scalar.All(1 / fxTemplate)
+    '        Multiply(templateX, src, worldX)
+    '        worldX *= Scalar.All(1 / fxTemplate)
 
-            Multiply(templateY, src, worldY)
-            worldY *= Scalar.All(1 / fyTemplate)
+    '        Multiply(templateY, src, worldY)
+    '        worldY *= Scalar.All(1 / fyTemplate)
 
-            Merge({worldX, worldY, src}, dst2)
-        End Sub
-    End Class
+    '        Merge({worldX, worldY, src}, dst2)
+    '    End Sub
+    'End Class
 
 
 

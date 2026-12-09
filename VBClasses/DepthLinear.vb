@@ -228,150 +228,150 @@ Namespace VBClasses
 
 
 
-    Public Class XR_DepthLinear_Slices : Inherits TaskParent
-        Dim options As New Options_LinearInput
-        Dim plotSLR As New SLR_Basics
-        Public Sub New()
-            plotSLR.plot.minX = 0
-            plotSLR.plot.maxX = dst2.Width
-            labels(3) = "Move mouse in the depth image above to display line of data."
-            desc = "Isolate and display a line segment through the cv.Point cloud data"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
+    'Public Class XR_DepthLinear_Slices : Inherits TaskParent
+    '    Dim options As New Options_LinearInput
+    '    Dim plotSLR As New SLR_Basics
+    '    Public Sub New()
+    '        plotSLR.plot.minX = 0
+    '        plotSLR.plot.maxX = dst2.Width
+    '        labels(3) = "Move mouse in the depth image above to display line of data."
+    '        desc = "Isolate and display a line segment through the cv.Point cloud data"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        options.Run()
 
-            Dim pt = task.mouseMovePoint
-            If standalone And task.mouseMovePoint = new cv.Point Then
-                pt = New cv.Point(dst2.Width / 2, dst2.Height / 2)
-            End If
+    '        Dim pt = task.mouseMovePoint
+    '        If standalone And task.mouseMovePoint = new cv.Point Then
+    '            pt = New cv.Point(dst2.Width / 2, dst2.Height / 2)
+    '        End If
 
-            Dim rowCol As Mat, p1 As cv.Point, p2 As cv.Point
-            If options.dimension = 1 Or (options.dimension = 2 And options.zy) Then
-                rowCol = task.pcSplit(options.dimension).Col(pt.X).Clone
-                rowCol = Mat.FromPixelData(1, rowCol.Rows, MatType.CV_32FC1, rowCol.Data)
-                p1 = New cv.Point(pt.X, 0)
-                p2 = New cv.Point(pt.X, dst2.Height)
-                plotSLR.plot.minY = -task.yRange
-                plotSLR.plot.maxY = task.yRange
-            Else
-                rowCol = task.pcSplit(options.dimension).Row(pt.Y)
-                p1 = New cv.Point(0, pt.Y)
-                p2 = New cv.Point(dst2.Width, pt.Y)
-                plotSLR.plot.minY = -task.xRange
-                plotSLR.plot.maxY = task.xRange
-            End If
-            Line(task.depthRGB, p1, p2, task.highlight, task.lineWidth)
+    '        Dim rowCol As Mat, p1 As cv.Point, p2 As cv.Point
+    '        If options.dimension = 1 Or (options.dimension = 2 And options.zy) Then
+    '            rowCol = task.pcSplit(options.dimension).Col(pt.X).Clone
+    '            rowCol = Mat.FromPixelData(1, rowCol.Rows, MatType.CV_32FC1, rowCol.Data)
+    '            p1 = New cv.Point(pt.X, 0)
+    '            p2 = New cv.Point(pt.X, dst2.Height)
+    '            plotSLR.plot.minY = -task.yRange
+    '            plotSLR.plot.maxY = task.yRange
+    '        Else
+    '            rowCol = task.pcSplit(options.dimension).Row(pt.Y)
+    '            p1 = New cv.Point(0, pt.Y)
+    '            p2 = New cv.Point(dst2.Width, pt.Y)
+    '            plotSLR.plot.minY = -task.xRange
+    '            plotSLR.plot.maxY = task.xRange
+    '        End If
+    '        Line(task.depthRGB, p1, p2, task.highlight, task.lineWidth)
 
-            plotSLR.slrCore.inputX.Clear()
-            plotSLR.slrCore.inputY.Clear()
-            For i = 0 To rowCol.Cols - 1
-                plotSLR.slrCore.inputX.Add(i)
-                plotSLR.slrCore.inputY.Add(rowCol.Get(Of Single)(0, i))
-            Next
+    '        plotSLR.slrCore.inputX.Clear()
+    '        plotSLR.slrCore.inputY.Clear()
+    '        For i = 0 To rowCol.Cols - 1
+    '            plotSLR.slrCore.inputX.Add(i)
+    '            plotSLR.slrCore.inputY.Add(rowCol.Get(Of Single)(0, i))
+    '        Next
 
-            If plotSLR.slrCore.inputX.Count = 0 Then
-                SetTrueText("There were no depth points in that line...", 3)
-            Else
-                plotSLR.Run(src)
-                dst2 = plotSLR.dst2
-                dst3 = plotSLR.dst3
-                labels(2) = plotSLR.plot.labels(2)
-            End If
-        End Sub
-    End Class
-
-
-
-
-
-
-    Public Class XR_DepthLinear_ImageX : Inherits TaskParent
-        Dim options As New Options_SLR
-        Dim inputX As New List(Of Double)
-        Dim slr As New SLR()
-        Public Sub New()
-            For i = 0 To dst2.Width - 1
-                inputX.Add(i)
-            Next
-            desc = "Create SLR slices for the X dimension of an entire image"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
-
-            dst2 = task.pcSplit(0).Clone
-
-            Dim outputX As New List(Of Double)
-            Dim outputY As New List(Of Double)
-            Dim output As New List(Of Point2d)
-
-            For y = 0 To dst2.Height - 1
-                Dim rowCol As Mat = task.pcSplit(0).Row(y)
-
-                Dim dataY(rowCol.Total - 1) As Single
-                rowCol.GetArray(Of Single)(dataY)
-                Dim inputY As New List(Of Double)
-                For Each ele In dataY
-                    inputY.Add(CDbl(ele))
-                Next
-
-                outputX.Clear()
-                outputY.Clear()
-                slr.SegmentedRegressionFast(inputX, inputY, options.tolerance, options.halfLength,
-                                        outputX, outputY)
-                For x = 0 To outputY.Count - 1
-                    dst2.Set(Of Single)(y, x, CSng(outputY(x)))
-                Next
-            Next
-            Merge({dst2, task.pcSplit(1), task.pcSplit(2)}, dst3)
-            dst3.SetTo(0, task.noDepthMask)
-        End Sub
-    End Class
+    '        If plotSLR.slrCore.inputX.Count = 0 Then
+    '            SetTrueText("There were no depth points in that line...", 3)
+    '        Else
+    '            plotSLR.Run(src)
+    '            dst2 = plotSLR.dst2
+    '            dst3 = plotSLR.dst3
+    '            labels(2) = plotSLR.plot.labels(2)
+    '        End If
+    '    End Sub
+    'End Class
 
 
 
 
 
 
-    Public Class XR_DepthLinear_ImageY : Inherits TaskParent
-        Dim options As New Options_SLR
-        Dim inputX As New List(Of Double)
-        Dim slr As New SLR()
-        Public Sub New()
-            For i = 0 To dst2.Height - 1
-                inputX.Add(i)
-            Next
-            desc = "Create SLR slices for the Y dimension of an entire image"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
+    'Public Class XR_DepthLinear_ImageX : Inherits TaskParent
+    '    Dim options As New Options_SLR
+    '    Dim inputX As New List(Of Double)
+    '    Dim slr As New SLR()
+    '    Public Sub New()
+    '        For i = 0 To dst2.Width - 1
+    '            inputX.Add(i)
+    '        Next
+    '        desc = "Create SLR slices for the X dimension of an entire image"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        options.Run()
 
-            dst2 = task.pcSplit(1).Clone
+    '        dst2 = task.pcSplit(0).Clone
 
-            Dim outputX As New List(Of Double)
-            Dim outputY As New List(Of Double)
-            Dim output As New List(Of Point2d)
+    '        Dim outputX As New List(Of Double)
+    '        Dim outputY As New List(Of Double)
+    '        Dim output As New List(Of Point2d)
 
-            For x = 0 To dst2.Width - 1
-                Dim rowCol = task.pcSplit(1).Col(x).Clone
-                rowCol = Mat.FromPixelData(1, rowCol.Rows, MatType.CV_32FC1, rowCol.Data)
+    '        For y = 0 To dst2.Height - 1
+    '            Dim rowCol As Mat = task.pcSplit(0).Row(y)
 
-                Dim dataY(rowCol.Total - 1) As Single
-                rowCol.GetArray(Of Single)(dataY)
-                Dim inputY As New List(Of Double)
-                For Each ele In dataY
-                    inputY.Add(CDbl(ele))
-                Next
+    '            Dim dataY(rowCol.Total - 1) As Single
+    '            rowCol.GetArray(Of Single)(dataY)
+    '            Dim inputY As New List(Of Double)
+    '            For Each ele In dataY
+    '                inputY.Add(CDbl(ele))
+    '            Next
 
-                outputX.Clear()
-                outputY.Clear()
-                slr.SegmentedRegressionFast(inputX, inputY, options.tolerance, options.halfLength,
-                                        outputX, outputY)
-                For y = 0 To outputY.Count - 1
-                    dst2.Set(Of Single)(y, x, CSng(outputY(y)))
-                Next
-            Next
-            Merge({task.pcSplit(0), dst2, task.pcSplit(2)}, dst3)
-            dst3.SetTo(0, task.noDepthMask)
-        End Sub
-    End Class
+    '            outputX.Clear()
+    '            outputY.Clear()
+    '            slr.SegmentedRegressionFast(inputX, inputY, options.tolerance, options.halfLength,
+    '                                    outputX, outputY)
+    '            For x = 0 To outputY.Count - 1
+    '                dst2.Set(Of Single)(y, x, CSng(outputY(x)))
+    '            Next
+    '        Next
+    '        Merge({dst2, task.pcSplit(1), task.pcSplit(2)}, dst3)
+    '        dst3.SetTo(0, task.noDepthMask)
+    '    End Sub
+    'End Class
+
+
+
+
+
+
+    'Public Class XR_DepthLinear_ImageY : Inherits TaskParent
+    '    Dim options As New Options_SLR
+    '    Dim inputX As New List(Of Double)
+    '    Dim slr As New SLR()
+    '    Public Sub New()
+    '        For i = 0 To dst2.Height - 1
+    '            inputX.Add(i)
+    '        Next
+    '        desc = "Create SLR slices for the Y dimension of an entire image"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        options.Run()
+
+    '        dst2 = task.pcSplit(1).Clone
+
+    '        Dim outputX As New List(Of Double)
+    '        Dim outputY As New List(Of Double)
+    '        Dim output As New List(Of Point2d)
+
+    '        For x = 0 To dst2.Width - 1
+    '            Dim rowCol = task.pcSplit(1).Col(x).Clone
+    '            rowCol = Mat.FromPixelData(1, rowCol.Rows, MatType.CV_32FC1, rowCol.Data)
+
+    '            Dim dataY(rowCol.Total - 1) As Single
+    '            rowCol.GetArray(Of Single)(dataY)
+    '            Dim inputY As New List(Of Double)
+    '            For Each ele In dataY
+    '                inputY.Add(CDbl(ele))
+    '            Next
+
+    '            outputX.Clear()
+    '            outputY.Clear()
+    '            slr.SegmentedRegressionFast(inputX, inputY, options.tolerance, options.halfLength,
+    '                                    outputX, outputY)
+    '            For y = 0 To outputY.Count - 1
+    '                dst2.Set(Of Single)(y, x, CSng(outputY(y)))
+    '            Next
+    '        Next
+    '        Merge({task.pcSplit(0), dst2, task.pcSplit(2)}, dst3)
+    '        dst3.SetTo(0, task.noDepthMask)
+    '    End Sub
+    'End Class
 End Namespace

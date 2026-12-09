@@ -94,103 +94,103 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Hist3Dcloud_Highlights : Inherits TaskParent
-        Public histogram As New Mat
-        Public ranges() As Rangef
-        Dim maskval As Integer
-        Dim options As New Options_Hist3D
-        Public Sub New()
-            desc = "Plot the 3D histogram of the depth data"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
+    'Public Class XR_Hist3Dcloud_Highlights : Inherits TaskParent
+    '    Public histogram As New Mat
+    '    Public ranges() As Rangef
+    '    Dim maskval As Integer
+    '    Dim options As New Options_Hist3D
+    '    Public Sub New()
+    '        desc = "Plot the 3D histogram of the depth data"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        options.Run()
 
-            Dim bins = options.histogram3DBins
-            If src.Type <> MatType.CV_32FC3 Then src = task.pointCloud
+    '        Dim bins = options.histogram3DBins
+    '        If src.Type <> MatType.CV_32FC3 Then src = task.pointCloud
 
-            Dim histInput(src.Total * src.ElemSize - 1) As Byte
-            Marshal.Copy(src.Data, histInput, 0, histInput.Length)
+    '        Dim histInput(src.Total * src.ElemSize - 1) As Byte
+    '        Marshal.Copy(src.Data, histInput, 0, histInput.Length)
 
-            Dim rx = New Vec2f(-task.xRangeDefault, task.xRangeDefault)
-            Dim ry = New Vec2f(-task.yRangeDefault, task.yRangeDefault)
-            Dim rz = New Vec2f(0, task.MaxZmeters)
+    '        Dim rx = New Vec2f(-task.xRangeDefault, task.xRangeDefault)
+    '        Dim ry = New Vec2f(-task.yRangeDefault, task.yRangeDefault)
+    '        Dim rz = New Vec2f(0, task.MaxZmeters)
 
-            Dim handleInput = GCHandle.Alloc(histInput, GCHandleType.Pinned)
-            Dim dstPtr = Hist3Dcloud_Run(handleInput.AddrOfPinnedObject(), src.Rows, src.Cols, bins,
-                                         rx.Item(0), ry.Item(0), rz.Item(0),
-                                         rx.Item(1), ry.Item(1), rz.Item(1))
-            handleInput.Free()
+    '        Dim handleInput = GCHandle.Alloc(histInput, GCHandleType.Pinned)
+    '        Dim dstPtr = Hist3Dcloud_Run(handleInput.AddrOfPinnedObject(), src.Rows, src.Cols, bins,
+    '                                     rx.Item(0), ry.Item(0), rz.Item(0),
+    '                                     rx.Item(1), ry.Item(1), rz.Item(1))
+    '        handleInput.Free()
 
-            histogram = Mat.FromPixelData(bins, 1, MatType.CV_32F, dstPtr)
+    '        histogram = Mat.FromPixelData(bins, 1, MatType.CV_32F, dstPtr)
 
-            ranges = New Rangef() {New Rangef(rx(0), rx(1)), New Rangef(ry(0), ry(1)), New Rangef(rz(0), rz(1))}
+    '        ranges = New Rangef() {New Rangef(rx(0), rx(1)), New Rangef(ry(0), ry(1)), New Rangef(rz(0), rz(1))}
 
-            Dim samples(histogram.Total - 1) As Single
-            Marshal.Copy(histogram.Data, samples, 0, samples.Length)
+    '        Dim samples(histogram.Total - 1) As Single
+    '        Marshal.Copy(histogram.Data, samples, 0, samples.Length)
 
-            Dim sortedHist As New SortedList(Of Single, Integer)(New compareAllowIdenticalSingleInverted)
+    '        Dim sortedHist As New SortedList(Of Single, Integer)(New compareAllowIdenticalSingleInverted)
 
-            For i = 0 To samples.Length - 1
-                sortedHist.Add(samples(i), i)
-            Next
+    '        For i = 0 To samples.Length - 1
+    '            sortedHist.Add(samples(i), i)
+    '        Next
 
-            For i = 0 To sortedHist.Count - 1
-                Dim key = sortedHist.ElementAt(i)
-                Dim val = key.Value
-                samples(val) = i + 1
-            Next
+    '        For i = 0 To sortedHist.Count - 1
+    '            Dim key = sortedHist.ElementAt(i)
+    '            Dim val = key.Value
+    '            samples(val) = i + 1
+    '        Next
 
-            Marshal.Copy(samples, 0, histogram.Data, samples.Length)
-            CalcBackProject({src}, {0, 1, 2}, histogram, dst2, ranges)
+    '        Marshal.Copy(samples, 0, histogram.Data, samples.Length)
+    '        CalcBackProject({src}, {0, 1, 2}, histogram, dst2, ranges)
 
-            If heartbeatX() Then maskval += 1
+    '        If heartbeatX() Then maskval += 1
 
-            If sortedHist.ElementAt(maskval).Key = 0 Then maskval = 0
-            Dim index = sortedHist.ElementAt(maskval).Value
+    '        If sortedHist.ElementAt(maskval).Key = 0 Then maskval = 0
+    '        Dim index = sortedHist.ElementAt(maskval).Value
 
-            InRange(dst2, index, index, dst3)
-            labels(3) = "There were " + CStr(sortedHist.ElementAt(maskval).Key) + " samples in bin " + CStr(index)
-        End Sub
-    End Class
-
-
+    '        InRange(dst2, index, index, dst3)
+    '        labels(3) = "There were " + CStr(sortedHist.ElementAt(maskval).Key) + " samples in bin " + CStr(index)
+    '    End Sub
+    'End Class
 
 
 
-    Public Class XR_Hist3Dcloud_BP_Filter : Inherits TaskParent
-        Public histogram As New Mat
-        Dim options As New Options_HistXD
-        Dim optionsEx As New Options_Hist3D
-        Public Sub New()
-            OptionParent.FindSlider("Histogram 3D Bins").Value = 16
-            dst3 = New Mat(dst3.Size(), MatType.CV_32FC3, 0)
-            labels(2) = "Mask of the pointcloud image after backprojection that removes 'blowback' pixels"
-            desc = "Backproject a 3D pointcloud histogram after thresholding the bins with the small samples."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            optionsEx.Run()
-            options.Run()
 
-            Dim bins = optionsEx.histogram3DBins
-            If src.Type <> MatType.CV_32FC3 Then src = task.pointCloud
 
-            Dim histInput(src.Total * 3 - 1) As Single
-            Marshal.Copy(src.Data, histInput, 0, histInput.Length)
+    'Public Class XR_Hist3Dcloud_BP_Filter : Inherits TaskParent
+    '    Public histogram As New Mat
+    '    Dim options As New Options_HistXD
+    '    Dim optionsEx As New Options_Hist3D
+    '    Public Sub New()
+    '        OptionParent.FindSlider("Histogram 3D Bins").Value = 16
+    '        dst3 = New Mat(dst3.Size(), MatType.CV_32FC3, 0)
+    '        labels(2) = "Mask of the pointcloud image after backprojection that removes 'blowback' pixels"
+    '        desc = "Backproject a 3D pointcloud histogram after thresholding the bins with the small samples."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        optionsEx.Run()
+    '        options.Run()
 
-            Dim rx = New Vec2f(-task.xRangeDefault, task.xRangeDefault)
-            Dim ry = New Vec2f(-task.yRangeDefault, task.yRangeDefault)
-            Dim rz = New Vec2f(0, task.MaxZmeters)
+    '        Dim bins = optionsEx.histogram3DBins
+    '        If src.Type <> MatType.CV_32FC3 Then src = task.pointCloud
 
-            Dim handleInput = GCHandle.Alloc(histInput, GCHandleType.Pinned)
-            Dim imagePtr = BackProjectCloud_Run(handleInput.AddrOfPinnedObject(), src.Rows, src.Cols, bins, options.threshold3D,
-                                                rx.Item(0), ry.Item(0), rz.Item(0),
-                                                rx.Item(1), ry.Item(1), rz.Item(1))
-            handleInput.Free()
+    '        Dim histInput(src.Total * 3 - 1) As Single
+    '        Marshal.Copy(src.Data, histInput, 0, histInput.Length)
 
-            dst2 = Mat.FromPixelData(dst2.Height, dst2.Width, MatType.CV_8U, imagePtr)
-            dst2.SetTo(0, task.noDepthMask)
-            dst3.SetTo(0)
-            task.pointCloud.CopyTo(dst3, dst2)
-        End Sub
-    End Class
+    '        Dim rx = New Vec2f(-task.xRangeDefault, task.xRangeDefault)
+    '        Dim ry = New Vec2f(-task.yRangeDefault, task.yRangeDefault)
+    '        Dim rz = New Vec2f(0, task.MaxZmeters)
+
+    '        Dim handleInput = GCHandle.Alloc(histInput, GCHandleType.Pinned)
+    '        Dim imagePtr = BackProjectCloud_Run(handleInput.AddrOfPinnedObject(), src.Rows, src.Cols, bins, options.threshold3D,
+    '                                            rx.Item(0), ry.Item(0), rz.Item(0),
+    '                                            rx.Item(1), ry.Item(1), rz.Item(1))
+    '        handleInput.Free()
+
+    '        dst2 = Mat.FromPixelData(dst2.Height, dst2.Width, MatType.CV_8U, imagePtr)
+    '        dst2.SetTo(0, task.noDepthMask)
+    '        dst3.SetTo(0)
+    '        task.pointCloud.CopyTo(dst3, dst2)
+    '    End Sub
+    'End Class
 End Namespace

@@ -35,29 +35,29 @@ Namespace VBClasses
 
 
 
-    Public Class XR_FindMinRect_Motion : Inherits TaskParent
-        Dim bgSub As New BGSubtract_Basics
-        Public Sub New()
-            OptionParent.FindSlider("MOG Learn Rate X1000").Value = 100 ' low threshold to maximize motion
-            desc = "Use minRectArea to encompass detected motion"
-            labels(2) = "MinRectArea of MOG motion"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            bgSub.Run(src)
-            dst1 = bgSub.dst2
-            Dim contours = FindContoursAsArray(dst1, RetrievalModes.Tree, contourApproximationModes.ApproxSimple)
+    'Public Class XR_FindMinRect_Motion : Inherits TaskParent
+    '    Dim bgSub As New BGSubtract_Basics
+    '    Public Sub New()
+    '        OptionParent.FindSlider("MOG Learn Rate X1000").Value = 100 ' low threshold to maximize motion
+    '        desc = "Use minRectArea to encompass detected motion"
+    '        labels(2) = "MinRectArea of MOG motion"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        bgSub.Run(src)
+    '        dst1 = bgSub.dst2
+    '        Dim contours = FindContoursAsArray(dst1, RetrievalModes.Tree, contourApproximationModes.ApproxSimple)
 
-            Dim contourCount As Integer
-            For Each tour In contours
-                Dim minRect = MinAreaRect(tour)
-                If minRect.BoundingRect.Width > 1 And minRect.BoundingRect.Height > 1 Then
-                    contourCount += 1
-                    Rectangle_Basics.DrawRotatedRect(minRect, dst1, contourCount Mod 256)
-                End If
-            Next
-            dst2 = ApplyPal(dst1)
-            labels(2) = "There were " + CStr(contourCount) + " contours found"
-            SetTrueText("Wave at the camera to see algorithm working...", 3)
-        End Sub
-    End Class
+    '        Dim contourCount As Integer
+    '        For Each tour In contours
+    '            Dim minRect = MinAreaRect(tour)
+    '            If minRect.BoundingRect.Width > 1 And minRect.BoundingRect.Height > 1 Then
+    '                contourCount += 1
+    '                Rectangle_Basics.DrawRotatedRect(minRect, dst1, contourCount Mod 256)
+    '            End If
+    '        Next
+    '        dst2 = ApplyPal(dst1)
+    '        labels(2) = "There were " + CStr(contourCount) + " contours found"
+    '        SetTrueText("Wave at the camera to see algorithm working...", 3)
+    '    End Sub
+    'End Class
 End Namespace

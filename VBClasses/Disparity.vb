@@ -60,16 +60,16 @@ Namespace VBClasses
 
     Public Class XR_Disparity_Edges : Inherits TaskParent
         Dim disparity As New Disparity_Basics
-        Dim edgeline As New EdgeLine_Basics
+        Dim edges As New Edge_Basics
         Public Sub New()
             desc = "Use features in bricks to confirm depth."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            edgeline.Run(task.leftView)
-            dst2 = edgeline.dst2.Clone
+            edges.Run(task.leftView)
+            dst2 = edges.dst2.Clone
 
-            edgeline.Run(task.rightView)
-            dst3 = edgeline.dst2.Clone
+            edges.Run(task.rightView)
+            dst3 = edges.dst2.Clone
 
             disparity.rightView = dst3
             disparity.Run(dst2)
@@ -187,37 +187,37 @@ Namespace VBClasses
 
 
 
-    Public Class Disparity_PlotError : Inherits TaskParent
-        Dim plot As New PlotOpenCV_CPP
-        Dim options As New Options_MotionCloud
-        Public Sub New()
-            desc = "Plot the error as a function of distance."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
+    'Public Class Disparity_PlotError : Inherits TaskParent
+    '    Dim plot As New PlotOpenCV_CPP
+    '    Dim options As New Options_MotionCloud
+    '    Public Sub New()
+    '        desc = "Plot the error as a function of distance."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        options.Run()
 
-            ' assume the disparity can be off by options.pixelError pixels
-            Dim disparityCoefficient = options.pixelError / (task.calibData.baseline * task.calibData.leftIntrinsics.fx)
+    '        ' assume the disparity can be off by options.pixelError pixels
+    '        Dim disparityCoefficient = options.pixelError / (task.calibData.baseline * task.calibData.leftIntrinsics.fx)
 
-            plot.srcX.Clear()
-            plot.srcY.Clear()
+    '        plot.srcX.Clear()
+    '        plot.srcY.Clear()
 
-            Dim x As Double
-            Dim y As Double
-            Dim maxDepth = 20 ' meters * 4 = 5 meters
-            For i = 0 To maxDepth - 1
-                x = x + 0.25
-                y = disparityCoefficient * x * x
-                plot.srcX.Add(x)
-                plot.srcY.Add(y)
-            Next
+    '        Dim x As Double
+    '        Dim y As Double
+    '        Dim maxDepth = 20 ' meters * 4 = 5 meters
+    '        For i = 0 To maxDepth - 1
+    '            x += 0.25
+    '            y = disparityCoefficient * x * x
+    '            plot.srcX.Add(x)
+    '            plot.srcY.Add(y)
+    '        Next
 
-            plot.Run(src)
-            dst2 = plot.dst2
-            labels(2) = "Depth (x) varies from 0 to " + x.ToString(fmt1) + " meters while error (y) varies from 0 to " +
-                             (plot.srcY.Last * 100).ToString(fmt1) + " cm's"
+    '        plot.Run(src)
+    '        dst2 = plot.dst2
+    '        labels(2) = "Depth (x) varies from 0 to " + x.ToString(fmt1) + " meters while error (y) varies from 0 to " +
+    '                         (plot.srcY.Last * 100).ToString(fmt1) + " cm's"
 
-            SetTrueText("Error = " + disparityCoefficient.ToString("0.000000") + " * depth * depth", 3)
-        End Sub
-    End Class
+    '        SetTrueText("Error = " + disparityCoefficient.ToString("0.000000") + " * depth * depth", 3)
+    '    End Sub
+    'End Class
 End Namespace

@@ -209,17 +209,17 @@ Namespace VBClasses
 
 
     Public Class XR_BrickLine_EdgesNoEdges : Inherits TaskParent
-        Public edges As New List(Of Integer)
+        Public edgeList As New List(Of Integer)
         Public noEdges As New List(Of Integer)
-        Dim edgeline As New EdgeLine_Basics
+        Dim edges As New Edge_Basics
         Public Sub New()
             desc = "Define each grid square according to whether it has edges or not.  Ignore peripheral bricks..."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            edgeline.Run(task.gray)
+            edges.Run(task.gray)
             dst2 = src.Clone
             dst3 = src.Clone
-            edges.Clear()
+            edgeList.Clear()
             noEdges.Clear()
             For i = 0 To task.gridRects.Count - 1
                 Dim r = task.gridRects(i)
@@ -227,11 +227,11 @@ Namespace VBClasses
                 If r.X + r.Width = dst2.Width Then Continue For
                 If r.Y = 0 Then Continue For
                 If r.Y + r.Height = dst2.Height Then Continue For
-                If CountNonZero(edgeline.dst2(r)) Then edges.Add(i) Else noEdges.Add(i)
+                If CountNonZero(edges.dst2(r)) Then edgeList.Add(i) Else noEdges.Add(i)
             Next
 
             If standaloneTest() Then
-                For Each index In edges
+                For Each index In edgeList
                     Rectangle(dst2, task.gridRects(index), white, task.lineWidth, task.lineType)
                 Next
                 For Each index In noEdges
@@ -239,8 +239,8 @@ Namespace VBClasses
                 Next
             End If
 
-            dst3.SetTo(white, edgeline.dst2)
-            labels(2) = CStr(edges.Count) + " bricks had edges"
+            dst3.SetTo(white, edges.dst2)
+            labels(2) = CStr(edgeList.Count) + " bricks had edges"
             labels(3) = CStr(noEdges.Count) + " bricks were featureless"
         End Sub
     End Class
@@ -250,32 +250,32 @@ Namespace VBClasses
 
 
     Public Class XR_BrickLine_LeftRightMotion : Inherits TaskParent
-        Dim edges As New EdgeLine_LeftRightMotion
+        Dim edgesLR As New EdgeLine_LeftRightMotion
         Dim fLess As New XR_BrickLine_EdgesNoEdges
         Dim mats As New Mat_4Click
         Public bestBricks As New List(Of Integer)
-        Dim edgeline As New EdgeLine_Basics
+        Dim edges As New Edge_Basics
         Public Sub New()
             labels(1) = "Left edges, right edges, bricks with left image edges, bricks with right image edges"
             labels(2) = "The cells below have depth and good correlation left to right"
             desc = "Display a line in both the left and right images using the bricks that contain the line"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            edges.Run(src)
-            mats.mat(0) = edges.dst2.Clone
-            mats.mat(1) = edges.dst3.Clone
+            edgesLR.Run(src)
+            mats.mat(0) = edgesLR.dst2.Clone
+            mats.mat(1) = edgesLR.dst3.Clone
 
-            fLess.Run(edges.dst2)
+            fLess.Run(edgesLR.dst2)
             mats.mat(2) = fLess.dst2.Clone
-            Dim leftEdges As New List(Of Integer)(fLess.edges)
+            Dim leftEdges As New List(Of Integer)(fLess.edgeList)
             For Each index In leftEdges
                 Rectangle(mats.mat(2), task.gridRects(index), white, task.lineWidth, task.lineType)
             Next
 
-            edgeline.Run(edges.dst3)
-            fLess.Run(edgeline.dst2)
+            edges.Run(edgesLR.dst3)
+            fLess.Run(edges.dst2)
             mats.mat(3) = fLess.dst2.Clone
-            Dim rightEdges As New List(Of Integer)(fLess.edges)
+            Dim rightEdges As New List(Of Integer)(fLess.edgeList)
             For Each index In rightEdges
                 Rectangle(mats.mat(3), task.gridRects(index), white, task.lineWidth, task.lineType)
             Next

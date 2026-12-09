@@ -62,122 +62,122 @@ Namespace VBClasses
 
 
 
-    Public Class XR_ImageOffset_SliceH : Inherits TaskParent
-        Dim iOff As New XR_ImageOffset_Basics
-        Dim plot As New PlotOpenCV_Points
-        Dim options As New Options_SLR
-        Dim slr As New SLR
-        Dim mats As New Mat_4to1
-        Public Sub New()
-            labels(2) = "Upper left is pointcloud X, upper right pointcloud Y, bottom left pointcloud Z"
-            desc = "Visualize a slice through the ImageOffsets_Basics images"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
+    'Public Class XR_ImageOffset_SliceH : Inherits TaskParent
+    '    Dim iOff As New XR_ImageOffset_Basics
+    '    Dim plot As New PlotOpenCV_Points
+    '    Dim options As New Options_SLR
+    '    Dim slr As New SLR
+    '    Dim mats As New Mat_4to1
+    '    Public Sub New()
+    '        labels(2) = "Upper left is pointcloud X, upper right pointcloud Y, bottom left pointcloud Z"
+    '        desc = "Visualize a slice through the ImageOffsets_Basics images"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        options.Run()
 
-            iOff.Run(src)
+    '        iOff.Run(src)
 
-            Dim pt = task.mouseMovePoint
-            If standalone And task.mouseMovePoint.X = 0 And task.mouseMovePoint.Y = 0 Then
-                pt = New cv.Point(dst2.Width / 2, dst2.Height / 2)
-            End If
+    '        Dim pt = task.mouseMovePoint
+    '        If standalone And task.mouseMovePoint.X = 0 And task.mouseMovePoint.Y = 0 Then
+    '            pt = New cv.Point(dst2.Width / 2, dst2.Height / 2)
+    '        End If
 
-            Dim slice As Mat
-            For i = 0 To 2
-                slice = iOff.pcFiltered(i).Row(pt.Y)
-                Dim inputX As New List(Of Double)
-                Dim inputY As New List(Of Double)
-                For j = 0 To dst2.Width - 1
-                    inputX.Add(j)
-                    inputY.Add(slice.Get(Of Single)(0, j))
-                Next
+    '        Dim slice As Mat
+    '        For i = 0 To 2
+    '            slice = iOff.pcFiltered(i).Row(pt.Y)
+    '            Dim inputX As New List(Of Double)
+    '            Dim inputY As New List(Of Double)
+    '            For j = 0 To dst2.Width - 1
+    '                inputX.Add(j)
+    '                inputY.Add(slice.Get(Of Single)(0, j))
+    '            Next
 
-                Dim outputX As New List(Of Double)
-                Dim outputY As New List(Of Double)
-                slr.SegmentedRegressionFast(inputX, inputY, options.tolerance, options.halfLength,
-                                            outputX, outputY)
+    '            Dim outputX As New List(Of Double)
+    '            Dim outputY As New List(Of Double)
+    '            slr.SegmentedRegressionFast(inputX, inputY, options.tolerance, options.halfLength,
+    '                                        outputX, outputY)
 
-                plot.input.Clear()
-                For j = 0 To outputX.Count - 1
-                    plot.input.Add(New Point2d(CDbl(outputX(j)), CDbl(outputY(j))))
-                Next
+    '            plot.input.Clear()
+    '            For j = 0 To outputX.Count - 1
+    '                plot.input.Add(New Point2d(CDbl(outputX(j)), CDbl(outputY(j))))
+    '            Next
 
-                plot.minY = Choose(i + 1, -task.xRange, -task.yRange, 0)
-                plot.maxY = Choose(i + 1, task.xRange, task.yRange, task.MaxZmeters)
-                plot.Run(src)
+    '            plot.minY = Choose(i + 1, -task.xRange, -task.yRange, 0)
+    '            plot.maxY = Choose(i + 1, task.xRange, task.yRange, task.MaxZmeters)
+    '            plot.Run(src)
 
-                mats.mat(i) = plot.dst2.Clone
-            Next
+    '            mats.mat(i) = plot.dst2.Clone
+    '        Next
 
-            mats.Run(emptyMat)
-            dst2 = mats.dst2
+    '        mats.Run(emptyMat)
+    '        dst2 = mats.dst2
 
-            Dim p1 = New cv.Point(0, pt.Y), p2 = New cv.Point(dst2.Width, pt.Y)
-            Line(task.color, p1, p2, task.highlight, task.lineWidth)
-            Line(task.depthRGB, p1, p2, task.highlight, task.lineWidth)
-        End Sub
-    End Class
-
-
+    '        Dim p1 = New cv.Point(0, pt.Y), p2 = New cv.Point(dst2.Width, pt.Y)
+    '        Line(task.color, p1, p2, task.highlight, task.lineWidth)
+    '        Line(task.depthRGB, p1, p2, task.highlight, task.lineWidth)
+    '    End Sub
+    'End Class
 
 
 
 
 
-    Public Class XR_ImageOffset_SliceV : Inherits TaskParent
-        Dim iOff As New XR_ImageOffset_Basics
-        Dim plot As New PlotOpenCV_Points
-        Dim options As New Options_SLR
-        Dim slr As New SLR
-        Dim mats As New Mat_4to1
-        Public Sub New()
-            labels(2) = "Upper left is pointcloud X, upper right pointcloud Y, bottom left pointcloud Z"
-            desc = "Visualize a slice through the ImageOffsets_Basics images"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
 
-            iOff.Run(src)
 
-            Dim pt = task.mouseMovePoint
-            If standalone And task.mouseMovePoint.X = 0 And task.mouseMovePoint.Y = 0 Then
-                pt = New cv.Point(dst2.Width / 2, dst2.Height / 2)
-            End If
+    'Public Class XR_ImageOffset_SliceV : Inherits TaskParent
+    '    Dim iOff As New XR_ImageOffset_Basics
+    '    Dim plot As New PlotOpenCV_Points
+    '    Dim options As New Options_SLR
+    '    Dim slr As New SLR
+    '    Dim mats As New Mat_4to1
+    '    Public Sub New()
+    '        labels(2) = "Upper left is pointcloud X, upper right pointcloud Y, bottom left pointcloud Z"
+    '        desc = "Visualize a slice through the ImageOffsets_Basics images"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        options.Run()
 
-            Dim slice As Mat
-            For i = 0 To 2
-                slice = iOff.pcFiltered(i).Col(pt.X)
-                Dim inputX As New List(Of Double)
-                Dim inputY As New List(Of Double)
-                For j = 0 To dst2.Height - 1
-                    inputX.Add(CDbl(j))
-                    inputY.Add(CDbl(slice.Get(Of Single)(j, 0)))
-                Next
+    '        iOff.Run(src)
 
-                Dim outputX As New List(Of Double)
-                Dim outputY As New List(Of Double)
-                slr.SegmentedRegressionFast(inputX, inputY, options.tolerance, options.halfLength,
-                                            outputX, outputY)
+    '        Dim pt = task.mouseMovePoint
+    '        If standalone And task.mouseMovePoint.X = 0 And task.mouseMovePoint.Y = 0 Then
+    '            pt = New cv.Point(dst2.Width / 2, dst2.Height / 2)
+    '        End If
 
-                plot.input.Clear()
-                For j = 0 To outputX.Count - 1
-                    plot.input.Add(New Point2d(CDbl(outputX(j)), CDbl(outputY(j))))
-                Next
+    '        Dim slice As Mat
+    '        For i = 0 To 2
+    '            slice = iOff.pcFiltered(i).Col(pt.X)
+    '            Dim inputX As New List(Of Double)
+    '            Dim inputY As New List(Of Double)
+    '            For j = 0 To dst2.Height - 1
+    '                inputX.Add(CDbl(j))
+    '                inputY.Add(CDbl(slice.Get(Of Single)(j, 0)))
+    '            Next
 
-                plot.minY = Choose(i + 1, -task.xRange, -task.yRange, 0)
-                plot.maxY = Choose(i + 1, task.xRange, task.yRange, task.MaxZmeters)
-                plot.Run(src)
-                mats.mat(i) = plot.dst2.Clone
-            Next
+    '            Dim outputX As New List(Of Double)
+    '            Dim outputY As New List(Of Double)
+    '            slr.SegmentedRegressionFast(inputX, inputY, options.tolerance, options.halfLength,
+    '                                        outputX, outputY)
 
-            mats.Run(emptyMat)
-            dst2 = mats.dst2
+    '            plot.input.Clear()
+    '            For j = 0 To outputX.Count - 1
+    '                plot.input.Add(New Point2d(CDbl(outputX(j)), CDbl(outputY(j))))
+    '            Next
 
-            Dim p1 = New cv.Point(pt.X, 0), p2 = New cv.Point(pt.X, dst2.Height)
-            Line(task.color, p1, p2, task.highlight, task.lineWidth)
-            Line(task.depthRGB, p1, p2, task.highlight, task.lineWidth)
-        End Sub
-    End Class
+    '            plot.minY = Choose(i + 1, -task.xRange, -task.yRange, 0)
+    '            plot.maxY = Choose(i + 1, task.xRange, task.yRange, task.MaxZmeters)
+    '            plot.Run(src)
+    '            mats.mat(i) = plot.dst2.Clone
+    '        Next
+
+    '        mats.Run(emptyMat)
+    '        dst2 = mats.dst2
+
+    '        Dim p1 = New cv.Point(pt.X, 0), p2 = New cv.Point(pt.X, dst2.Height)
+    '        Line(task.color, p1, p2, task.highlight, task.lineWidth)
+    '        Line(task.depthRGB, p1, p2, task.highlight, task.lineWidth)
+    '    End Sub
+    'End Class
 
 
 
@@ -283,25 +283,25 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Image_MSER : Inherits TaskParent
-        Public images As New XR_Image_Series
-        Dim core As New MSER_Detect
-        Dim options As New Options_Images
-        Public Sub New()
-            If standalone Then task.gOptions.showMyDst1.Checked = True
-            OptionParent.FindSlider("MSER Min Area").Value = 15
-            OptionParent.FindSlider("MSER Max Area").Value = 200000
-            desc = "Find the MSER (Maximally Stable Extermal Regions) in the still image."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
+    'Public Class XR_Image_MSER : Inherits TaskParent
+    '    Public images As New XR_Image_Series
+    '    Dim core As New MSER_Detect
+    '    Dim options As New Options_Images
+    '    Public Sub New()
+    '        If standalone Then task.gOptions.showMyDst1.Checked = True
+    '        OptionParent.FindSlider("MSER Min Area").Value = 15
+    '        OptionParent.FindSlider("MSER Max Area").Value = 200000
+    '        desc = "Find the MSER (Maximally Stable Extermal Regions) in the still image."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        options.Run()
 
-            images.Run(options.fullsizeImage)
-            dst1 = images.dst2
-            core.Run(dst1)
-            dst2 = core.dst2
-        End Sub
-    End Class
+    '        images.Run(options.fullsizeImage)
+    '        dst1 = images.dst2
+    '        core.Run(dst1)
+    '        dst2 = core.dst2
+    '    End Sub
+    'End Class
 
 
 
@@ -333,73 +333,73 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Fuzzy_Basics : Inherits TaskParent
-        Implements IDisposable
-        Dim reduction As New Reduction_Basics
-        Dim options As New Options_Contours
-        Public contours As cv.Point()()
-        Public sortlist As New SortedList(Of Integer, Vec2i)(New compareAllowIdenticalIntegerInverted)
-        Public Sub New()
-            Dim floodRadio = OptionParent.findRadio("FloodFill")
-            If floodRadio.Enabled Then floodRadio.Enabled = False ' too much special handling - cv_32SC1 image 
-            If standalone Then task.gOptions.showMyDst1.Checked = True
-            cPtr = Fuzzy_Open()
-            OptionParent.findRadio("CComp").Checked = True
-            labels = {"", "Solid regions", "8-Bit output of Fuzzy_Basics", "Fuzzy edges"}
-            desc = "That which is not solid is fuzzy"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
+    'Public Class XR_Fuzzy_Basics : Inherits TaskParent
+    '    Implements IDisposable
+    '    Dim reduction As New Reduction_Basics
+    '    Dim options As New Options_Contours
+    '    Public contours As cv.Point()()
+    '    Public sortlist As New SortedList(Of Integer, Vec2i)(New compareAllowIdenticalIntegerInverted)
+    '    Public Sub New()
+    '        Dim floodRadio = OptionParent.findRadio("FloodFill")
+    '        If floodRadio.Enabled Then floodRadio.Enabled = False ' too much special handling - cv_32SC1 image 
+    '        If standalone Then task.gOptions.showMyDst1.Checked = True
+    '        cPtr = Fuzzy_Open()
+    '        OptionParent.findRadio("CComp").Checked = True
+    '        labels = {"", "Solid regions", "8-Bit output of Fuzzy_Basics", "Fuzzy edges"}
+    '        desc = "That which is not solid is fuzzy"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        options.Run()
 
-            reduction.Run(src)
-            dst0 = reduction.dst2
-            If dst0.Channels() <> 1 Then CvtColor(dst0, dst0, ColorConversionCodes.BGR2GRAY)
+    '        reduction.Run(src)
+    '        dst0 = reduction.dst2
+    '        If dst0.Channels() <> 1 Then CvtColor(dst0, dst0, ColorConversionCodes.BGR2GRAY)
 
-            Dim dataSrc(dst0.Total) As Byte
-            dst0.GetArray(Of Byte)(dataSrc)
-            Dim handleSrc = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
-            Dim imagePtr = Fuzzy_Run(cPtr, handleSrc.AddrOfPinnedObject(), dst0.Rows, dst0.Cols)
-            handleSrc.Free()
+    '        Dim dataSrc(dst0.Total) As Byte
+    '        dst0.GetArray(Of Byte)(dataSrc)
+    '        Dim handleSrc = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
+    '        Dim imagePtr = Fuzzy_Run(cPtr, handleSrc.AddrOfPinnedObject(), dst0.Rows, dst0.Cols)
+    '        handleSrc.Free()
 
-            dst2 = Mat.FromPixelData(dst0.Rows, dst0.Cols, MatType.CV_8UC1, imagePtr).Clone
-            Threshold(dst2, dst3, 0, 255, ThresholdTypes.BinaryInv)
+    '        dst2 = Mat.FromPixelData(dst0.Rows, dst0.Cols, MatType.CV_8UC1, imagePtr).Clone
+    '        Threshold(dst2, dst3, 0, 255, ThresholdTypes.BinaryInv)
 
-            Dim tmp As New Mat
-            If options.retrievalMode = RetrievalModes.CComp Or options.retrievalMode = RetrievalModes.FloodFill Then
-                dst3.ConvertTo(tmp, MatType.CV_32S)
-            Else
-                dst3.ConvertTo(tmp, MatType.CV_8U)
-            End If
-            contours = FindContoursAsArray(tmp, options.retrievalMode, options.ApproximationMode)
+    '        Dim tmp As New Mat
+    '        If options.retrievalMode = RetrievalModes.CComp Or options.retrievalMode = RetrievalModes.FloodFill Then
+    '            dst3.ConvertTo(tmp, MatType.CV_32S)
+    '        Else
+    '            dst3.ConvertTo(tmp, MatType.CV_8U)
+    '        End If
+    '        contours = FindContoursAsArray(tmp, options.retrievalMode, options.ApproximationMode)
 
-            sortlist.Clear()
-            For i = 0 To contours.Length - 1
-                ' get this region's ID
-                Dim maskID As Integer = 0
-                Dim pt = contours(i)(0)
-                For y = pt.Y - 1 To pt.Y + 1
-                    For x = pt.X - 1 To pt.X + 1
-                        If x < src.Width And y < src.Height And x >= 0 And y >= 0 Then
-                            Dim val = dst2.Get(Of Byte)(y, x)
-                            If val <> 0 Then
-                                maskID = val
-                                Exit For
-                            End If
-                        End If
-                    Next
-                    If maskID <> 0 Then Exit For
-                Next
-                sortlist.Add(contours(i).Length, New cv.Point(i, maskID))
-            Next
+    '        sortlist.Clear()
+    '        For i = 0 To contours.Length - 1
+    '            ' get this region's ID
+    '            Dim maskID As Integer = 0
+    '            Dim pt = contours(i)(0)
+    '            For y = pt.Y - 1 To pt.Y + 1
+    '                For x = pt.X - 1 To pt.X + 1
+    '                    If x < src.Width And y < src.Height And x >= 0 And y >= 0 Then
+    '                        Dim val = dst2.Get(Of Byte)(y, x)
+    '                        If val <> 0 Then
+    '                            maskID = val
+    '                            Exit For
+    '                        End If
+    '                    End If
+    '                Next
+    '                If maskID <> 0 Then Exit For
+    '            Next
+    '            sortlist.Add(contours(i).Length, New cv.Point(i, maskID))
+    '        Next
 
-            dst1 = ApplyPal(dst2 + 1, 0)
-            dst1.SetTo(0, dst3)
-            labels(1) = "There were " + CStr(sortlist.Count) + " contour > 100 points."
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = Fuzzy_Close(cPtr)
-        End Sub
-    End Class
+    '        dst1 = ApplyPal(dst2 + 1, 0)
+    '        dst1.SetTo(0, dst3)
+    '        labels(1) = "There were " + CStr(sortlist.Count) + " contour > 100 points."
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        If cPtr <> 0 Then cPtr = Fuzzy_Close(cPtr)
+    '    End Sub
+    'End Class
 
 
 
@@ -469,59 +469,39 @@ Namespace VBClasses
 
 
 
-
-
-    Public Class XR_Fuzzy_ContoursDepth : Inherits TaskParent
-        Public fuzzyD As New XR_Fuzzy_Basics
-        Public Sub New()
-            desc = "Use contours to outline solids in the depth data"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            fuzzyD.Run(task.depthRGB)
-            dst2 = fuzzyD.dst1
-        End Sub
-    End Class
-
-
-
-
-
-
-
-
-    Public Class XR_Fuzzy_NeighborProof : Inherits TaskParent
-        Dim fuzzy As New XR_Fuzzy_Basics
-        Dim proofFailed As Boolean = False
-        Public Sub New()
-            desc = "Prove that every contour cv.Point has at one and only one neighbor with the mask ID and that the rest are zero"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            If proofFailed Then Exit Sub
-            fuzzy.Run(src)
-            dst2 = fuzzy.dst1
-            For i = 0 To fuzzy.contours.Length - 1
-                Dim len = fuzzy.contours(i).Length
-                For j = 0 To len - 1
-                    Dim pt = fuzzy.contours(i)(j)
-                    Dim maskID As Integer = 0
-                    For y = Math.Max(0, pt.Y - 1) To pt.Y + 1
-                        For x = Math.Max(0, pt.X - 1) To pt.X + 1
-                            If x < src.Width And y < src.Height Then
-                                Dim val = dst2.Get(Of Byte)(y, x)
-                                If val <> 0 Then maskID = val
-                                If maskID <> 0 And val <> 0 And maskID <> val Then
-                                    MessageBox.Show("Proof has failed!  There is more than one mask ID identified by this contour cv.Point.")
-                                    proofFailed = True
-                                    Exit Sub
-                                End If
-                            End If
-                        Next
-                    Next
-                Next
-            Next
-            SetTrueText("Results are valid." + vbCrLf + "Mask ID's for all contour points in each region identified only one region.", New cv.Point(10, 50), 3)
-        End Sub
-    End Class
+    'Public Class XR_Fuzzy_NeighborProof : Inherits TaskParent
+    '    Dim fuzzy As New XR_Fuzzy_Basics
+    '    Dim proofFailed As Boolean = False
+    '    Public Sub New()
+    '        desc = "Prove that every contour cv.Point has at one and only one neighbor with the mask ID and that the rest are zero"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        If proofFailed Then Exit Sub
+    '        fuzzy.Run(src)
+    '        dst2 = fuzzy.dst1
+    '        For i = 0 To fuzzy.contours.Length - 1
+    '            Dim len = fuzzy.contours(i).Length
+    '            For j = 0 To len - 1
+    '                Dim pt = fuzzy.contours(i)(j)
+    '                Dim maskID As Integer = 0
+    '                For y = Math.Max(0, pt.Y - 1) To pt.Y + 1
+    '                    For x = Math.Max(0, pt.X - 1) To pt.X + 1
+    '                        If x < src.Width And y < src.Height Then
+    '                            Dim val = dst2.Get(Of Byte)(y, x)
+    '                            If val <> 0 Then maskID = val
+    '                            If maskID <> 0 And val <> 0 And maskID <> val Then
+    '                                MessageBox.Show("Proof has failed!  There is more than one mask ID identified by this contour cv.Point.")
+    '                                proofFailed = True
+    '                                Exit Sub
+    '                            End If
+    '                        End If
+    '                    Next
+    '                Next
+    '            Next
+    '        Next
+    '        SetTrueText("Results are valid." + vbCrLf + "Mask ID's for all contour points in each region identified only one region.", New cv.Point(10, 50), 3)
+    '    End Sub
+    'End Class
 
 
 
@@ -530,90 +510,90 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Fuzzy_TrackerDepthClick : Inherits TaskParent
-        Public tracker As New XR_Fuzzy_TrackerDepth
-        Public highlightPoint As cv.Point
-        Public highlightRect As cv.Rect
-        Public highlightRegion = -1
-        Public Sub New()
-            desc = "Create centroids and rect's for solid regions and track them - tracker"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            tracker.Run(src)
-            dst2 = tracker.dst2
+    'Public Class XR_Fuzzy_TrackerDepthClick : Inherits TaskParent
+    '    Public tracker As New XR_Fuzzy_TrackerDepth
+    '    Public highlightPoint As cv.Point
+    '    Public highlightRect As cv.Rect
+    '    Public highlightRegion = -1
+    '    Public Sub New()
+    '        desc = "Create centroids and rect's for solid regions and track them - tracker"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        tracker.Run(src)
+    '        dst2 = tracker.dst2
 
-            If highlightRegion < 0 Then SetTrueText("Click any color region to get more details and track it", New cv.Point(10, 50), 3)
+    '        If highlightRegion < 0 Then SetTrueText("Click any color region to get more details and track it", New cv.Point(10, 50), 3)
 
-            dst3 = tracker.fuzzy.dst1
-            If task.mouseClickFlag Then
-                highlightPoint = task.clickPoint
-                highlightRegion = tracker.fuzzy.dst2.Get(Of Byte)(highlightPoint.Y, highlightPoint.X)
-            End If
-            If highlightRegion >= 0 Then
-                Dim tmp As New Mat
-                Threshold(tracker.fuzzy.dst2, tmp, 0, 255, cv.ThresholdTypes.Binary)
-                'InRange(tracker.fuzzy.dst2, highlightRegion, highlightRegion + 1, dst1)
-                'dst3.SetTo(Scalar.Yellow, dst1)
-            End If
-            labels(2) = CStr(tracker.fuzzy.sortlist.Count) + " regions were found in the image."
-        End Sub
-    End Class
-
-
+    '        dst3 = tracker.fuzzy.dst1
+    '        If task.mouseClickFlag Then
+    '            highlightPoint = task.clickPoint
+    '            highlightRegion = tracker.fuzzy.dst2.Get(Of Byte)(highlightPoint.Y, highlightPoint.X)
+    '        End If
+    '        If highlightRegion >= 0 Then
+    '            Dim tmp As New Mat
+    '            Threshold(tracker.fuzzy.dst2, tmp, 0, 255, cv.ThresholdTypes.Binary)
+    '            'InRange(tracker.fuzzy.dst2, highlightRegion, highlightRegion + 1, dst1)
+    '            'dst3.SetTo(Scalar.Yellow, dst1)
+    '        End If
+    '        labels(2) = CStr(tracker.fuzzy.sortlist.Count) + " regions were found in the image."
+    '    End Sub
+    'End Class
 
 
 
 
 
 
-    Public Class XR_Fuzzy_TrackerDepth : Inherits TaskParent
-        Public fuzzy As New XR_Fuzzy_Basics
-        Public centroids As New List(Of cv.Point)
-        Public rects As New List(Of cv.Rect)
-        Public layoutColor As New List(Of Integer)
-        Public highlightPoint As cv.Point
-        Public highlightRect As cv.Rect
-        Public highlightRegion = -1
-        Dim options As New Options_TrackerDepth
-        Public Sub New()
-            desc = "Create centroids and rect's for solid regions and track them - tracker"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
 
-            fuzzy.Run(task.depthRGB)
-            dst2 = fuzzy.dst1
 
-            centroids.Clear()
-            rects.Clear()
-            layoutColor.Clear()
-            Dim minX As Double, maxX As Double
-            Dim minY As Double, maxY As Double
-            For Each vec In fuzzy.sortlist.Values
-                Dim contours = fuzzy.contours(vec(0))
-                Dim points = Mat.FromPixelData(contours.Length, 1, MatType.CV_32SC2, contours.ToArray)
-                Dim center = Sum(points)
-                points = Mat.FromPixelData(contours.Length, 2, MatType.CV_32S, contours.ToArray)
-                MinMaxIdx(points.Col(0), minX, maxX)
-                MinMaxIdx(points.Col(1), minY, maxY)
+    'Public Class XR_Fuzzy_TrackerDepth : Inherits TaskParent
+    '    Public fuzzy As New XR_Fuzzy_Basics
+    '    Public centroids As New List(Of cv.Point)
+    '    Public rects As New List(Of cv.Rect)
+    '    Public layoutColor As New List(Of Integer)
+    '    Public highlightPoint As cv.Point
+    '    Public highlightRect As cv.Rect
+    '    Public highlightRegion = -1
+    '    Dim options As New Options_TrackerDepth
+    '    Public Sub New()
+    '        desc = "Create centroids and rect's for solid regions and track them - tracker"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        options.Run()
 
-                Dim rect = New cv.Rect(minX, minY, maxX - minX, maxY - minY)
-                If rect.Width * rect.Height > options.minRectSize Then
-                    Dim centroid = New Point2f(center(0) / contours.Length, center(1) / contours.Length)
-                    centroids.Add(centroid)
-                    rects.Add(rect)
-                    layoutColor.Add(vec(1))
-                    If options.displayRect Then
-                        Circle(dst2, centroid, task.DotSize + 3, Scalar.Yellow, -1, task.lineType)
-                        Circle(dst2, centroid, task.DotSize, Scalar.Red, -1, task.lineType)
-                        Rectangle(dst2, rect, Scalar.Yellow, 2)
-                    End If
-                End If
-            Next
+    '        fuzzy.Run(task.depthRGB)
+    '        dst2 = fuzzy.dst1
 
-            labels(2) = CStr(fuzzy.sortlist.Count) + " regions were found in the image."
-        End Sub
-    End Class
+    '        centroids.Clear()
+    '        rects.Clear()
+    '        layoutColor.Clear()
+    '        Dim minX As Double, maxX As Double
+    '        Dim minY As Double, maxY As Double
+    '        For Each vec In fuzzy.sortlist.Values
+    '            Dim contours = fuzzy.contours(vec(0))
+    '            Dim points = Mat.FromPixelData(contours.Length, 1, MatType.CV_32SC2, contours.ToArray)
+    '            Dim center = Sum(points)
+    '            points = Mat.FromPixelData(contours.Length, 2, MatType.CV_32S, contours.ToArray)
+    '            MinMaxIdx(points.Col(0), minX, maxX)
+    '            MinMaxIdx(points.Col(1), minY, maxY)
+
+    '            Dim rect = New cv.Rect(minX, minY, maxX - minX, maxY - minY)
+    '            If rect.Width * rect.Height > options.minRectSize Then
+    '                Dim centroid = New Point2f(center(0) / contours.Length, center(1) / contours.Length)
+    '                centroids.Add(centroid)
+    '                rects.Add(rect)
+    '                layoutColor.Add(vec(1))
+    '                If options.displayRect Then
+    '                    Circle(dst2, centroid, task.DotSize + 3, Scalar.Yellow, -1, task.lineType)
+    '                    Circle(dst2, centroid, task.DotSize, Scalar.Red, -1, task.lineType)
+    '                    Rectangle(dst2, rect, Scalar.Yellow, 2)
+    '                End If
+    '            End If
+    '        Next
+
+    '        labels(2) = CStr(fuzzy.sortlist.Count) + " regions were found in the image."
+    '    End Sub
+    'End Class
 
 
 
@@ -812,93 +792,93 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedC_CPP : Inherits TaskParent
-        Implements IDisposable
-        Public classCount As Integer
-        Public rcList As New List(Of rcData)
-        Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
-        Public Sub New()
-            cPtr = RedCloudLined_Open()
-            desc = "Run the C++ RedCloud interface without a mask"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            dst1 = If(src.Type = cv.MatType.CV_8U, src.Clone, task.color8U.dst2.Clone)
+    'Public Class XR_RedC_CPP : Inherits TaskParent
+    '    Implements IDisposable
+    '    Public classCount As Integer
+    '    Public rcList As New List(Of rcData)
+    '    Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
+    '    Public Sub New()
+    '        cPtr = RedCloudLined_Open()
+    '        desc = "Run the C++ RedCloud interface without a mask"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        dst1 = If(src.Type = cv.MatType.CV_8U, src.Clone, task.color8U.dst2.Clone)
 
-            Dim imagePtr As IntPtr
-            Dim inputData(dst1.Total - 1) As Byte
-            dst1.GetArray(Of Byte)(inputData)
-            Dim handleInput = GCHandle.Alloc(inputData, GCHandleType.Pinned)
+    '        Dim imagePtr As IntPtr
+    '        Dim inputData(dst1.Total - 1) As Byte
+    '        dst1.GetArray(Of Byte)(inputData)
+    '        Dim handleInput = GCHandle.Alloc(inputData, GCHandleType.Pinned)
 
-            imagePtr = RedCloudLined_Run(cPtr, handleInput.AddrOfPinnedObject(), dst1.Rows, dst1.Cols)
-            handleInput.Free()
-            dst0 = Mat.FromPixelData(dst1.Rows, dst1.Cols, MatType.CV_8U, imagePtr).Clone
+    '        imagePtr = RedCloudLined_Run(cPtr, handleInput.AddrOfPinnedObject(), dst1.Rows, dst1.Cols)
+    '        handleInput.Free()
+    '        dst0 = Mat.FromPixelData(dst1.Rows, dst1.Cols, MatType.CV_8U, imagePtr).Clone
 
-            classCount = RedCloudLined_Count(cPtr)
+    '        classCount = RedCloudLined_Count(cPtr)
 
-            If classCount = 0 Then Exit Sub ' no data to process.
+    '        If classCount = 0 Then Exit Sub ' no data to process.
 
-            Dim rectData = Mat.FromPixelData(classCount, 1, MatType.CV_32SC4, RedCloudLined_Rects(cPtr))
-            Dim rects(classCount - 1) As cv.Rect
-            rectData.GetArray(Of cv.Rect)(rects)
+    '        Dim rectData = Mat.FromPixelData(classCount, 1, MatType.CV_32SC4, RedCloudLined_Rects(cPtr))
+    '        Dim rects(classCount - 1) As cv.Rect
+    '        rectData.GetArray(Of cv.Rect)(rects)
 
-            Dim rcListLast = New List(Of rcData)(rcList)
-            Dim rcMapLast As Mat = IDMap.Clone
+    '        Dim rcListLast = New List(Of rcData)(rcList)
+    '        Dim rcMapLast As Mat = IDMap.Clone
 
-            Dim index As Integer = 1
-            Dim newList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
-            For i = 0 To rects.Length - 1
-                Dim rc = New rcData(dst0(rects(i)), rects(i), index)
-                If rc.pixels < task.minCellSize Then Continue For
-                newList.Add(rc.pixels, rc)
-                index += 1
-            Next
+    '        Dim index As Integer = 1
+    '        Dim newList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
+    '        For i = 0 To rects.Length - 1
+    '            Dim rc = New rcData(dst0(rects(i)), rects(i), index)
+    '            If rc.pixels < task.minCellSize Then Continue For
+    '            newList.Add(rc.pixels, rc)
+    '            index += 1
+    '        Next
 
-            Dim r2 As cv.Rect
-            Dim count As Integer
-            rcList.Clear()
-            rcList.Add(New rcData)
-            Dim usedColor As New List(Of Integer)
-            For Each rc In newList.Values
-                Dim r1 = rc.rect
-                r2 = New cv.Rect(0, 0, 1, 1) ' fake rect for conditional below...
-                Dim indexLast As Integer = rcMapLast.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                If indexLast > 0 And indexLast < rcListLast.Count Then
-                    indexLast -= 1 ' index is 1 less than the IDMap value
-                    r2 = rcListLast(indexLast).rect
-                Else
-                    indexLast = -1
-                End If
-                If indexLast >= 0 And r1.IntersectsWith(r2) And task.optionsChanged = False Then
-                    rc.age = rcListLast(indexLast).age + 1
-                    If rc.age >= 1000 Then rc.age = 100
-                    count += 1
-                End If
+    '        Dim r2 As cv.Rect
+    '        Dim count As Integer
+    '        rcList.Clear()
+    '        rcList.Add(New rcData)
+    '        Dim usedColor As New List(Of Integer)
+    '        For Each rc In newList.Values
+    '            Dim r1 = rc.rect
+    '            r2 = New cv.Rect(0, 0, 1, 1) ' fake rect for conditional below...
+    '            Dim indexLast As Integer = rcMapLast.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+    '            If indexLast > 0 And indexLast < rcListLast.Count Then
+    '                indexLast -= 1 ' index is 1 less than the IDMap value
+    '                r2 = rcListLast(indexLast).rect
+    '            Else
+    '                indexLast = -1
+    '            End If
+    '            If indexLast >= 0 And r1.IntersectsWith(r2) And task.optionsChanged = False Then
+    '                rc.age = rcListLast(indexLast).age + 1
+    '                If rc.age >= 1000 Then rc.age = 100
+    '                count += 1
+    '            End If
 
-                If usedColor.Contains(rc.ID) Then rc.age = 1
-                usedColor.Add(rc.ID)
+    '            If usedColor.Contains(rc.ID) Then rc.age = 1
+    '            usedColor.Add(rc.ID)
 
-                rc.ID = rcList.Count
-                rc.index = rcList.Count
-                rcList.Add(rc)
-                IDMap(rc.rect).SetTo(rc.ID, rc.mask)
-                SetTrueText(CStr(rc.ID), rc.maxDist)
-            Next
+    '            rc.ID = rcList.Count
+    '            rc.index = rcList.Count
+    '            rcList.Add(rc)
+    '            IDMap(rc.rect).SetTo(rc.ID, rc.mask)
+    '            SetTrueText(CStr(rc.ID), rc.maxDist)
+    '        Next
 
-            dst2.SetTo(0)
-            For Each rc In rcList
-                InRange(IDMap(rc.rect), rc.ID, rc.ID, rc.mask)
-                rc.buildMaxDist(rc.mask)
-                dst2(rc.rect).SetTo(task.scalarColors(rc.ID), rc.mask)
-                Circle(dst2, rc.maxDist, task.DotSize, task.highlight, -1)
-            Next
+    '        dst2.SetTo(0)
+    '        For Each rc In rcList
+    '            InRange(IDMap(rc.rect), rc.ID, rc.ID, rc.mask)
+    '            rc.buildMaxDist(rc.mask)
+    '            dst2(rc.rect).SetTo(task.scalarColors(rc.ID), rc.mask)
+    '            Circle(dst2, rc.maxDist, task.DotSize, task.highlight, -1)
+    '        Next
 
-            labels(2) = CStr(classCount) + " cells. " + CStr(rcList.Count) + " cells >" +
-                        " minpixels (" + CStr(task.minCellSize) + ".  " + CStr(count) + " matched To previous generation"
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = RedCloudLined_Close(cPtr)
-        End Sub
-    End Class
+    '        labels(2) = CStr(classCount) + " cells. " + CStr(rcList.Count) + " cells >" +
+    '                    " minpixels (" + CStr(task.minCellSize) + ".  " + CStr(count) + " matched To previous generation"
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        If cPtr <> 0 Then cPtr = RedCloudLined_Close(cPtr)
+    '    End Sub
+    'End Class
 
 
 

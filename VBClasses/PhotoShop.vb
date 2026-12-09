@@ -96,108 +96,108 @@ Namespace VBClasses
 
 
     ' https://blog.csdn.net/just_sort/article/details/85982871
-    Public Class XR_PhotoShop_WhiteBalancePlot : Inherits TaskParent
-        Dim hist As New Histogram_Graph
-        Dim whiteCPP As New PhotoShop_WhiteBalance
-        Public Sub New()
-            hist.plotRequested = True
-            labels = {"", "", "Image with auto white balance", "Histogram of pixel values"}
-            desc = "Automate getting the right white balance"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            Static thresholdSlider = OptionParent.FindSlider("white balance threshold X100")
-            Dim thresholdVal = thresholdSlider.Value / 100
+    'Public Class XR_PhotoShop_WhiteBalancePlot : Inherits TaskParent
+    '    Dim hist As New Histogram_Graph
+    '    Dim whiteCPP As New PhotoShop_WhiteBalance
+    '    Public Sub New()
+    '        hist.plotRequested = True
+    '        labels = {"", "", "Image with auto white balance", "Histogram of pixel values"}
+    '        desc = "Automate getting the right white balance"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        Static thresholdSlider = OptionParent.FindSlider("white balance threshold X100")
+    '        Dim thresholdVal = thresholdSlider.Value / 100
 
-            Dim rgb32f As New Mat
-            src.ConvertTo(rgb32f, MatType.CV_32FC3)
-            Dim maxVal As Double, minVal As Double
-            MinMaxLoc(rgb32f, minVal, maxVal)
+    '        Dim rgb32f As New Mat
+    '        src.ConvertTo(rgb32f, MatType.CV_32FC3)
+    '        Dim maxVal As Double, minVal As Double
+    '        MinMaxLoc(rgb32f, minVal, maxVal)
 
-            Dim planes() = Split(rgb32f)
-            Dim sum32f = planes(0) + planes(1) + planes(2)
-            src = sum32f
-            hist.Run(src)
-            dst3 = hist.dst2
+    '        Dim planes() = Split(rgb32f)
+    '        Dim sum32f = planes(0) + planes(1) + planes(2)
+    '        src = sum32f
+    '        hist.Run(src)
+    '        dst3 = hist.dst2
 
-            Dim sum As Single
-            For i = hist.histRaw(0).Rows - 1 To 0 Step -1
-                sum += hist.histRaw(0).Get(Of Single)(i, 0)
-                If sum > src.Rows * src.Cols * thresholdVal Then
-                    thresholdVal = i
-                    Exit For
-                End If
-            Next
+    '        Dim sum As Single
+    '        For i = hist.histRaw(0).Rows - 1 To 0 Step -1
+    '            sum += hist.histRaw(0).Get(Of Single)(i, 0)
+    '            If sum > src.Rows * src.Cols * thresholdVal Then
+    '                thresholdVal = i
+    '                Exit For
+    '            End If
+    '        Next
 
-            Dim mask As New Mat
-            Threshold(sum32f, mask, thresholdVal, 255, ThresholdTypes.Binary)
-            ConvertScaleAbs(mask, mask, 1)
+    '        Dim mask As New Mat
+    '        Threshold(sum32f, mask, thresholdVal, 255, ThresholdTypes.Binary)
+    '        ConvertScaleAbs(mask, mask, 1)
 
-            Dim meanVal = Mean(rgb32f, mask)
-            For i = 0 To rgb32f.Channels() - 1
-                planes(i) *= maxVal / meanVal(i)
-                Threshold(planes(i), planes(i), 255, 255, ThresholdTypes.Trunc)
-            Next
+    '        Dim meanVal = Mean(rgb32f, mask)
+    '        For i = 0 To rgb32f.Channels() - 1
+    '            planes(i) *= maxVal / meanVal(i)
+    '            Threshold(planes(i), planes(i), 255, 255, ThresholdTypes.Trunc)
+    '        Next
 
-            Merge(planes, rgb32f)
-            rgb32f.ConvertTo(dst2, MatType.CV_8UC3)
-        End Sub
-    End Class
+    '        Merge(planes, rgb32f)
+    '        rgb32f.ConvertTo(dst2, MatType.CV_8UC3)
+    '    End Sub
+    'End Class
 
-
-
-
-
-
-    ' https://blog.csdn.net/just_sort/article/details/85982871
-    Public Class PhotoShop_ChangeMask : Inherits TaskParent
-        Dim whiteBal As New PhotoShop_WhiteBalance
-        Public Sub New()
-            OptionParent.FindSlider("white balance threshold X100").Value = 3
-            desc = "Create a mask for the changed pixels after white balance"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            whiteBal.Run(src)
-            dst2 = whiteBal.dst2
-            labels(2) = "white balanced image"
-            labels(3) = "Mask of changed pixels"
-            Dim diff = dst2 - src
-            Dim _cvt1 As New Mat
-            CvtColor(diff.ToMat(), _cvt1, ColorConversionCodes.BGR2GRAY)
-            Threshold(_cvt1, dst3, 1, 255, ThresholdTypes.Binary)
-        End Sub
-    End Class
 
 
 
 
 
     ' https://blog.csdn.net/just_sort/article/details/85982871
-    Public Class XR_PhotoShop_PlotHist : Inherits TaskParent
-        Dim whiteBal As New PhotoShop_ChangeMask
-        Public hist1 As New Histogram_Basics
-        Public hist2 As New Histogram_Basics
-        Dim mat2to1 As New Mat_2to1
-        Public Sub New()
-            hist1.plotHist.addLabels = False
-            hist2.plotHist.addLabels = False
-            desc = "Plot the histogram of the before and after white balancing"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            hist1.Run(src)
-            mat2to1.mat(0) = hist1.dst2
+    'Public Class PhotoShop_ChangeMask : Inherits TaskParent
+    '    Dim whiteBal As New PhotoShop_WhiteBalance
+    '    Public Sub New()
+    '        OptionParent.FindSlider("white balance threshold X100").Value = 3
+    '        desc = "Create a mask for the changed pixels after white balance"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        whiteBal.Run(src)
+    '        dst2 = whiteBal.dst2
+    '        labels(2) = "white balanced image"
+    '        labels(3) = "Mask of changed pixels"
+    '        Dim diff = dst2 - src
+    '        Dim _cvt1 As New Mat
+    '        CvtColor(diff.ToMat(), _cvt1, ColorConversionCodes.BGR2GRAY)
+    '        Threshold(_cvt1, dst3, 1, 255, ThresholdTypes.Binary)
+    '    End Sub
+    'End Class
 
-            whiteBal.Run(src)
-            dst2 = whiteBal.dst2
-            labels(2) = whiteBal.labels(2)
 
-            hist2.Run(dst2)
-            mat2to1.mat(1) = hist2.dst2
 
-            mat2to1.Run(src)
-            dst3 = mat2to1.dst2
-            labels(3) = "The top is before white balance"
-        End Sub
-    End Class
+
+
+    ' https://blog.csdn.net/just_sort/article/details/85982871
+    'Public Class XR_PhotoShop_PlotHist : Inherits TaskParent
+    '    Dim whiteBal As New PhotoShop_ChangeMask
+    '    Public hist1 As New Histogram_Basics
+    '    Public hist2 As New Histogram_Basics
+    '    Dim mat2to1 As New Mat_2to1
+    '    Public Sub New()
+    '        hist1.plotHist.addLabels = False
+    '        hist2.plotHist.addLabels = False
+    '        desc = "Plot the histogram of the before and after white balancing"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        hist1.Run(src)
+    '        mat2to1.mat(0) = hist1.dst2
+
+    '        whiteBal.Run(src)
+    '        dst2 = whiteBal.dst2
+    '        labels(2) = whiteBal.labels(2)
+
+    '        hist2.Run(dst2)
+    '        mat2to1.mat(1) = hist2.dst2
+
+    '        mat2to1.Run(src)
+    '        dst3 = mat2to1.dst2
+    '        labels(3) = "The top is before white balance"
+    '    End Sub
+    'End Class
 
 
 
@@ -520,17 +520,17 @@ Namespace VBClasses
 
 
 
-    Public Class XR_PhotoShop_Vignetting : Inherits TaskParent
-        Dim vignet As New Vignetting_Basics
-        Public Sub New()
-            labels(2) = "Vignetted image.  Click anywhere to establish a different center."
-            desc = "Inject vignetting into an image."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            vignet.Run(src)
-            dst2 = vignet.dst2
-        End Sub
-    End Class
+    'Public Class XR_PhotoShop_Vignetting : Inherits TaskParent
+    '    Dim vignet As New Vignetting_Basics
+    '    Public Sub New()
+    '        labels(2) = "Vignetted image.  Click anywhere to establish a different center."
+    '        desc = "Inject vignetting into an image."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        vignet.Run(src)
+    '        dst2 = vignet.dst2
+    '    End Sub
+    'End Class
 
 
 
@@ -560,35 +560,35 @@ Namespace VBClasses
 
 
     ' https://blog.csdn.net/just_sort/article/details/85982871
-    Public Class PhotoShop_WhiteBalance : Inherits TaskParent
-        Implements IDisposable
-        Public Sub New()
-            If sliders.Setup(traceName) Then sliders.setupTrackBar("white balance threshold X100", 1, 100, 50)
-            cPtr = WhiteBalance_Open()
-            labels = {"", "", "Image with white balance applied", "white pixels were altered from the original"}
-            desc = "Automate getting the right white balance"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            Static thresholdSlider = OptionParent.FindSlider("white balance threshold X100")
-            Dim thresholdVal As Single = thresholdSlider.Value / 100
+    'Public Class PhotoShop_WhiteBalance : Inherits TaskParent
+    '    Implements IDisposable
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then sliders.setupTrackBar("white balance threshold X100", 1, 100, 50)
+    '        cPtr = WhiteBalance_Open()
+    '        labels = {"", "", "Image with white balance applied", "white pixels were altered from the original"}
+    '        desc = "Automate getting the right white balance"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        Static thresholdSlider = OptionParent.FindSlider("white balance threshold X100")
+    '        Dim thresholdVal As Single = thresholdSlider.Value / 100
 
-            If src.Channels <> 3 Then src = task.color.Clone
-            Dim rgbData(src.Total * 3 - 1) As Byte
-            Dim handleSrc = GCHandle.Alloc(rgbData, GCHandleType.Pinned) ' pin it for the duration...
-            Marshal.Copy(src.Data, rgbData, 0, rgbData.Length)
+    '        If src.Channels <> 3 Then src = task.color.Clone
+    '        Dim rgbData(src.Total * 3 - 1) As Byte
+    '        Dim handleSrc = GCHandle.Alloc(rgbData, GCHandleType.Pinned) ' pin it for the duration...
+    '        Marshal.Copy(src.Data, rgbData, 0, rgbData.Length)
 
-            Dim imagePtr = WhiteBalance_Run(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, thresholdVal)
-            handleSrc.Free()
+    '        Dim imagePtr = WhiteBalance_Run(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, thresholdVal)
+    '        handleSrc.Free()
 
-            dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC3, imagePtr).Clone
-            If standaloneTest() Then
-                Dim diff As Mat = dst2 - src
-                CvtColor(diff, diff, ColorConversionCodes.BGR2GRAY)
-                Threshold(diff, dst3, 1, 255, ThresholdTypes.Binary)
-            End If
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = WhiteBalance_Close(cPtr)
-        End Sub
-    End Class
+    '        dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC3, imagePtr).Clone
+    '        If standaloneTest() Then
+    '            Dim diff As Mat = dst2 - src
+    '            CvtColor(diff, diff, ColorConversionCodes.BGR2GRAY)
+    '            Threshold(diff, dst3, 1, 255, ThresholdTypes.Binary)
+    '        End If
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        If cPtr <> 0 Then cPtr = WhiteBalance_Close(cPtr)
+    '    End Sub
+    'End Class
 End Namespace

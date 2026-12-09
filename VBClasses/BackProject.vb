@@ -687,22 +687,22 @@ Namespace VBClasses
 
 
 
-    Public Class XR_BackProject_FeatureLess : Inherits TaskParent
-        Dim bProject As New BackProject_Basics
-        Dim contours As New XR_Contour_Finder
-        Public Sub New()
-            labels(3) = "Move mouse over the histogram to backproject a column"
-            desc = "Create a histogram of the featureless regions"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            contours.Run(task.gray)
-            contours.IDMap.ConvertTo(dst1, MatType.CV_32F)
-            bProject.Run(dst1) ' calcHist doesn't support 32S
-            dst2 = bProject.dst2
-            dst3 = bProject.dst3
-            labels(2) = "Bins = " + CStr(task.histogramBins)
-        End Sub
-    End Class
+    'Public Class XR_BackProject_FeatureLess : Inherits TaskParent
+    '    Dim bProject As New BackProject_Basics
+    '    Dim contours As New XR_Contour_Finder
+    '    Public Sub New()
+    '        labels(3) = "Move mouse over the histogram to backproject a column"
+    '        desc = "Create a histogram of the featureless regions"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        contours.Run(task.gray)
+    '        contours.IDMap.ConvertTo(dst1, MatType.CV_32F)
+    '        bProject.Run(dst1) ' calcHist doesn't support 32S
+    '        dst2 = bProject.dst2
+    '        dst3 = bProject.dst3
+    '        labels(2) = "Bins = " + CStr(task.histogramBins)
+    '    End Sub
+    'End Class
 
 
 

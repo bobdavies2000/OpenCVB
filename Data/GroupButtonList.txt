@@ -1,8 +1,6 @@
 AddWeighted
-Annealing
 BackProject
 BackProject2D
-BGSubtract
 Bin2Way
 Bin3Way
 Bin4Way
@@ -122,14 +120,12 @@ ModNet
 Moments
 Motion
 Mouse
-MSER
 Neighbor
 Octree
 OEX
 OpAuto
 ORB
 Palette
-PCA
 PCdiff
 Pendulum
 PhaseCorrelate
@@ -164,9 +160,7 @@ Remap
 Resize
 ROI
 Rotate
-Salience
 Sieve
-SLR
 Smoothing
 Sort
 Stabilizer
@@ -187,12 +181,10 @@ Texture
 TextureFlow
 Thinning
 Threshold
-TrackOpenCV
 Triangle
 Utility
 Vertical
 Video
-Vignetting
 Volume
 WarpAffine
 WarpModel

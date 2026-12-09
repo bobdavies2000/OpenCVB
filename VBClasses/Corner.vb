@@ -156,27 +156,27 @@ Namespace VBClasses
 
 
     ' https://docs.opencvb.org/2.4/doc/tutorials/features2d/trackingmotion/generic_corner_detector/generic_corner_detector.html
-    Public Class Corner_ShiTomasi_CPP : Inherits TaskParent
-        Dim options As New Options_ShiTomasi
-        Public Sub New()
-            desc = "Find corners using Eigen values and vectors"
-            labels(3) = "Corner Eigen values using ShiTomasi which is also what is used in GoodFeatures."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
+    'Public Class Corner_ShiTomasi_CPP : Inherits TaskParent
+    '    Dim options As New Options_ShiTomasi
+    '    Public Sub New()
+    '        desc = "Find corners using Eigen values and vectors"
+    '        labels(3) = "Corner Eigen values using ShiTomasi which is also what is used in GoodFeatures."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        options.Run()
 
-            Dim data(task.gray.Total - 1) As Byte
-            Dim handle = GCHandle.Alloc(data, GCHandleType.Pinned)
-            task.gray.GetArray(Of Byte)(data)
-            Dim imagePtr = Corner_ShiTomasi(handle.AddrOfPinnedObject, src.Rows, src.Cols, options.blocksize, options.aperture)
-            handle.Free()
+    '        Dim data(task.gray.Total - 1) As Byte
+    '        Dim handle = GCHandle.Alloc(data, GCHandleType.Pinned)
+    '        task.gray.GetArray(Of Byte)(data)
+    '        Dim imagePtr = Corner_ShiTomasi(handle.AddrOfPinnedObject, src.Rows, src.Cols, options.blocksize, options.aperture)
+    '        handle.Free()
 
-            dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_32F, imagePtr).Clone
+    '        dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_32F, imagePtr).Clone
 
-            dst3 = Mat_Convert.Mat_32f_To_8UC3(dst2)
-            Threshold(dst3, dst3, options.threshold, 255, ThresholdTypes.Binary)
-        End Sub
-    End Class
+    '        dst3 = Mat_Convert.Mat_32f_To_8UC3(dst2)
+    '        Threshold(dst3, dst3, options.threshold, 255, ThresholdTypes.Binary)
+    '    End Sub
+    'End Class
 
 
 
@@ -202,7 +202,7 @@ Namespace VBClasses
                 kalman.kInput(0) = m.M10 / m.M00
                 kalman.kInput(1) = m.M01 / m.M00
                 kalman.Run(emptyMat)
-                Circle(dst2, New cv.Point(kalman.kOutput(0), kalman.kOutput(1)), 10, Scalar.red, -1, task.lineType)
+                Circle(dst2, New cv.Point(kalman.kOutput(0), kalman.kOutput(1)), 10, Scalar.Red, -1, task.lineType)
             End If
         End Sub
     End Class
@@ -251,33 +251,33 @@ Namespace VBClasses
 
 
     ' https://github.com/PacktPublishing/OpenCV3-Computer-Vision-Application-Programming-Cookbook-Third-Edition/blob/master/Chapter08/harrisDetector.h
-    Public Class XR_Corner_Harris_CPP : Inherits TaskParent
-        Implements IDisposable
-        Dim options As New Options_Harris
-        Public Sub New()
-            cPtr = Harris_Features_Open()
-            desc = "Use Harris feature detectors to identify interesting points."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
+    'Public Class XR_Corner_Harris_CPP : Inherits TaskParent
+    '    Implements IDisposable
+    '    Dim options As New Options_Harris
+    '    Public Sub New()
+    '        cPtr = Harris_Features_Open()
+    '        desc = "Use Harris feature detectors to identify interesting points."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        options.Run()
 
-            Dim dataSrc(task.gray.Total - 1) As Byte
-            task.gray.GetArray(Of Byte)(dataSrc)
-            Dim handleSrc = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
-            Dim imagePtr = Harris_Features_Run(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, options.threshold,
-                                               options.neighborhood, options.aperture, options.harrisParm)
-            handleSrc.Free()
+    '        Dim dataSrc(task.gray.Total - 1) As Byte
+    '        task.gray.GetArray(Of Byte)(dataSrc)
+    '        Dim handleSrc = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
+    '        Dim imagePtr = Harris_Features_Run(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, options.threshold,
+    '                                           options.neighborhood, options.aperture, options.harrisParm)
+    '        handleSrc.Free()
 
-            Dim gray32f = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_32F, imagePtr)
-            gray32f.ConvertTo(dst2, MatType.CV_8U)
+    '        Dim gray32f = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_32F, imagePtr)
+    '        gray32f.ConvertTo(dst2, MatType.CV_8U)
 
-            CvtColor(dst2, dst2, ColorConversionCodes.GRAY2BGR)
-            ShowAddweighted(dst2, task.color, labels(3))
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = Harris_Features_Close(cPtr)
-        End Sub
-    End Class
+    '        CvtColor(dst2, dst2, ColorConversionCodes.GRAY2BGR)
+    '        ShowAddweighted(dst2, task.color, labels(3))
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        If cPtr <> 0 Then cPtr = Harris_Features_Close(cPtr)
+    '    End Sub
+    'End Class
 
 
 
@@ -285,39 +285,39 @@ Namespace VBClasses
 
 
     ' https://github.com/PacktPublishing/OpenCV3-Computer-Vision-Application-Programming-Cookbook-Third-Edition/blob/master/Chapter08/harrisDetector.h
-    Public Class Corner_HarrisDetector_CPP : Inherits TaskParent
-        Implements IDisposable
-        Public features As New List(Of Point2f)
-        Dim options As New Options_Features
-        Public Sub New()
-            desc = "Use Harris detector to identify interesting points."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            If cPtr = 0 Then cPtr = Harris_Detector_Open()
-            options.Run()
+    'Public Class Corner_HarrisDetector_CPP : Inherits TaskParent
+    '    Implements IDisposable
+    '    Public features As New List(Of Point2f)
+    '    Dim options As New Options_Features
+    '    Public Sub New()
+    '        desc = "Use Harris detector to identify interesting points."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        If cPtr = 0 Then cPtr = Harris_Detector_Open()
+    '        options.Run()
 
-            dst2 = src.Clone
+    '        dst2 = src.Clone
 
-            Dim dataSrc(task.gray.Total) As Byte
-            task.gray.GetArray(Of Byte)(dataSrc)
+    '        Dim dataSrc(task.gray.Total) As Byte
+    '        task.gray.GetArray(Of Byte)(dataSrc)
 
-            Dim handleSrc = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
-            Dim imagePtr = Harris_Detector_Run(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, options.quality)
-            handleSrc.Free()
-            Dim ptCount = Harris_Detector_Count(cPtr)
-            If ptCount > 1 Then
-                Dim ptMat = Mat.FromPixelData(ptCount, 2, MatType.CV_32S, imagePtr).Clone
-                features.Clear()
-                For i = 0 To ptCount - 1
-                    features.Add(New Point2f(ptMat.Get(Of Integer)(i, 0), ptMat.Get(Of Integer)(i, 1)))
-                    Circle(dst2, features(i), task.DotSize, Scalar.Yellow, -1, task.lineType)
-                Next
-            End If
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = Harris_Detector_Close(cPtr)
-        End Sub
-    End Class
+    '        Dim handleSrc = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
+    '        Dim imagePtr = Harris_Detector_Run(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, options.quality)
+    '        handleSrc.Free()
+    '        Dim ptCount = Harris_Detector_Count(cPtr)
+    '        If ptCount > 1 Then
+    '            Dim ptMat = Mat.FromPixelData(ptCount, 2, MatType.CV_32S, imagePtr).Clone
+    '            features.Clear()
+    '            For i = 0 To ptCount - 1
+    '                features.Add(New Point2f(ptMat.Get(Of Integer)(i, 0), ptMat.Get(Of Integer)(i, 1)))
+    '                Circle(dst2, features(i), task.DotSize, Scalar.Yellow, -1, task.lineType)
+    '            Next
+    '        End If
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        If cPtr <> 0 Then cPtr = Harris_Detector_Close(cPtr)
+    '    End Sub
+    'End Class
 
 
 
@@ -349,21 +349,21 @@ Namespace VBClasses
 
 
 
-    Public Class Corner_RedPrepData : Inherits TaskParent
-        Dim prep As New RedPrep_Basics
-        Dim fast As New Corner_Basics
-        Public Sub New()
-            desc = "Find the corners in the RedPrep XY data."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            prep.Run(src)
-            dst2 = prep.dst1
-            labels(2) = prep.labels(2)
+    'Public Class Corner_RedPrepData : Inherits TaskParent
+    '    Dim prep As New RedPrep_Basics
+    '    Dim fast As New Corner_Basics
+    '    Public Sub New()
+    '        desc = "Find the corners in the RedPrep XY data."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        prep.Run(src)
+    '        dst2 = prep.dst1
+    '        labels(2) = prep.labels(2)
 
-            dst3.SetTo(0)
-            fast.Run(prep.dst3)
-            dst3 = fast.dst2
-            labels(3) = fast.labels(2)
-        End Sub
-    End Class
+    '        dst3.SetTo(0)
+    '        fast.Run(prep.dst3)
+    '        dst3 = fast.dst2
+    '        labels(3) = fast.labels(2)
+    '    End Sub
+    'End Class
 End Namespace

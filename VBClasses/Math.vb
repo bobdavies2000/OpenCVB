@@ -72,26 +72,26 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Math_DepthMeanStdev : Inherits TaskParent
-        Dim minMax As New XR_Depth_NotMissing
-        Public Sub New()
-            desc = "This algorithm shows that just using the max depth at each pixel does not improve quality of measurement"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            minMax.Run(src)
-            Dim mean As Single, stdev As Single
-            Dim mask = minMax.dst3 ' the mask for stable depth.
-            dst3.SetTo(0)
-            task.depthRGB.CopyTo(dst3, mask)
-            If mask.Type <> MatType.CV_8U Then CvtColor(mask, mask, ColorConversionCodes.BGR2GRAY)
-            MeanStdDev(task.pcSplit(2), mean, stdev, mask)
-            labels(3) = "stablized depth mean=" + mean.ToString(fmt1) + " stdev=" + stdev.ToString(fmt1)
+    'Public Class XR_Math_DepthMeanStdev : Inherits TaskParent
+    '    Dim minMax As New XR_Depth_NotMissing
+    '    Public Sub New()
+    '        desc = "This algorithm shows that just using the max depth at each pixel does not improve quality of measurement"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        minMax.Run(src)
+    '        Dim mean As Single, stdev As Single
+    '        Dim mask = minMax.dst3 ' the mask for stable depth.
+    '        dst3.SetTo(0)
+    '        task.depthRGB.CopyTo(dst3, mask)
+    '        If mask.Type <> MatType.CV_8U Then CvtColor(mask, mask, ColorConversionCodes.BGR2GRAY)
+    '        MeanStdDev(task.pcSplit(2), mean, stdev, mask)
+    '        labels(3) = "stablized depth mean=" + mean.ToString(fmt1) + " stdev=" + stdev.ToString(fmt1)
 
-            dst2 = task.depthRGB
-            MeanStdDev(task.pcSplit(2), mean, stdev)
-            labels(2) = "raw depth mean=" + mean.ToString(fmt1) + " stdev=" + stdev.ToString(fmt1)
-        End Sub
-    End Class
+    '        dst2 = task.depthRGB
+    '        MeanStdDev(task.pcSplit(2), mean, stdev)
+    '        labels(2) = "raw depth mean=" + mean.ToString(fmt1) + " stdev=" + stdev.ToString(fmt1)
+    '    End Sub
+    'End Class
 
 
 

@@ -25,8 +25,6 @@ Namespace VBClasses
                         If colorMethods(index) Is Nothing Then colorMethods(index) = New LUT_Basics
                     Case "Reduction_Basics"
                         If colorMethods(index) Is Nothing Then colorMethods(index) = New Reduction_Basics
-                    Case "PCA_NColor_CPP"
-                        If colorMethods(index) Is Nothing Then colorMethods(index) = New PCA_NColor_CPP
                 End Select
                 classifier = colorMethods(index)
             End If

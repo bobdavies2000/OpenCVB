@@ -228,29 +228,29 @@ Namespace VBClasses
 
 
 
-    Public Class LUT_RedC : Inherits TaskParent
-        Dim sort3 As New Sort_3Channel
-        Dim redCloud As New RedCC_Core
-        Public Sub New()
-            If standalone Then task.gOptions.showMyDst1.Checked = True
-            desc = "Use LUT on the grayscale image after masking with rc.mask"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            redCloud.Run(src)
-            dst2 = redCloud.dst2
-            labels(2) = redCloud.labels(2)
+    'Public Class LUT_RedC : Inherits TaskParent
+    '    Dim sort3 As New Sort_3Channel
+    '    Dim redCloud As New RedCC_Core
+    '    Public Sub New()
+    '        If standalone Then task.gOptions.showMyDst1.Checked = True
+    '        desc = "Use LUT on the grayscale image after masking with rc.mask"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        redCloud.Run(src)
+    '        dst2 = redCloud.dst2
+    '        labels(2) = redCloud.labels(2)
 
-            SetTrueText(redCloud.strOut, 3)
+    '        SetTrueText(redCloud.strOut, 3)
 
-            dst3.SetTo(0)
-            Dim rc = task.rcD
-            If rc Is Nothing Then Exit Sub
-            src(rc.rect).CopyTo(dst3(rc.rect), rc.mask)
+    '        dst3.SetTo(0)
+    '        Dim rc = task.rcD
+    '        If rc Is Nothing Then Exit Sub
+    '        src(rc.rect).CopyTo(dst3(rc.rect), rc.mask)
 
-            sort3.Run(dst3)
-            dst1 = sort3.dst2
-        End Sub
-    End Class
+    '        sort3.Run(dst3)
+    '        dst1 = sort3.dst2
+    '    End Sub
+    'End Class
 
 
 

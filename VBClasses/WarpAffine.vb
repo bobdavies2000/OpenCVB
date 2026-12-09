@@ -201,68 +201,68 @@ Namespace VBClasses
 
 
     ' https://docs.opencvb.org/3.0-beta/doc/py_tutorials/py_imgproc/py_geometric_transformations/py_geometric_transformations.html
-    Public Class WarpAffine_Vec3f : Inherits TaskParent
-        Dim triangle As New Triangle_Find
-        Dim M As New Mat
-        Public Sub New()
-            desc = "Use 3 non-colinear points to build an affine transform and apply it to the color image."
-            labels(2) = "Triangles define the affine transform"
-            labels(3) = "Image with affine transform applied"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            if heartbeatx() then 
-                Dim triangles(1) As Mat
-                triangle.Run(src)
-                triangles(0) = triangle.triangle.Clone()
-                Dim srcPoints1 As New List(Of Point2f)(triangle.options.srcPoints)
-                triangle.Run(src)
-                triangles(1) = triangle.triangle.Clone()
-                Dim srcPoints2 As New List(Of Point2f)(triangle.options.srcPoints)
+    'Public Class WarpAffine_Vec3f : Inherits TaskParent
+    '    Dim triangle As New Triangle_Find
+    '    Dim M As New Mat
+    '    Public Sub New()
+    '        desc = "Use 3 non-colinear points to build an affine transform and apply it to the color image."
+    '        labels(2) = "Triangles define the affine transform"
+    '        labels(3) = "Image with affine transform applied"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        if heartbeatx() then 
+    '            Dim triangles(1) As Mat
+    '            triangle.Run(src)
+    '            triangles(0) = triangle.triangle.Clone()
+    '            Dim srcPoints1 As New List(Of Point2f)(triangle.options.srcPoints)
+    '            triangle.Run(src)
+    '            triangles(1) = triangle.triangle.Clone()
+    '            Dim srcPoints2 As New List(Of Point2f)(triangle.options.srcPoints)
 
-                Dim tOriginal = Mat.FromPixelData(3, 1, MatType.CV_32FC2, New Single() {0, 0, 0, src.Height, src.Width, src.Height})
-                M = GetAffineTransform(tOriginal, triangles(1))
+    '            Dim tOriginal = Mat.FromPixelData(3, 1, MatType.CV_32FC2, New Single() {0, 0, 0, src.Height, src.Width, src.Height})
+    '            M = GetAffineTransform(tOriginal, triangles(1))
 
-                Dim wideMat = New Mat(src.Rows, src.Cols * 2, MatType.CV_8UC3, Scalar.All(0))
-                ' uncomment this line to see original pose of the left triangle
-                ' triangles(0) = tOriginal
-                For j = 0 To 1
-                    For i = 0 To triangles(j).Rows - 1
-                        Dim p1 = triangles(j).Get(Of Point2f)(i) + New Point2f(j * src.Width, 0)
-                        Dim p2 = triangles(j).Get(Of Point2f)((i + 1) Mod 3) + New Point2f(j * src.Width, 0)
-                        Dim color = Choose(i + 1, Scalar.red, Scalar.white, Scalar.Yellow)
-                        Line(wideMat, p1, p2, color, task.lineWidth + 3, task.lineType)
-                        If j = 0 Then
-                            Dim p3 = triangles(j + 1).Get(Of Point2f)(i) + New Point2f(src.Width, 0)
-                            Line(wideMat, p1, p3, white, task.lineWidth, task.lineType)
-                        End If
-                    Next
-                Next
+    '            Dim wideMat = New Mat(src.Rows, src.Cols * 2, MatType.CV_8UC3, Scalar.All(0))
+    '            ' uncomment this line to see original pose of the left triangle
+    '            ' triangles(0) = tOriginal
+    '            For j = 0 To 1
+    '                For i = 0 To triangles(j).Rows - 1
+    '                    Dim p1 = triangles(j).Get(Of Point2f)(i) + New Point2f(j * src.Width, 0)
+    '                    Dim p2 = triangles(j).Get(Of Point2f)((i + 1) Mod 3) + New Point2f(j * src.Width, 0)
+    '                    Dim color = Choose(i + 1, Scalar.red, Scalar.white, Scalar.Yellow)
+    '                    Line(wideMat, p1, p2, color, task.lineWidth + 3, task.lineType)
+    '                    If j = 0 Then
+    '                        Dim p3 = triangles(j + 1).Get(Of Point2f)(i) + New Point2f(src.Width, 0)
+    '                        Line(wideMat, p1, p3, white, task.lineWidth, task.lineType)
+    '                    End If
+    '                Next
+    '            Next
 
-                Dim corner = triangles(0).Get(Of Point2f)(0)
-                Circle(wideMat, corner, task.DotSize + 5, Scalar.Yellow, -1, task.lineType)
-                corner = New Point2f(M.Get(Of Double)(0, 2) + src.Width, M.Get(Of Double)(1, 2))
-                Circle(wideMat, corner, task.DotSize + 5, Scalar.Yellow, -1, task.lineType)
+    '            Dim corner = triangles(0).Get(Of Point2f)(0)
+    '            Circle(wideMat, corner, task.DotSize + 5, Scalar.Yellow, -1, task.lineType)
+    '            corner = New Point2f(M.Get(Of Double)(0, 2) + src.Width, M.Get(Of Double)(1, 2))
+    '            Circle(wideMat, corner, task.DotSize + 5, Scalar.Yellow, -1, task.lineType)
 
-                dst2 = wideMat(New cv.Rect(0, 0, src.Width, src.Height))
-                dst3 = wideMat(New cv.Rect(src.Width, 0, src.Width, src.Height))
+    '            dst2 = wideMat(New cv.Rect(0, 0, src.Width, src.Height))
+    '            dst3 = wideMat(New cv.Rect(src.Width, 0, src.Width, src.Height))
 
-                Dim pt As cv.Point
-                For i = 0 To srcPoints1.Count - 1
-                    pt = New cv.Point(CInt(srcPoints1(i).X), CInt(srcPoints1(i).Y))
-                    Circle(dst2, pt, task.DotSize + 2, Scalar.white, -1, task.lineType)
-                    pt = New cv.Point(CInt(srcPoints2(i).X), CInt(srcPoints2(i).Y))
-                    Circle(dst3, pt, task.DotSize + 2, Scalar.white, -1, task.lineType)
-                Next
-            End If
-            SetTrueText("M defined as: " + vbCrLf +
-                     M.Get(Of Double)(0, 0).ToString(fmt2) + vbTab +
-                     M.Get(Of Double)(0, 1).ToString(fmt2) + vbTab +
-                     M.Get(Of Double)(0, 2).ToString(fmt2) + vbCrLf +
-                     M.Get(Of Double)(1, 0).ToString(fmt2) + vbTab +
-                     M.Get(Of Double)(1, 1).ToString(fmt2) + vbTab +
-                     M.Get(Of Double)(1, 2).ToString(fmt2))
-        End Sub
-    End Class
+    '            Dim pt As cv.Point
+    '            For i = 0 To srcPoints1.Count - 1
+    '                pt = New cv.Point(CInt(srcPoints1(i).X), CInt(srcPoints1(i).Y))
+    '                Circle(dst2, pt, task.DotSize + 2, Scalar.white, -1, task.lineType)
+    '                pt = New cv.Point(CInt(srcPoints2(i).X), CInt(srcPoints2(i).Y))
+    '                Circle(dst3, pt, task.DotSize + 2, Scalar.white, -1, task.lineType)
+    '            Next
+    '        End If
+    '        SetTrueText("M defined as: " + vbCrLf +
+    '                 M.Get(Of Double)(0, 0).ToString(fmt2) + vbTab +
+    '                 M.Get(Of Double)(0, 1).ToString(fmt2) + vbTab +
+    '                 M.Get(Of Double)(0, 2).ToString(fmt2) + vbCrLf +
+    '                 M.Get(Of Double)(1, 0).ToString(fmt2) + vbTab +
+    '                 M.Get(Of Double)(1, 1).ToString(fmt2) + vbTab +
+    '                 M.Get(Of Double)(1, 2).ToString(fmt2))
+    '    End Sub
+    'End Class
 
 
 

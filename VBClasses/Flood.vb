@@ -41,103 +41,103 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Flood_Original : Inherits TaskParent
-        Implements IDisposable
-        Public rcList As New List(Of rcData)
-        Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
-        Public fLess As New XR_FeatureLess_DepthFull
-        Dim lastCenters As New HashSet(Of cv.Rect)
-        Public Sub New()
-            If standalone Then task.gOptions.showMyDst1.Checked = True
-            cPtr = RedFlood_Open()
-            desc = "Match the previous featureLess regions as best as possible."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            fLess.Run(task.grayOriginal.Clone)
-            dst1 = fLess.dst1
+    'Public Class XR_Flood_Original : Inherits TaskParent
+    '    Implements IDisposable
+    '    Public rcList As New List(Of rcData)
+    '    Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
+    '    Public fLess As New XR_FeatureLess_DepthFull
+    '    Dim lastCenters As New HashSet(Of cv.Rect)
+    '    Public Sub New()
+    '        If standalone Then task.gOptions.showMyDst1.Checked = True
+    '        cPtr = RedFlood_Open()
+    '        desc = "Match the previous featureLess regions as best as possible."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        fLess.Run(task.grayOriginal.Clone)
+    '        dst1 = fLess.dst1
 
-            Dim imagePtr As IntPtr
-            Dim inputData(src.Total - 1) As Byte
-            dst1.GetArray(Of Byte)(inputData)
-            Dim handleInput = GCHandle.Alloc(inputData, GCHandleType.Pinned)
+    '        Dim imagePtr As IntPtr
+    '        Dim inputData(src.Total - 1) As Byte
+    '        dst1.GetArray(Of Byte)(inputData)
+    '        Dim handleInput = GCHandle.Alloc(inputData, GCHandleType.Pinned)
 
-            Dim minSize = task.gridWH * task.gridWH
-            imagePtr = RedFlood_Run(cPtr, handleInput.AddrOfPinnedObject(), dst2.Rows, dst2.Cols, minSize)
-            handleInput.Free()
+    '        Dim minSize = task.gridWH * task.gridWH
+    '        imagePtr = RedFlood_Run(cPtr, handleInput.AddrOfPinnedObject(), dst2.Rows, dst2.Cols, minSize)
+    '        handleInput.Free()
 
-            Dim mask = Mat.FromPixelData(dst2.Rows + 2, dst2.Cols + 2, MatType.CV_8U, imagePtr)
-            dst0 = mask(task.maskRect).Clone
+    '        Dim mask = Mat.FromPixelData(dst2.Rows + 2, dst2.Cols + 2, MatType.CV_8U, imagePtr)
+    '        dst0 = mask(task.maskRect).Clone
 
-            Dim classCount = RedFlood_Count(cPtr)
-            If classCount = 0 Then Exit Sub ' no data to process.
+    '        Dim classCount = RedFlood_Count(cPtr)
+    '        If classCount = 0 Then Exit Sub ' no data to process.
 
-            Dim rectData = Mat.FromPixelData(classCount, 1, MatType.CV_32SC4, RedFlood_Rects(cPtr))
-            Dim rects(classCount - 1) As cv.Rect
-            rectData.GetArray(Of cv.Rect)(rects)
+    '        Dim rectData = Mat.FromPixelData(classCount, 1, MatType.CV_32SC4, RedFlood_Rects(cPtr))
+    '        Dim rects(classCount - 1) As cv.Rect
+    '        rectData.GetArray(Of cv.Rect)(rects)
 
-            Dim rcLastList = New List(Of rcData)(rcList)
+    '        Dim rcLastList = New List(Of rcData)(rcList)
 
-            rcList.Clear()
-            rcList.Add(New rcData) ' placeholder for zero...
-            IDMap.SetTo(0)
-            dst2.SetTo(0)
-            Dim gRectSize = New cv.Size(task.gridWH, task.gridWH)
-            For Each r In rects
-                ' skip the cells that are just one gridRect.
-                If r.Size <> gRectSize Then
-                    Dim rc = New rcData(dst0(r), r, rcList.Count)
-                    If rc.pixels > 0 Then
-                        For i = 0 To lastCenters.Count - 1
-                            Dim rect = lastCenters(i)
-                            If rect.Contains(rc.maxDist) Then
-                                rc.age = rcLastList(i).age + 1
-                                Exit For
-                            End If
-                        Next
-                        rc.ID = rcList.Count
-                        rc.index = rcList.Count
-                        rcList.Add(rc)
-                        dst2(rc.rect).SetTo(task.scalarColors(rc.ID Mod 255), rc.mask)
-                        IDMap(rc.rect).SetTo(rc.ID, rc.mask)
-                    End If
-                End If
-            Next
+    '        rcList.Clear()
+    '        rcList.Add(New rcData) ' placeholder for zero...
+    '        IDMap.SetTo(0)
+    '        dst2.SetTo(0)
+    '        Dim gRectSize = New cv.Size(task.gridWH, task.gridWH)
+    '        For Each r In rects
+    '            ' skip the cells that are just one gridRect.
+    '            If r.Size <> gRectSize Then
+    '                Dim rc = New rcData(dst0(r), r, rcList.Count)
+    '                If rc.pixels > 0 Then
+    '                    For i = 0 To lastCenters.Count - 1
+    '                        Dim rect = lastCenters(i)
+    '                        If rect.Contains(rc.maxDist) Then
+    '                            rc.age = rcLastList(i).age + 1
+    '                            Exit For
+    '                        End If
+    '                    Next
+    '                    rc.ID = rcList.Count
+    '                    rc.index = rcList.Count
+    '                    rcList.Add(rc)
+    '                    dst2(rc.rect).SetTo(task.scalarColors(rc.ID Mod 255), rc.mask)
+    '                    IDMap(rc.rect).SetTo(rc.ID, rc.mask)
+    '                End If
+    '            End If
+    '        Next
 
-            lastCenters.Clear()
-            For Each rc In rcList
-                lastCenters.Add(task.gridNabeRects(rc.ID))
-            Next
+    '        lastCenters.Clear()
+    '        For Each rc In rcList
+    '            lastCenters.Add(task.gridNabeRects(rc.ID))
+    '        Next
 
-            labels(2) = CStr(rcList.Count) + " cells found. "
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = RedFlood_Close(cPtr)
-        End Sub
-    End Class
-
-
+    '        labels(2) = CStr(rcList.Count) + " cells found. "
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        If cPtr <> 0 Then cPtr = RedFlood_Close(cPtr)
+    '    End Sub
+    'End Class
 
 
 
 
-    Public Class Flood_OriginalDemo : Inherits TaskParent
-        Dim flood As New XR_Flood_Original
-        Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
-            labels(3) = "Edge_Canny output"
-            desc = "Use color to connect FCS cells - visualize the data mostly."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            flood.Run(src)
-            dst2 = flood.dst2
 
-            dst1 = src.Clone
 
-            CvtColor(task.edges.dst2, dst3, ColorConversionCodes.GRAY2BGR)
+    'Public Class Flood_OriginalDemo : Inherits TaskParent
+    '    Dim flood As New XR_Flood_Original
+    '    Public Sub New()
+    '        If task.edges Is Nothing Then task.edges = New Edge_Basics
+    '        labels(3) = "Edge_Canny output"
+    '        desc = "Use color to connect FCS cells - visualize the data mostly."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        flood.Run(src)
+    '        dst2 = flood.dst2
 
-            dst2.SetTo(white, dst3)
-        End Sub
-    End Class
+    '        dst1 = src.Clone
+
+    '        CvtColor(task.edges.dst2, dst3, ColorConversionCodes.GRAY2BGR)
+
+    '        dst2.SetTo(white, dst3)
+    '    End Sub
+    'End Class
 
 
 
@@ -182,66 +182,66 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Flood_Minimal : Inherits TaskParent
-        Dim prep As New RedPrep_Basics
-        Public Sub New()
-            dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
-            labels(2) = "Output is from RedPrep_Core. Click any region to floodfill it."
-            labels(3) = "Mask resulting region selected by the click."
-            desc = "Floodfill the selected segment of the RedPrep image."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            prep.Run(src)
-            dst2 = prep.dst1
+    'Public Class XR_Flood_Minimal : Inherits TaskParent
+    '    Dim prep As New RedPrep_Basics
+    '    Public Sub New()
+    '        dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
+    '        labels(2) = "Output is from RedPrep_Core. Click any region to floodfill it."
+    '        labels(3) = "Mask resulting region selected by the click."
+    '        desc = "Floodfill the selected segment of the RedPrep image."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        prep.Run(src)
+    '        dst2 = prep.dst1
 
-            If task.mouseClickFlag Then
-                Dim rect As New cv.Rect
-                Dim pt = task.clickPoint
-                Dim mask = New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
-                Dim flags = FloodFillFlags.FixedRange Or (255 << 8) Or FloodFillFlags.MaskOnly
-                Dim count = FloodFill(dst2, mask, pt, 255, rect, 0, 0, flags)
-                dst1.SetTo(0)
-                dst3 = mask(task.maskRect).Clone
-                Rectangle(dst1, rect, Scalar.All(255), task.lineWidth)
-            End If
-        End Sub
-    End Class
-
-
+    '        If task.mouseClickFlag Then
+    '            Dim rect As New cv.Rect
+    '            Dim pt = task.clickPoint
+    '            Dim mask = New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
+    '            Dim flags = FloodFillFlags.FixedRange Or (255 << 8) Or FloodFillFlags.MaskOnly
+    '            Dim count = FloodFill(dst2, mask, pt, 255, rect, 0, 0, flags)
+    '            dst1.SetTo(0)
+    '            dst3 = mask(task.maskRect).Clone
+    '            Rectangle(dst1, rect, Scalar.All(255), task.lineWidth)
+    '        End If
+    '    End Sub
+    'End Class
 
 
 
 
-    Public Class Flood_Edges : Inherits TaskParent
-        Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
-            If standalone Then task.gOptions.showMyDst1.Checked = True
-            desc = "Floodfill the selected segment of the RedPrep image."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            dst3 = task.edges.dst2
-            labels(3) = task.edges.labels(2)
 
-            Dim rcList = RedCloud_Core.sweepImage(dst3)
 
-            Static indexMap As Integer
-            dst1.SetTo(0)
-            If indexMap >= rcList.Count Then indexMap = 0
-            Dim rc = rcList(indexMap)
-            dst1(rc.rect).SetTo(task.scalarColors(rc.ID), rc.mask)
-            If heartbeatLTX() Then
-                indexMap += 1
-                If indexMap >= rcList.Count Then indexMap = 0
-            End If
+    'Public Class Flood_Edges : Inherits TaskParent
+    '    Public Sub New()
+    '        If task.edges Is Nothing Then task.edges = New Edge_Basics
+    '        If standalone Then task.gOptions.showMyDst1.Checked = True
+    '        desc = "Floodfill the selected segment of the RedPrep image."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        dst3 = task.edges.dst2
+    '        labels(3) = task.edges.labels(2)
 
-            dst2.SetTo(0)
-            For Each rc In rcList
-                dst2(rc.rect).SetTo(task.scalarColors(rc.ID), rc.mask)
-            Next
+    '        Dim rcList = RedCloud_Core.sweepImage(dst3)
 
-            labels(2) = CStr(rcList.Count) + " cells were found."
-        End Sub
-    End Class
+    '        Static indexMap As Integer
+    '        dst1.SetTo(0)
+    '        If indexMap >= rcList.Count Then indexMap = 0
+    '        Dim rc = rcList(indexMap)
+    '        dst1(rc.rect).SetTo(task.scalarColors(rc.ID), rc.mask)
+    '        If heartbeatLTX() Then
+    '            indexMap += 1
+    '            If indexMap >= rcList.Count Then indexMap = 0
+    '        End If
+
+    '        dst2.SetTo(0)
+    '        For Each rc In rcList
+    '            dst2(rc.rect).SetTo(task.scalarColors(rc.ID), rc.mask)
+    '        Next
+
+    '        labels(2) = CStr(rcList.Count) + " cells were found."
+    '    End Sub
+    'End Class
 
 
 

@@ -106,33 +106,33 @@ Namespace VBClasses
 
 
 
-    Public Class HeatMap_Cell : Inherits TaskParent
-        Dim flood As New XR_Flood_Original
-        Dim heat As New HeatMap_Hot
-        Public Sub New()
-            If standalone Then task.gOptions.showMyDst1.Checked = True
-            desc = "Display the heat map for the selected cell"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            flood.Run(src)
-            dst2 = flood.dst2
-            labels(2) = flood.labels(2)
-            If flood.rcList.Count = 0 Then Exit Sub ' nothing to work on!
+    'Public Class HeatMap_Cell : Inherits TaskParent
+    '    Dim flood As New XR_Flood_Original
+    '    Dim heat As New HeatMap_Hot
+    '    Public Sub New()
+    '        If standalone Then task.gOptions.showMyDst1.Checked = True
+    '        desc = "Display the heat map for the selected cell"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        flood.Run(src)
+    '        dst2 = flood.dst2
+    '        labels(2) = flood.labels(2)
+    '        If flood.rcList.Count = 0 Then Exit Sub ' nothing to work on!
 
-            ' strOut = Utility_Basics.selectCell(flood.IDMap, flood.rcList)
+    '        ' strOut = Utility_Basics.selectCell(flood.IDMap, flood.rcList)
 
-            dst0 = New Mat(dst2.Size(), MatType.CV_32FC3, 0)
-            If task.rcD IsNot Nothing Then task.pointCloud(task.rcD.rect).CopyTo(dst0(task.rcD.rect), task.rcD.mask)
+    '        dst0 = New Mat(dst2.Size(), MatType.CV_32FC3, 0)
+    '        If task.rcD IsNot Nothing Then task.pointCloud(task.rcD.rect).CopyTo(dst0(task.rcD.rect), task.rcD.mask)
 
-            heat.Run(dst0)
-            dst1 = heat.dst2
-            dst3 = heat.dst3
+    '        heat.Run(dst0)
+    '        dst1 = heat.dst2
+    '        dst3 = heat.dst3
 
-            labels(1) = heat.labels(2)
-            labels(3) = heat.labels(3)
-            SetTrueText("Click on any cell in dst2 to see the top and side view of the cell.", 3)
-        End Sub
-    End Class
+    '        labels(1) = heat.labels(2)
+    '        labels(3) = heat.labels(3)
+    '        SetTrueText("Click on any cell in dst2 to see the top and side view of the cell.", 3)
+    '    End Sub
+    'End Class
 
 
 

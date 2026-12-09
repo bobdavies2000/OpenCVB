@@ -2,10 +2,9 @@ Public Class OptionsFeatures
     Public grayCheckbox() As RadioButton
     Public colorCheckbox() As RadioButton
     Public colorMethods() As String = {"BinNWay_Basics", "Hist3DColor_Basics", "KMeans_Basics",
-                                       "LUT_Basics", "Reduction_Basics", "PCA_NColor_CPP"}
+                                       "LUT_Basics", "Reduction_Basics"}
     Public edgeList() As String = {"Bin4Way_Sobel", "Edge_BinarizedReduction", "Edge_Canny",
-                                   "Edge_Laplacian", "Edge_Sobel", "EdgeLine_Basics",
-                                   "XR_Edge_Scharr"}
+                                   "Edge_Laplacian", "Edge_Sobel"}
     Public featureList() As String = {"AGAST", "AKAZE", "BrickPoint_Basics", "Corner_Basics", "Corner_HarrisDetector_CPP",
                                       "Feature_BRISK", "GoodFeatures", "LineInput"}
     Private Sub OptionsFeatures_Load(sender As Object, e As EventArgs) Handles MyBase.Load

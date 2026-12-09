@@ -6,7 +6,6 @@ Namespace VBClasses
         Dim binRed As Edge_BinarizedReduction
         Dim binSobel As Bin4Way_Sobel
         Dim sobel As Edge_Sobel
-        Dim colorGap As XR_Edge_ColorGap_CPP
         Dim Laplacian As Edge_Laplacian
         Dim edges As Object
         Public Sub New()
@@ -18,18 +17,16 @@ Namespace VBClasses
             If saveSelection <> task.fOptions.EdgeMethods.Text Then
                 saveSelection = task.fOptions.EdgeMethods.Text
                 Select Case task.fOptions.EdgeMethods.Text
-                    Case "Edge_BinarizedReduction"
-                        edges = New Edge_BinarizedReduction
                     Case "Bin4Way_Sobel"
                         edges = New Bin4Way_Sobel
+                    Case "Edge_BinarizedReduction"
+                        edges = New Edge_BinarizedReduction
                     Case "Edge_Canny"
                         edges = New Edge_Canny
                     Case "Edge_Laplacian"
                         edges = New Edge_Laplacian
                     Case "Edge_Sobel"
                         edges = New Edge_Sobel
-                    Case "EdgeLine_Basics"
-                        edges = New EdgeLine_Basics
                 End Select
             End If
 
@@ -45,49 +42,49 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Edge_MotionFree : Inherits TaskParent
-        Dim canny As New Edge_Canny
-        Dim scharr As XR_Edge_Scharr
-        Dim binRed As Edge_BinarizedReduction
-        Dim binSobel As Bin4Way_Sobel
-        Dim sobel As Edge_SobelNaive
-        Dim colorGap As XR_Edge_ColorGap_CPP
-        Dim deriche As Edge_Deriche_CPP
-        Dim Laplacian As Edge_Laplacian
-        Dim resizeAdd As Edge_ResizeAdd
-        Dim edges As Object
-        Public Sub New()
-            desc = "Use Radio Buttons to select the different edge algorithms."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            Static saveSelection As String = ""
-            If saveSelection <> task.fOptions.EdgeMethods.Text Then
-                saveSelection = task.fOptions.EdgeMethods.Text
-                Select Case task.fOptions.EdgeMethods.Text
-                    Case "Edge_Canny"
-                        edges = New Edge_Canny
-                    Case "Scharr"
-                        edges = New XR_Edge_Scharr
-                    Case "Edge_BinarizedReduction"
-                        edges = New Edge_BinarizedReduction
-                    Case "Bin4Way_Sobel"
-                        edges = New Bin4Way_Sobel
-                    Case "Edge_Sobel"
-                        edges = New Edge_Sobel
-                    Case "EdgeLine_Basics"
-                        edges = New EdgeLine_Basics
-                    Case "Edge_Laplacian"
-                        edges = New Edge_Laplacian
-                End Select
-            End If
-            edges.run(src)
-            dst2 = edges.dst2
+    'Public Class XR_Edge_MotionFree : Inherits TaskParent
+    '    Dim canny As New Edge_Canny
+    '    Dim scharr As XR_Edge_Scharr
+    '    Dim binRed As Edge_BinarizedReduction
+    '    Dim binSobel As Bin4Way_Sobel
+    '    Dim sobel As Edge_SobelNaive
+    '    Dim colorGap As XR_Edge_ColorGap_CPP
+    '    Dim deriche As Edge_Deriche_CPP
+    '    Dim Laplacian As Edge_Laplacian
+    '    Dim resizeAdd As Edge_ResizeAdd
+    '    Dim edges As Object
+    '    Public Sub New()
+    '        desc = "Use Radio Buttons to select the different edge algorithms."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        Static saveSelection As String = ""
+    '        If saveSelection <> task.fOptions.EdgeMethods.Text Then
+    '            saveSelection = task.fOptions.EdgeMethods.Text
+    '            Select Case task.fOptions.EdgeMethods.Text
+    '                Case "Edge_Canny"
+    '                    edges = New Edge_Canny
+    '                Case "Scharr"
+    '                    edges = New XR_Edge_Scharr
+    '                Case "Edge_BinarizedReduction"
+    '                    edges = New Edge_BinarizedReduction
+    '                Case "Bin4Way_Sobel"
+    '                    edges = New Bin4Way_Sobel
+    '                Case "Edge_Sobel"
+    '                    edges = New Edge_Sobel
+    '                Case "EdgeLine_Basics"
+    '                    edges = New EdgeLine_Basics
+    '                Case "Edge_Laplacian"
+    '                    edges = New Edge_Laplacian
+    '            End Select
+    '        End If
+    '        edges.run(src)
+    '        dst2 = edges.dst2
 
-            If dst2.Channels <> 1 Then CvtColor(dst2, dst2, ColorConversionCodes.BGR2GRAY)
-            If dst2.Type <> MatType.CV_8UC1 Then dst2.ConvertTo(dst2, MatType.CV_8U)
-            labels(2) = traceName + " - selection = " + task.fOptions.EdgeMethods.Text
-        End Sub
-    End Class
+    '        If dst2.Channels <> 1 Then CvtColor(dst2, dst2, ColorConversionCodes.BGR2GRAY)
+    '        If dst2.Type <> MatType.CV_8UC1 Then dst2.ConvertTo(dst2, MatType.CV_8U)
+    '        labels(2) = traceName + " - selection = " + task.fOptions.EdgeMethods.Text
+    '    End Sub
+    'End Class
 
 
 
@@ -180,43 +177,43 @@ Namespace VBClasses
 
 
     '  https://docs.opencvb.org/3.1.0/d0/da5/tutorial_ximgproc_prediction.html
-    Public Class XR_Edge_RandomForest_CPP : Inherits TaskParent
-        Implements IDisposable
-        Dim rgbData() As Vec3b
-        Dim options As New Options_Edges2
-        Public Sub New()
-            desc = "Detect edges using structured forests - Opencv Contrib"
-            ReDim rgbData(dst2.Total - 1)
-            labels(3) = "Thresholded Edge Mask (use slider to adjust)"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            If standalone And task.testAllRunning Then
-                SetTrueText("The RandomForest edge detection takes so long " +
-                            "that it is not tested during 'Test All' overnight runs.")
-                Exit Sub
-            End If
-            options.Run()
+    'Public Class XR_Edge_RandomForest_CPP : Inherits TaskParent
+    '    Implements IDisposable
+    '    Dim rgbData() As Vec3b
+    '    Dim options As New Options_Edges2
+    '    Public Sub New()
+    '        desc = "Detect edges using structured forests - Opencv Contrib"
+    '        ReDim rgbData(dst2.Total - 1)
+    '        labels(3) = "Thresholded Edge Mask (use slider to adjust)"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        If standalone And task.testAllRunning Then
+    '            SetTrueText("The RandomForest edge detection takes so long " +
+    '                        "that it is not tested during 'Test All' overnight runs.")
+    '            Exit Sub
+    '        End If
+    '        options.Run()
 
-            If task.fOptions.FrameHistoryCount.Value < 100 Then SetTrueText("On the first call only, it takes a few seconds to load the randomForest model.", New cv.Point(10, 100))
+    '        If task.fOptions.FrameHistoryCount.Value < 100 Then SetTrueText("On the first call only, it takes a few seconds to load the randomForest model.", New cv.Point(10, 100))
 
-            ' why not do this in the constructor?  Because the message is held up by the lengthy process of loading the model.
-            If task.fOptions.FrameHistoryCount.Value = 5 Then
-                Dim modelInfo = New FileInfo(task.homeDir + "Data/model.yml.gz")
-                cPtr = Edge_RandomForest_Open(modelInfo.FullName)
-            End If
-            If task.fOptions.FrameHistoryCount.Value > 5 Then ' the first images are skipped so the message above can be displayed.
-                src.GetArray(Of Vec3b)(rgbData)
-                Dim handleRGB = GCHandle.Alloc(rgbData, GCHandleType.Pinned)
-                Dim imagePtr = Edge_RandomForest_Run(cPtr, handleRGB.AddrOfPinnedObject(), src.Rows, src.Cols)
-                handleRGB.Free()
+    '        ' why not do this in the constructor?  Because the message is held up by the lengthy process of loading the model.
+    '        If task.fOptions.FrameHistoryCount.Value = 5 Then
+    '            Dim modelInfo = New FileInfo(task.homeDir + "Data/model.yml.gz")
+    '            cPtr = Edge_RandomForest_Open(modelInfo.FullName)
+    '        End If
+    '        If task.fOptions.FrameHistoryCount.Value > 5 Then ' the first images are skipped so the message above can be displayed.
+    '            src.GetArray(Of Vec3b)(rgbData)
+    '            Dim handleRGB = GCHandle.Alloc(rgbData, GCHandleType.Pinned)
+    '            Dim imagePtr = Edge_RandomForest_Run(cPtr, handleRGB.AddrOfPinnedObject(), src.Rows, src.Cols)
+    '            handleRGB.Free()
 
-                Threshold(Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8U, imagePtr), dst3, options.edgeRFthreshold, 255, ThresholdTypes.Binary)
-            End If
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = Edge_RandomForest_Close(cPtr)
-        End Sub
-    End Class
+    '            Threshold(Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8U, imagePtr), dst3, options.edgeRFthreshold, 255, ThresholdTypes.Binary)
+    '        End If
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        If cPtr <> 0 Then cPtr = Edge_RandomForest_Close(cPtr)
+    '    End Sub
+    'End Class
 
 
 
@@ -510,34 +507,34 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Edge_ColorGap_CPP : Inherits TaskParent
-        Implements IDisposable
-        Dim gap As New Edge_ColorGap_VB
-        Public Sub New()
-            cPtr = Edge_ColorGap_Open()
-            desc = "Using grayscale image to identify color gaps which imply an edge - C++ version"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            Static distanceSlider = OptionParent.FindSlider("Input pixel distance")
-            Static diffSlider = OptionParent.FindSlider("Input pixel difference")
-            Dim diff = diffSlider.Value
+    'Public Class XR_Edge_ColorGap_CPP : Inherits TaskParent
+    '    Implements IDisposable
+    '    Dim gap As New Edge_ColorGap_VB
+    '    Public Sub New()
+    '        cPtr = Edge_ColorGap_Open()
+    '        desc = "Using grayscale image to identify color gaps which imply an edge - C++ version"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        Static distanceSlider = OptionParent.FindSlider("Input pixel distance")
+    '        Static diffSlider = OptionParent.FindSlider("Input pixel difference")
+    '        Dim diff = diffSlider.Value
 
-            If src.Channels() <> 1 Then src = task.gray
+    '        If src.Channels() <> 1 Then src = task.gray
 
-            Dim dataSrc(src.Total * src.ElemSize) As Byte
-            src.GetArray(Of Byte)(dataSrc)
-            Dim handleSrc = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
-            Dim imagePtr = Edge_ColorGap_Run(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, distanceSlider.Value And 254, diff)
-            handleSrc.Free()
+    '        Dim dataSrc(src.Total * src.ElemSize) As Byte
+    '        src.GetArray(Of Byte)(dataSrc)
+    '        Dim handleSrc = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
+    '        Dim imagePtr = Edge_ColorGap_Run(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, distanceSlider.Value And 254, diff)
+    '        handleSrc.Free()
 
-            If imagePtr <> 0 Then dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8U, imagePtr).Clone
-            dst3.SetTo(0)
-            src.CopyTo(dst3, Not dst2)
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = Edge_ColorGap_Close(cPtr)
-        End Sub
-    End Class
+    '        If imagePtr <> 0 Then dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8U, imagePtr).Clone
+    '        dst3.SetTo(0)
+    '        src.CopyTo(dst3, Not dst2)
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        If cPtr <> 0 Then cPtr = Edge_ColorGap_Close(cPtr)
+    '    End Sub
+    'End Class
 
 
 
@@ -920,120 +917,120 @@ Namespace VBClasses
 
 
 
-    Public Class Edge_DiffX_CPP : Inherits TaskParent
-        Implements IDisposable
-        Public segments As New Histogram_CloudSegments
-        Public Sub New()
-            cPtr = Edge_DiffX_Open()
-            desc = "Ignore edges with zero - in C++ because it needs to be optimized."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            segments.Run(task.pcSplit(0))
-            src = segments.dst1 ' the byte version of the segmented image.
+    'Public Class Edge_DiffX_CPP : Inherits TaskParent
+    '    Implements IDisposable
+    '    Public segments As New Histogram_CloudSegments
+    '    Public Sub New()
+    '        cPtr = Edge_DiffX_Open()
+    '        desc = "Ignore edges with zero - in C++ because it needs to be optimized."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        segments.Run(task.pcSplit(0))
+    '        src = segments.dst1 ' the byte version of the segmented image.
 
-            Dim cppData(src.Total * src.ElemSize - 1) As Byte
-            src.GetArray(Of Byte)(cppData)
-            Dim handleSrc = GCHandle.Alloc(cppData, GCHandleType.Pinned)
-            Dim imagePtr = Edge_DiffX_RunCPP(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, src.Channels)
-            handleSrc.Free()
+    '        Dim cppData(src.Total * src.ElemSize - 1) As Byte
+    '        src.GetArray(Of Byte)(cppData)
+    '        Dim handleSrc = GCHandle.Alloc(cppData, GCHandleType.Pinned)
+    '        Dim imagePtr = Edge_DiffX_RunCPP(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, src.Channels)
+    '        handleSrc.Free()
 
-            dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC1, imagePtr)
-            dst3 = segments.dst3
-        End Sub
-        Protected Overrides Sub Finalize()
-            Edge_DiffX_Close(cPtr)
-        End Sub
-    End Class
-
-
-
-
-
-    Public Class Edge_DiffY_CPP : Inherits TaskParent
-        Implements IDisposable
-        Public segments As New Histogram_CloudSegments
-        Public Sub New()
-            cPtr = Edge_DiffY_Open()
-            desc = "Ignore edges with zero - in C++ because it needs to be optimized."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            segments.Run(task.pcSplit(1))
-            src = segments.dst1 ' the byte version of the segmented image.
-
-            Dim cppData(src.Total * src.ElemSize - 1) As Byte
-            src.GetArray(Of Byte)(cppData)
-            Dim handleSrc = GCHandle.Alloc(cppData, GCHandleType.Pinned)
-            Dim imagePtr = Edge_DiffY_RunCPP(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, src.Channels)
-            handleSrc.Free()
-
-            dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC1, imagePtr)
-            dst3 = segments.dst3
-        End Sub
-        Protected Overrides Sub Finalize()
-            Edge_DiffY_Close(cPtr)
-        End Sub
-    End Class
+    '        dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC1, imagePtr)
+    '        dst3 = segments.dst3
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        Edge_DiffX_Close(cPtr)
+    '    End Sub
+    'End Class
 
 
 
 
 
-    Public Class Edge_DiffZ_CPP : Inherits TaskParent
-        Implements IDisposable
-        Public segments As New Histogram_CloudSegments
-        Public Sub New()
-            cPtr = Edge_DiffY_Open()
-            desc = "Ignore edges with zero - in C++ because it needs to be optimized."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            segments.Run(task.pcSplit(2))
-            src = segments.dst1 ' the byte version of the segmented image.
+    'Public Class Edge_DiffY_CPP : Inherits TaskParent
+    '    Implements IDisposable
+    '    Public segments As New Histogram_CloudSegments
+    '    Public Sub New()
+    '        cPtr = Edge_DiffY_Open()
+    '        desc = "Ignore edges with zero - in C++ because it needs to be optimized."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        segments.Run(task.pcSplit(1))
+    '        src = segments.dst1 ' the byte version of the segmented image.
 
-            Dim cppData(src.Total * src.ElemSize - 1) As Byte
-            src.GetArray(Of Byte)(cppData)
-            Dim handleSrc = GCHandle.Alloc(cppData, GCHandleType.Pinned)
-            Dim imagePtr = Edge_DiffY_RunCPP(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, src.Channels)
-            handleSrc.Free()
+    '        Dim cppData(src.Total * src.ElemSize - 1) As Byte
+    '        src.GetArray(Of Byte)(cppData)
+    '        Dim handleSrc = GCHandle.Alloc(cppData, GCHandleType.Pinned)
+    '        Dim imagePtr = Edge_DiffY_RunCPP(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, src.Channels)
+    '        handleSrc.Free()
 
-            dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC1, imagePtr)
-            dst3 = segments.dst3
-        End Sub
-        Protected Overrides Sub Finalize()
-            Edge_DiffY_Close(cPtr)
-        End Sub
-    End Class
-
-
+    '        dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC1, imagePtr)
+    '        dst3 = segments.dst3
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        Edge_DiffY_Close(cPtr)
+    '    End Sub
+    'End Class
 
 
 
 
 
-    Public Class XR_Edge_DiffXYZ : Inherits TaskParent
-        Dim diffX As New Edge_DiffX_CPP
-        Dim diffY As New Edge_DiffY_CPP
-        Dim diffZ As New Edge_DiffZ_CPP
-        Dim mats As New Mat_4Click
-        Public Sub New()
-            desc = "Combine the edges found in Edge_DiffX/Y/Z and Edge_DiffY of the cloud XY values"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            diffX.Run(src)
-            mats.mat(0) = diffX.dst3
+    'Public Class Edge_DiffZ_CPP : Inherits TaskParent
+    '    Implements IDisposable
+    '    Public segments As New Histogram_CloudSegments
+    '    Public Sub New()
+    '        cPtr = Edge_DiffY_Open()
+    '        desc = "Ignore edges with zero - in C++ because it needs to be optimized."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        segments.Run(task.pcSplit(2))
+    '        src = segments.dst1 ' the byte version of the segmented image.
 
-            diffY.Run(src)
-            mats.mat(1) = diffY.dst3
+    '        Dim cppData(src.Total * src.ElemSize - 1) As Byte
+    '        src.GetArray(Of Byte)(cppData)
+    '        Dim handleSrc = GCHandle.Alloc(cppData, GCHandleType.Pinned)
+    '        Dim imagePtr = Edge_DiffY_RunCPP(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, src.Channels)
+    '        handleSrc.Free()
 
-            diffZ.Run(src)
-            mats.mat(2) = diffZ.dst3
+    '        dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC1, imagePtr)
+    '        dst3 = segments.dst3
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        Edge_DiffY_Close(cPtr)
+    '    End Sub
+    'End Class
 
-            mats.mat(3) = diffX.dst2 Or diffY.dst2 ' diffz is too much...
 
-            mats.Run(emptyMat)
-            dst2 = mats.dst2
-            dst3 = mats.dst3
-        End Sub
-    End Class
+
+
+
+
+
+    'Public Class XR_Edge_DiffXYZ : Inherits TaskParent
+    '    Dim diffX As New Edge_DiffX_CPP
+    '    Dim diffY As New Edge_DiffY_CPP
+    '    Dim diffZ As New Edge_DiffZ_CPP
+    '    Dim mats As New Mat_4Click
+    '    Public Sub New()
+    '        desc = "Combine the edges found in Edge_DiffX/Y/Z and Edge_DiffY of the cloud XY values"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        diffX.Run(src)
+    '        mats.mat(0) = diffX.dst3
+
+    '        diffY.Run(src)
+    '        mats.mat(1) = diffY.dst3
+
+    '        diffZ.Run(src)
+    '        mats.mat(2) = diffZ.dst3
+
+    '        mats.mat(3) = diffX.dst2 Or diffY.dst2 ' diffz is too much...
+
+    '        mats.Run(emptyMat)
+    '        dst2 = mats.dst2
+    '        dst3 = mats.dst3
+    '    End Sub
+    'End Class
 
 
 
@@ -1113,53 +1110,53 @@ Namespace VBClasses
 
 
     ' https://github.com/opencv/opencv_contrib/blob/master/modules/ximgproc/samples/dericheSample.py
-    Public Class Edge_Deriche_CPP : Inherits TaskParent
-        Implements IDisposable
-        Public options As New Options_Edges3
-        Public Sub New()
-            cPtr = Edge_Deriche_Open()
-            labels(3) = "Image enhanced with Deriche results"
-            desc = "Edge detection using the Deriche X and Y gradients"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
-            If src.Channels <> 3 Then src = task.color.Clone
+    'Public Class Edge_Deriche_CPP : Inherits TaskParent
+    '    Implements IDisposable
+    '    Public options As New Options_Edges3
+    '    Public Sub New()
+    '        cPtr = Edge_Deriche_Open()
+    '        labels(3) = "Image enhanced with Deriche results"
+    '        desc = "Edge detection using the Deriche X and Y gradients"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        options.Run()
+    '        If src.Channels <> 3 Then src = task.color.Clone
 
-            Dim dataSrc(src.Total - 1) As Vec3b
-            src.GetArray(Of Vec3b)(dataSrc)
-            Dim handleSrc = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
-            Dim imagePtr = Edge_Deriche_Run(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, options.alpha, options.omega)
-            handleSrc.Free()
+    '        Dim dataSrc(src.Total - 1) As Vec3b
+    '        src.GetArray(Of Vec3b)(dataSrc)
+    '        Dim handleSrc = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
+    '        Dim imagePtr = Edge_Deriche_Run(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, options.alpha, options.omega)
+    '        handleSrc.Free()
 
-            dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC3, imagePtr).Clone
-            dst3 = src Or dst2
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = Edge_Deriche_Close(cPtr)
-        End Sub
-    End Class
-
-
+    '        dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC3, imagePtr).Clone
+    '        dst3 = src Or dst2
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        If cPtr <> 0 Then cPtr = Edge_Deriche_Close(cPtr)
+    '    End Sub
+    'End Class
 
 
 
 
-    Public Class XR_Edge_DericheFiltered : Inherits TaskParent
-        Dim deriche As New Edge_Deriche_CPP
-        Public Sub New()
-            desc = "Filter the data from the Deriche algorithm to highlight the edges."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            deriche.Run(src)
-            dst3 = deriche.dst2
-            labels(3) = deriche.labels(2)
 
-            CvtColor(dst3, dst1, ColorConversionCodes.BGR2GRAY)
-            Threshold(dst1, dst2, deriche.options.threshold, 255, ThresholdTypes.Binary)
 
-            labels(2) = "All edges above the " + CStr(deriche.options.threshold) + " threshold in the grayscale copy of dst2"
-        End Sub
-    End Class
+    'Public Class XR_Edge_DericheFiltered : Inherits TaskParent
+    '    Dim deriche As New Edge_Deriche_CPP
+    '    Public Sub New()
+    '        desc = "Filter the data from the Deriche algorithm to highlight the edges."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        deriche.Run(src)
+    '        dst3 = deriche.dst2
+    '        labels(3) = deriche.labels(2)
+
+    '        CvtColor(dst3, dst1, ColorConversionCodes.BGR2GRAY)
+    '        Threshold(dst1, dst2, deriche.options.threshold, 255, ThresholdTypes.Binary)
+
+    '        labels(2) = "All edges above the " + CStr(deriche.options.threshold) + " threshold in the grayscale copy of dst2"
+    '    End Sub
+    'End Class
 
 
 
@@ -1217,15 +1214,15 @@ Namespace VBClasses
 
 
     Public Class XR_Edge_NoDepth : Inherits TaskParent
-        Dim edgeline As New EdgeLine_Basics
+        Dim edges As New Edge_Basics
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels = {"", "", "All edges available", "Below - edges without depth, Above - edges with depth (color from contour.)"}
             desc = "Find the edges where there is depth and no depth."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            edgeline.Run(task.gray)
-            dst2 = edgeline.dst2
+            edges.Run(task.gray)
+            dst2 = edges.dst2
 
             dst3.SetTo(0)
             dst2.CopyTo(dst3, task.noDepthMask)

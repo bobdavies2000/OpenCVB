@@ -52,10 +52,6 @@ Namespace MainApp
             StartStopTask()
         End Sub
         Private Sub pathFixup()
-            updatePath(homeDir + "bin\", "Release version of CPP_Native.dll")
-            updatePath(homeDir + "opencv\Build\bin\Release\", "OpenCV and OpenCV Contrib are needed for C++ classes.")
-            updatePath(homeDir + "opencv\Build\bin\Debug\", "OpenCV and OpenCV Contrib are needed for C++ classes.")
-
             Dim cudaPath = Environment.GetEnvironmentVariable("CUDA_PATH")
             If String.IsNullOrEmpty(cudaPath) Then
                 cudaPath = Environment.GetEnvironmentVariable("CUDA_PATH", EnvironmentVariableTarget.Machine)

@@ -193,21 +193,21 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Depth_NotMissing : Inherits TaskParent
-        Public bgSub As New BGSubtract_Basics
-        Public Sub New()
-            labels(3) = "Stable (non-zero) Depth"
-            desc = "Collect X frames, compute stable depth using the BGR and Depth image."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            If standaloneTest() Then src = task.depthRGB
-            bgSub.Run(src)
-            dst2 = bgSub.dst2
-            dst3 = Not bgSub.dst2
-            labels(2) = "Unstable Depth" + " using " + bgSub.options.methodDesc + " method"
-            dst3.SetTo(0, task.noDepthMask)
-        End Sub
-    End Class
+    'Public Class XR_Depth_NotMissing : Inherits TaskParent
+    '    Public bgSub As New BGSubtract_Basics
+    '    Public Sub New()
+    '        labels(3) = "Stable (non-zero) Depth"
+    '        desc = "Collect X frames, compute stable depth using the BGR and Depth image."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        If standaloneTest() Then src = task.depthRGB
+    '        bgSub.Run(src)
+    '        dst2 = bgSub.dst2
+    '        dst3 = Not bgSub.dst2
+    '        labels(2) = "Unstable Depth" + " using " + bgSub.options.methodDesc + " method"
+    '        dst3.SetTo(0, task.noDepthMask)
+    '    End Sub
+    'End Class
 
 
 
@@ -442,19 +442,19 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Depth_BGSubtract : Inherits TaskParent
-        Dim bgSub As New BGSubtract_Basics
-        Public Sub New()
-            labels = {"", "", "Latest task.noDepthMask", "BGSubtract output for the task.noDepthMask"}
-            desc = "Create a mask for the missing depth across multiple frame"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            dst2 = task.noDepthMask
+    'Public Class XR_Depth_BGSubtract : Inherits TaskParent
+    '    Dim bgSub As New BGSubtract_Basics
+    '    Public Sub New()
+    '        labels = {"", "", "Latest task.noDepthMask", "BGSubtract output for the task.noDepthMask"}
+    '        desc = "Create a mask for the missing depth across multiple frame"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        dst2 = task.noDepthMask
 
-            bgSub.Run(dst2)
-            dst3 = bgSub.dst2
-        End Sub
-    End Class
+    '        bgSub.Run(dst2)
+    '        dst3 = bgSub.dst2
+    '    End Sub
+    'End Class
 
 
 

@@ -599,48 +599,48 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedC_DepthBoundaries : Inherits TaskParent
-        Public rcList As New List(Of rcData)
-        Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
-        Dim redPrep As New RedPrep_Basics
-        Dim redNoDepth As New RedC_NoDepth
-        Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedC_Basics
-            desc = "Limit the floodfill of colors with the depth boundaries."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            redPrep.Run(src)
+    'Public Class XR_RedC_DepthBoundaries : Inherits TaskParent
+    '    Public rcList As New List(Of rcData)
+    '    Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
+    '    Dim redPrep As New RedPrep_Basics
+    '    Dim redNoDepth As New RedC_NoDepth
+    '    Public Sub New()
+    '        If task.redC Is Nothing Then task.redC = New RedC_Basics
+    '        desc = "Limit the floodfill of colors with the depth boundaries."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        redPrep.Run(src)
 
-            dst3 = redPrep.dst2
-            dst1 = Not dst3
-            redNoDepth.Run(dst1)
+    '        dst3 = redPrep.dst2
+    '        dst1 = Not dst3
+    '        redNoDepth.Run(dst1)
 
-            Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
-            redNoDepth.rcList.RemoveAt(0) ' remove the placeholder - it is copied in below.
-            For Each rc In redNoDepth.rcList
-                sortList.Add(rc.pixels, rc)
-            Next
+    '        Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
+    '        redNoDepth.rcList.RemoveAt(0) ' remove the placeholder - it is copied in below.
+    '        For Each rc In redNoDepth.rcList
+    '            sortList.Add(rc.pixels, rc)
+    '        Next
 
-            For Each rc In task.redC.rcList
-                sortList.Add(rc.pixels, rc)
+    '        For Each rc In task.redC.rcList
+    '            sortList.Add(rc.pixels, rc)
 
-            Next
+    '        Next
 
-            rcList.Clear()
+    '        rcList.Clear()
 
-            For Each rc In sortList.Values
-                rc.ID = rcList.Count
-                rc.Index = rcList.Count
-                rcList.Add(rc)
-                IDMap(rc.rect).SetTo(rc.ID, rc.mask)
-            Next
+    '        For Each rc In sortList.Values
+    '            rc.ID = rcList.Count
+    '            rc.Index = rcList.Count
+    '            rcList.Add(rc)
+    '            IDMap(rc.rect).SetTo(rc.ID, rc.mask)
+    '        Next
 
-            dst2 = ApplyPal(IDMap, 0)
+    '        dst2 = ApplyPal(IDMap, 0)
 
-            labels(2) = CStr(rcList.Count) + " cells found from " + CStr(redNoDepth.rcList.Count) + " and " +
-                        CStr(task.redC.rcList.Count) + " cells."
-        End Sub
-    End Class
+    '        labels(2) = CStr(rcList.Count) + " cells found from " + CStr(redNoDepth.rcList.Count) + " and " +
+    '                    CStr(task.redC.rcList.Count) + " cells."
+    '    End Sub
+    'End Class
 
 
 

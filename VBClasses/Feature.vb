@@ -23,24 +23,6 @@ Namespace VBClasses
 
             Dim ptLatest As New List(Of cv.Point2f)
             Select Case task.fOptions.FeatureMethod.Text
-                Case "AGAST"
-                    If cPtr = 0 Then cPtr = Agast_Open()
-                    src = task.color.Clone
-                    Dim dataSrc(src.Total - 1) As Vec3b
-                    src.GetArray(Of Vec3b)(dataSrc)
-
-                    Dim handleSrc = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
-                    Dim imagePtr = Agast_Run(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, options.agastThreshold)
-                    handleSrc.Free()
-
-                    Dim ptMat = Mat.FromPixelData(Agast_Count(cPtr), 1, MatType.CV_32FC2, imagePtr).Clone
-                    For i = 0 To ptMat.Rows - 1
-                        Dim pt = ptMat.Get(Of cv.Point2f)(i, 0)
-                        ptLatest.Add(pt)
-                        If standaloneTest() Then Circle(dst2, pt, task.DotSize, white, -1, task.lineType)
-                    Next
-
-                    strOut = "AGAST produced " + CStr(ptLatest.Count) + " features"
                 Case "AKAZE"
                     Static kaze As XFeatures2D.AKAZE = XFeatures2D.AKAZE.Create()
                     Dim kazeKeyPoints As KeyPoint() = Nothing
@@ -71,11 +53,6 @@ Namespace VBClasses
                                                       options.minDistance, New Mat,
                                                       options.blockSize, True, options.k).ToList
                     strOut = "GoodFeatures produced " + CStr(ptLatest.Count) + " features"
-                Case "Corner_HarrisDetector_CPP"
-                    Static harris As New Corner_HarrisDetector_CPP
-                    harris.Run(src)
-                    ptLatest = harris.features
-                    strOut = "Harris Detector produced " + CStr(ptLatest.Count) + " features"
                 Case "LineInput"
                     If task.lines Is Nothing Then
                         task.lines = New Line_Basics
@@ -118,9 +95,6 @@ Namespace VBClasses
             If ptlist.Count = 0 Then ptlist = New List(Of cv.Point)(ptNext)
 
             labels(2) = strOut
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = Agast_Close(cPtr)
         End Sub
     End Class
 
@@ -189,7 +163,6 @@ Namespace VBClasses
 
 
     Public Class XR_Feature_Basics : Inherits TaskParent
-        Implements IDisposable
         Public options As New Options_Features
         Public features As New List(Of Point2f)
         Public Sub New()
@@ -214,34 +187,11 @@ Namespace VBClasses
                                                       options.minDistance, New Mat,
                                                       options.blockSize, True, options.k).ToList
                     strOut = "GoodFeatures produced " + CStr(ptLatest.Count) + " features"
-                Case "AGAST"
-                    If cPtr = 0 Then cPtr = Agast_Open()
-                    src = task.color.Clone
-                    Dim dataSrc(src.Total - 1) As Vec3b
-                    src.GetArray(Of Vec3b)(dataSrc)
-
-                    Dim handleSrc = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
-                    Dim imagePtr = Agast_Run(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, options.agastThreshold)
-                    handleSrc.Free()
-
-                    Dim ptMat = Mat.FromPixelData(Agast_Count(cPtr), 1, MatType.CV_32FC2, imagePtr).Clone
-                    For i = 0 To ptMat.Rows - 1
-                        Dim pt = ptMat.Get(Of Point2f)(i, 0)
-                        ptLatest.Add(pt)
-                        If standaloneTest() Then Circle(dst2, pt, task.DotSize, white, -1, task.lineType)
-                    Next
-
-                    strOut = "GoodFeatures produced " + CStr(ptLatest.Count) + " features"
                 Case "BRISK"
                     Static brisk As New Feature_BRISK
                     brisk.Run(src)
                     ptLatest = brisk.features
                     strOut = "GoodFeatures produced " + CStr(ptLatest.Count) + " features"
-                Case "Harris"
-                    Static harris As New Corner_HarrisDetector_CPP
-                    harris.Run(src)
-                    ptLatest = harris.features
-                    strOut = "Harris Detector produced " + CStr(ptLatest.Count) + " features"
                 Case "FAST"
                     Static FAST As New Corner_Basics
                     FAST.Run(src)
@@ -284,9 +234,6 @@ Namespace VBClasses
             Next
 
             labels(2) = strOut
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = Agast_Close(cPtr)
         End Sub
     End Class
 
@@ -432,37 +379,37 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Feature_ShiTomasi : Inherits TaskParent
-        Dim harris As New Corner_HarrisDetector_CPP
-        Dim shiTomasi As New Corner_ShiTomasi_CPP
-        Dim options As New Options_ShiTomasi
-        Public Sub New()
-            OptionParent.FindSlider("Corner normalize threshold").Value = 15
-            labels = {"", "", "Features in the left camera image", "Features in the right camera image"}
-            desc = "Identify feature points in the left And right views"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
+    'Public Class XR_Feature_ShiTomasi : Inherits TaskParent
+    '    Dim harris As New Corner_HarrisDetector_CPP
+    '    Dim shiTomasi As New Corner_ShiTomasi_CPP
+    '    Dim options As New Options_ShiTomasi
+    '    Public Sub New()
+    '        OptionParent.FindSlider("Corner normalize threshold").Value = 15
+    '        labels = {"", "", "Features in the left camera image", "Features in the right camera image"}
+    '        desc = "Identify feature points in the left And right views"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        options.Run()
 
-            If options.useShiTomasi Then
-                dst2 = task.leftView
-                dst3 = task.rightView
-                shiTomasi.Run(task.leftView)
-                Dim _cvtInline As New Mat
-                CvtColor(shiTomasi.dst3, _cvtInline, ColorConversionCodes.BGR2GRAY)
-                dst2.SetTo(Scalar.White, _cvtInline)
+    '        If options.useShiTomasi Then
+    '            dst2 = task.leftView
+    '            dst3 = task.rightView
+    '            shiTomasi.Run(task.leftView)
+    '            Dim _cvtInline As New Mat
+    '            CvtColor(shiTomasi.dst3, _cvtInline, ColorConversionCodes.BGR2GRAY)
+    '            dst2.SetTo(Scalar.White, _cvtInline)
 
-                shiTomasi.Run(task.rightView)
-                CvtColor(shiTomasi.dst3, _cvtInline, ColorConversionCodes.BGR2GRAY)
-                dst3.SetTo(task.highlight, _cvtInline)
-            Else
-                harris.Run(task.leftView)
-                dst2 = harris.dst2.Clone
-                harris.Run(task.rightView)
-                dst3 = harris.dst2
-            End If
-        End Sub
-    End Class
+    '            shiTomasi.Run(task.rightView)
+    '            CvtColor(shiTomasi.dst3, _cvtInline, ColorConversionCodes.BGR2GRAY)
+    '            dst3.SetTo(task.highlight, _cvtInline)
+    '        Else
+    '            harris.Run(task.leftView)
+    '            dst2 = harris.dst2.Clone
+    '            harris.Run(task.rightView)
+    '            dst3 = harris.dst2
+    '        End If
+    '    End Sub
+    'End Class
 
 
 

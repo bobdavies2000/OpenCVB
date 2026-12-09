@@ -1,21 +1,19 @@
-**December 12, 2026 – Neighbors, RedColor, RedData**
+**December 9, 2026 – C++ Supprt**
 
--   There are over 1700 algorithms in various stages of development.
-    -   1777 classes will be visible in the user interface
-    -   Total source lines for visible classes: 68963
-    -   XR\_ Reference algorithm count: 1011
-    -   Cursor.ai algorithms: 75
+-   There are over 1500 algorithms in various stages of development.
+    -   1598 classes will be visible in the user interface
+    -   Total source lines for visible classes: 61982
+    -   XR\_ Reference algorithm count: 892
+    -   Cursor.ai algorithms: 74
     -   Average lines per visible algorithm: 38
-    -   Algorithm groups: 202
--   The C++ support is largely unused and is expendable.
+    -   Algorithm groups: 194
+-   Number of algorithms reduced when C++ support is removed.
+    -   The C++ support was not used or essential to further progress.
     -   Only the C++ version of the depth colorizer was used – now replaced.
     -   Removing C++ support simplifies installation and maintenance.
     -   OpenCV C++ is the most time-consuming part of installation.
--   .
-
-![](media/9051eb276458c6eaedc19276cf6dcbba.gif)
-
-**Neighbor_Basics:** *The lower left view shows the RedColor (reduced color) cells. Clicking on a cell in the lower left will show the selected cell and its neighbors in the lower right. The text displayed in the lower right describes the features of the selected cell.*
+    -   CPP_Native project is present but unused.
+    -   About 200 algorithms were commented out.
 
 **December 8, 2026 – Neighbors, RedColor, RedData**
 

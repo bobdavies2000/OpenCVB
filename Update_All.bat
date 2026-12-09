@@ -44,12 +44,12 @@ if not exist zed-sdk (
 	"c:\Program Files\Git\bin\git.exe" clone "https://github.com/stereolabs/zed-sdk.git"
 )
 
-if not exist OpenCV (
-	"c:\Program Files\Git\bin\git.exe" clone "https://github.com/opencv/opencv.git"
-	cd OpenCV
-	"c:\Program Files\Git\bin\git.exe" clone "https://github.com/opencv/opencv_contrib.git"	
-	cd ..\
-) 
+rem if not exist OpenCV (
+rem 	"c:\Program Files\Git\bin\git.exe" clone "https://github.com/opencv/opencv.git"
+rem 	cd OpenCV
+rem 	"c:\Program Files\Git\bin\git.exe" clone "https://github.com/opencv/opencv_contrib.git"	
+rem 	cd ..\
+rem ) 
 
 if not exist OrbbecSDK (
 	"c:\Program Files\Git\bin\git.exe" clone "https://github.com/orbbec/OrbbecSDK.git"
@@ -59,22 +59,22 @@ if not exist OrbbecSDK_CSharp (
 	"c:\Program Files\Git\bin\git.exe" clone "https://github.com/orbbec/OrbbecSDK_CSharp.git"
 ) 
 
-if not exist OakD\depthai-core (
-	cd OakD
-	git.exe clone "https://github.com/luxonis/depthai-core.git"
-	cd depthai-core
-	git.exe submodule update --init --recursive
-	cd ..\..\
-)
+rem if not exist OakD\depthai-core (
+rem 	cd OakD
+rem 	git.exe clone "https://github.com/luxonis/depthai-core.git"
+rem 	cd depthai-core
+rem 	git.exe submodule update --init --recursive
+rem 	cd ..\..\
+rem )
 
-if not exist opencv\Build (
-	cmake -S OpenCV -B OpenCV/Build -G "Visual Studio 18 2026" -A x64 -DBUILD_PERF_TESTS=NO -DBUILD_TESTS=NO -DBUILD_opencv_python_tests=NO -DOPENCV_EXTRA_MODULES_PATH=OpenCV/OpenCV_Contrib/Modules
-	msbuild.exe OpenCV/Build/OpenCV.slnx /p:Configuration=Debug
-	msbuild.exe OpenCV/Build/OpenCV.slnx /p:Configuration=Release
-	cd OpenCV/Build
-	cmake --install .
-	cd ../../
-)
+rem if not exist opencv\Build (
+rem 	cmake -S OpenCV -B OpenCV/Build -G "Visual Studio 18 2026" -A x64 -DBUILD_PERF_TESTS=NO -DBUILD_TESTS=NO -DBUILD_opencv_python_tests=NO -DOPENCV_EXTRA_MODULES_PATH=OpenCV/OpenCV_Contrib/Modules
+rem 	msbuild.exe OpenCV/Build/OpenCV.slnx /p:Configuration=Debug
+rem 	msbuild.exe OpenCV/Build/OpenCV.slnx /p:Configuration=Release
+rem 	cd OpenCV/Build
+rem 	cmake --install .
+rem 	cd ../../
+rem )
 
 if not exist librealsense\Build (
 	cmake -DBUILD_CSHARP_BINDINGS=ON -S librealsense -B librealsense/Build
@@ -96,22 +96,22 @@ if not exist zed-sdk\Build (
 	msbuild.exe OrbbecSDK_CSharp/Build/ob_csharp.slnx /p:Configuration=Release
 )
 
-if not exist OakD\depthai-core\Build (
-	echo Building Oak-D camera support...
-	mkdir OakD\depthai-core\Build
-	cd OakD\depthai-core\Build
-	cmake .. -G "Visual Studio 18 2026" -A x64 -DDEPTHAI_BUILD_EXAMPLES=OFF -DBUILD_SHARED_LIBS=OFF -DDEPTHAI_SANITIZE=OFF -DOpenCV_DIR=..\..\..\opencv\Build
-	cmake --build . --config Release --target depthai-core depthai-resources XLink
-	cmake --build . --config Debug --target depthai-core depthai-resources XLink
-	echo Oak-D camera support built successfully.
-	cd ..\..\..\
-) else if not exist OakD\depthai-core\Build\Release\depthai-core.lib (
-	echo Building Oak-D camera support ^(depthai-core not yet built^)...
-	cmake OakD\depthai-core\Build -DOpenCV_DIR="%CD%\opencv\Build" -DDEPTHAI_BUILD_EXAMPLES=OFF -DBUILD_SHARED_LIBS=OFF -DDEPTHAI_SANITIZE=OFF
-	cmake --build OakD\depthai-core\Build --config Release --target depthai-core depthai-resources XLink
-	cmake --build OakD\depthai-core\Build --config Debug --target depthai-core depthai-resources XLink
-	echo Oak-D camera support built successfully.
-)
+rem if not exist OakD\depthai-core\Build (
+rem 	echo Building Oak-D camera support...
+rem 	mkdir OakD\depthai-core\Build
+rem 	cd OakD\depthai-core\Build
+rem 	cmake .. -G "Visual Studio 18 2026" -A x64 -DDEPTHAI_BUILD_EXAMPLES=OFF -DBUILD_SHARED_LIBS=OFF -DDEPTHAI_SANITIZE=OFF -DOpenCV_DIR=..\..\..\opencv\Build
+rem 	cmake --build . --config Release --target depthai-core depthai-resources XLink
+rem 	cmake --build . --config Debug --target depthai-core depthai-resources XLink
+rem 	echo Oak-D camera support built successfully.
+rem 	cd ..\..\..\
+rem ) else if not exist OakD\depthai-core\Build\Release\depthai-core.lib (
+rem 	echo Building Oak-D camera support ^(depthai-core not yet built^)...
+rem 	cmake OakD\depthai-core\Build -DOpenCV_DIR="%CD%\opencv\Build" -DDEPTHAI_BUILD_EXAMPLES=OFF -DBUILD_SHARED_LIBS=OFF -DDEPTHAI_SANITIZE=OFF
+rem 	cmake --build OakD\depthai-core\Build --config Release --target depthai-core depthai-resources XLink
+rem 	cmake --build OakD\depthai-core\Build --config Debug --target depthai-core depthai-resources XLink
+rem 	echo Oak-D camera support built successfully.
+rem )
 
 echo.
 echo ========================================

@@ -108,20 +108,20 @@ Namespace VBClasses
 
 
 
-    Public Class XR_KMeans_Fuzzy : Inherits TaskParent
-        Dim km As New KMeans_Image
-        Public fuzzyD As New XR_Fuzzy_Basics
-        Public Sub New()
-            labels(3) = "The white marks areas that are busy while the black marks areas that are consistent in color - not fuzzy."
-            desc = "Use the KMeans output as input to the Fuzzy detector - those areas which have little info"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            km.Run(src)
-            dst2 = km.km.dst2
-            fuzzyD.Run(dst2)
-            dst3 = fuzzyD.dst3
-        End Sub
-    End Class
+    'Public Class XR_KMeans_Fuzzy : Inherits TaskParent
+    '    Dim km As New KMeans_Image
+    '    Public fuzzyD As New XR_Fuzzy_Basics
+    '    Public Sub New()
+    '        labels(3) = "The white marks areas that are busy while the black marks areas that are consistent in color - not fuzzy."
+    '        desc = "Use the KMeans output as input to the Fuzzy detector - those areas which have little info"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        km.Run(src)
+    '        dst2 = km.km.dst2
+    '        fuzzyD.Run(dst2)
+    '        dst3 = fuzzyD.dst3
+    '    End Sub
+    'End Class
 
 
 
@@ -129,20 +129,20 @@ Namespace VBClasses
 
 
     ' http://man.hubwiz.com/docset/Opencv.docset/Contents/Resources/Documents/d9/dde/samples_2cpp_2kmeans_8cpp-example.html
-    Public Class XR_KMeans_MultiGaussian_CPP : Inherits TaskParent
-        Implements IDisposable
-        Public Sub New()
-            cPtr = KMeans_MultiGaussian_Open()
-            desc = "Use KMeans on a random multi-gaussian distribution."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            Dim imagePtr = KMeans_MultiGaussian_RunCPP(cPtr, src.Rows, src.Cols)
-            If imagePtr <> 0 And heartbeatX() Then dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC3, imagePtr).Clone()
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = KMeans_MultiGaussian_Close(cPtr)
-        End Sub
-    End Class
+    'Public Class XR_KMeans_MultiGaussian_CPP : Inherits TaskParent
+    '    Implements IDisposable
+    '    Public Sub New()
+    '        cPtr = KMeans_MultiGaussian_Open()
+    '        desc = "Use KMeans on a random multi-gaussian distribution."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        Dim imagePtr = KMeans_MultiGaussian_RunCPP(cPtr, src.Rows, src.Cols)
+    '        If imagePtr <> 0 And heartbeatX() Then dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC3, imagePtr).Clone()
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        If cPtr <> 0 Then cPtr = KMeans_MultiGaussian_Close(cPtr)
+    '    End Sub
+    'End Class
 
 
 
@@ -185,31 +185,31 @@ Namespace VBClasses
 
 
 
-    Public Class XR_KMeans_Simple_CPP : Inherits TaskParent
-        Implements IDisposable
-        Public Sub New()
-            cPtr = Kmeans_Simple_Open()
-            desc = "Split the input into 3 levels - zero (no depth), closer to min, closer to max."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            If standaloneTest() Then src = task.pcSplit(2)
-            If src.Channels() <> 1 Then src = task.gray
+    'Public Class XR_KMeans_Simple_CPP : Inherits TaskParent
+    '    Implements IDisposable
+    '    Public Sub New()
+    '        cPtr = Kmeans_Simple_Open()
+    '        desc = "Split the input into 3 levels - zero (no depth), closer to min, closer to max."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        If standaloneTest() Then src = task.pcSplit(2)
+    '        If src.Channels() <> 1 Then src = task.gray
 
-            Dim mm As mmData = GetMinMax(src, task.depthmask)
+    '        Dim mm As mmData = GetMinMax(src, task.depthmask)
 
-            Dim cppData(src.Total - 1) As Single
-            src.GetArray(Of Single)(cppData)
-            Dim handleSrc = GCHandle.Alloc(cppData, GCHandleType.Pinned)
-            Dim imagePtr = Kmeans_Simple_RunCPP(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, CSng(mm.minVal), task.MaxZmeters)
-            handleSrc.Free()
+    '        Dim cppData(src.Total - 1) As Single
+    '        src.GetArray(Of Single)(cppData)
+    '        Dim handleSrc = GCHandle.Alloc(cppData, GCHandleType.Pinned)
+    '        Dim imagePtr = Kmeans_Simple_RunCPP(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols, CSng(mm.minVal), task.MaxZmeters)
+    '        handleSrc.Free()
 
-            dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC3, imagePtr)
-            SetTrueText("Use 'Max Depth' in the global options to set the boundary between blue and yellow.", 3)
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = Kmeans_Simple_Close(cPtr)
-        End Sub
-    End Class
+    '        dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC3, imagePtr)
+    '        SetTrueText("Use 'Max Depth' in the global options to set the boundary between blue and yellow.", 3)
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        If cPtr <> 0 Then cPtr = Kmeans_Simple_Close(cPtr)
+    '    End Sub
+    'End Class
 
 
 

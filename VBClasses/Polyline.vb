@@ -1,14 +1,14 @@
 Imports OpenCvSharp.Cv2 : Imports OpenCvSharp : Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class PolyLine_BasicsOld : Inherits TaskParent
-        Dim edgeline As New EdgeLine_Basics
+        Dim edges As New Edge_Basics
         Public Sub New()
             desc = "Hook to Polyline usage in EdgeLine_Motion"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            edgeline.Run(task.gray)
-            dst2 = edgeline.dst2
-            labels(2) = edgeline.labels(2)
+            edges.Run(task.gray)
+            dst2 = edges.dst2
+            labels(2) = edges.labels(2)
 
             If standaloneTest() Then dst3 = ApplyPal(dst2, 0)
         End Sub
@@ -32,9 +32,9 @@ Namespace VBClasses
                     Return New cv.Point(CInt(task.msRNG.Next(0, src.Width)), CInt(task.msRNG.Next(0, src.Height)))
                 End Function).ToList
             Dim pts As New List(Of List(Of cv.Point))
+            dst2 = New Mat(src.Size(), MatType.CV_8U, Scalar.All(0))
             pts.Add(points)
 
-            dst2 = New Mat(src.Size(), MatType.CV_8U, Scalar.All(0))
             ' NOTE: when there are 2 points, there will be 1 line.
             Polylines(dst2, pts, options.polyClosed, white, task.lineWidth, task.lineType)
         End Sub

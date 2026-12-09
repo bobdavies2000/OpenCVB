@@ -91,25 +91,6 @@ Namespace VBClasses
 
 
 
-
-    Public Class XR_OEX_bgfg_segm : Inherits TaskParent
-        Dim bgSub As New BGSubtract_Basics
-        Public Sub New()
-            desc = "OpenCV example bgfg_segm - existing BGSubtract_Basics is the same."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            bgSub.Run(src)
-            dst2 = bgSub.dst2
-            labels(2) = bgSub.labels(2)
-        End Sub
-    End Class
-
-
-
-
-
-
-
     Public Class XR_OEX_bgSub : Inherits TaskParent
         Implements IDisposable
         Dim pBackSub As BackgroundSubtractor

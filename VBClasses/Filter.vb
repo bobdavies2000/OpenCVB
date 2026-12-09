@@ -2,8 +2,7 @@ Imports OpenCvSharp.Cv2 : Imports OpenCvSharp : Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class Filter_Basics : Inherits TaskParent
         Public filterList As String() = {"Original", "PhotoShop_HSV",
-                                         "PhotoShop_SharpenDetail",
-                                         "PhotoShop_WhiteBalance"}
+                                         "PhotoShop_SharpenDetail"}
         Dim filters(filterList.Count - 1) As Object
         Public grayFilter As New Filter_Basics_Gray
         Public Sub New()
@@ -16,8 +15,8 @@ Namespace VBClasses
                     Select Case cb.Text
                         Case "Original"
                             dst2 = task.color.Clone
-                        Case "PhotoShop_WhiteBalance"
-                            If filters(cb.Tag) Is Nothing Then filters(cb.Tag) = New PhotoShop_WhiteBalance
+                        'Case "PhotoShop_WhiteBalance"
+                        '    If filters(cb.Tag) Is Nothing Then filters(cb.Tag) = New PhotoShop_WhiteBalance
                         Case "PhotoShop_SharpenDetail"
                             If filters(cb.Tag) Is Nothing Then filters(cb.Tag) = New PhotoShop_SharpenDetail
                         Case "PhotoShop_HSV"

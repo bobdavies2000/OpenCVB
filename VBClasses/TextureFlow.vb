@@ -68,22 +68,22 @@ Namespace VBClasses
 
 
 
-    Public Class XR_TextureFlow_DepthSegments : Inherits TaskParent
-        Dim segments As New Histogram_CloudSegments
-        Dim diffx As New Edge_DiffX_CPP
-        Dim flow As New TextureFlow_Basics
-        Public Sub New()
-            labels = {"", "", "TextureFlow output", "TextureFlow Input"}
-            desc = "Find the texture flow for the depth segments output"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            segments.Run(src)
-            diffx.Run(segments.dst1)
-            dst3 = segments.dst3
-            flow.Run(dst3)
-            dst2 = flow.dst2
-        End Sub
-    End Class
+    'Public Class XR_TextureFlow_DepthSegments : Inherits TaskParent
+    '    Dim segments As New Histogram_CloudSegments
+    '    Dim diffx As New Edge_DiffX_CPP
+    '    Dim flow As New TextureFlow_Basics
+    '    Public Sub New()
+    '        labels = {"", "", "TextureFlow output", "TextureFlow Input"}
+    '        desc = "Find the texture flow for the depth segments output"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        segments.Run(src)
+    '        diffx.Run(segments.dst1)
+    '        dst3 = segments.dst3
+    '        flow.Run(dst3)
+    '        dst2 = flow.dst2
+    '    End Sub
+    'End Class
 
 
 

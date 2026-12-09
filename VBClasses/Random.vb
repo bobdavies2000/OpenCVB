@@ -310,22 +310,22 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Random_PatternGenerator_CPP : Inherits TaskParent
-        Implements IDisposable
-        Public Sub New()
-            cPtr = Random_PatternGenerator_Open()
-            desc = "Generate random patterns for use with 'Random Pattern Calibration'"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            Dim dataSrc(src.Total - 1) As Vec3b
-            src.GetArray(Of Vec3b)(dataSrc)
-            Dim imagePtr = Random_PatternGenerator_Run(cPtr, src.Rows, src.Cols)
-            dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC1, imagePtr).Clone
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = Random_PatternGenerator_Close(cPtr)
-        End Sub
-    End Class
+    'Public Class XR_Random_PatternGenerator_CPP : Inherits TaskParent
+    '    Implements IDisposable
+    '    Public Sub New()
+    '        cPtr = Random_PatternGenerator_Open()
+    '        desc = "Generate random patterns for use with 'Random Pattern Calibration'"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        Dim dataSrc(src.Total - 1) As Vec3b
+    '        src.GetArray(Of Vec3b)(dataSrc)
+    '        Dim imagePtr = Random_PatternGenerator_Run(cPtr, src.Rows, src.Cols)
+    '        dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC1, imagePtr).Clone
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        If cPtr <> 0 Then cPtr = Random_PatternGenerator_Close(cPtr)
+    '    End Sub
+    'End Class
 
 
 

@@ -68,60 +68,60 @@ Namespace VBClasses
 
 
 
-    Public Class RedCloud_BasicsOld : Inherits TaskParent
-        Dim redC As New XR_RedC_BasicsMerge
-        Public rcList As New List(Of rcData)
-        Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
-        Public prepEdges As New RedPrep_Basics
-        Dim fLess As New FeatureLess_Basics
-        Public Sub New()
-            task.gOptions.stableDepthRGB.Checked = True
-            desc = "Restrict the floodfill for depth data to the featureless regions."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            fLess.Run(task.gray)
+    'Public Class RedCloud_BasicsOld : Inherits TaskParent
+    '    Dim redC As New XR_RedC_BasicsMerge
+    '    Public rcList As New List(Of rcData)
+    '    Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+    '    Public prepEdges As New RedPrep_Basics
+    '    Dim fLess As New FeatureLess_Basics
+    '    Public Sub New()
+    '        task.gOptions.stableDepthRGB.Checked = True
+    '        desc = "Restrict the floodfill for depth data to the featureless regions."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        fLess.Run(task.gray)
 
-            prepEdges.Run(src)
-            dst0 = prepEdges.dst2.Clone
-            dst1 = task.depthmask.Clone
-            dst1.SetTo(0, dst0)
-            redC.floodMask = task.noDepthMask.Clone
-            redC.Run(dst1)
+    '        prepEdges.Run(src)
+    '        dst0 = prepEdges.dst2.Clone
+    '        dst1 = task.depthmask.Clone
+    '        dst1.SetTo(0, dst0)
+    '        redC.floodMask = task.noDepthMask.Clone
+    '        redC.Run(dst1)
 
-            Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
-            For Each rc In redC.rcList
-                If rc.ID = 0 Then Continue For
-                sortList.Add(rc.pixels, rc)
-            Next
+    '        Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
+    '        For Each rc In redC.rcList
+    '            If rc.ID = 0 Then Continue For
+    '            sortList.Add(rc.pixels, rc)
+    '        Next
 
-            rcList.Clear()
-            rcList.Add(New rcData)
-            IDMap.SetTo(0)
-            For Each rc In sortList.Values
-                rc.index = rcList.Count
-                rcList.Add(rc)
-                IDMap(rc.rect).SetTo(rc.ID, rc.mask)
-                If rcList.Count >= fLess.rcList.Count Then Exit For
-            Next
-            labels(2) = CStr(rcList.Count) + " cells shown with average depth."
-            IDMap.SetTo(0, task.noDepthMask)
+    '        rcList.Clear()
+    '        rcList.Add(New rcData)
+    '        IDMap.SetTo(0)
+    '        For Each rc In sortList.Values
+    '            rc.index = rcList.Count
+    '            rcList.Add(rc)
+    '            IDMap(rc.rect).SetTo(rc.ID, rc.mask)
+    '            If rcList.Count >= fLess.rcList.Count Then Exit For
+    '        Next
+    '        labels(2) = CStr(rcList.Count) + " cells shown with average depth."
+    '        IDMap.SetTo(0, task.noDepthMask)
 
-            dst2 = ApplyPal(IDMap, 0)
+    '        dst2 = ApplyPal(IDMap, 0)
 
-            For Each rc In rcList
-                ' If rc.ID > 0 Then SetTrueText(rc.depthAvg.ToString(fmt3) + "m", rc.maxDStable, 2)
-                If rc.ID > 0 Then SetTrueText(CStr(rc.index), rc.maxDStable, 2)
-            Next
+    '        For Each rc In rcList
+    '            ' If rc.ID > 0 Then SetTrueText(rc.depthAvg.ToString(fmt3) + "m", rc.maxDStable, 2)
+    '            If rc.ID > 0 Then SetTrueText(CStr(rc.index), rc.maxDStable, 2)
+    '        Next
 
-            If standaloneTest() Then dst3 = task.color8U.dst3
-        End Sub
-    End Class
-
-
+    '        If standaloneTest() Then dst3 = task.color8U.dst3
+    '    End Sub
+    'End Class
 
 
 
-    Public Class RedCloud_Contours1 : Inherits TaskParent
+
+
+    Public Class RedCloud_Contours : Inherits TaskParent
         Public redCore As New RedCloud_Core
         Public rcList As New List(Of rcData)
         Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
@@ -143,7 +143,7 @@ Namespace VBClasses
             rcList.Clear()
             For Each rc In redCore.rcList
                 rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                rc.index = rcList.Count
+                rc.Index = rcList.Count
                 rcList.Add(rc)
             Next
 
@@ -151,9 +151,9 @@ Namespace VBClasses
             Dim tmpList As New List(Of rcData)
             For Each rc In rcList
                 If rc.ID < 0 Then Continue For
-                For i = rc.index + 1 To rcList.Count - 1
+                For i = rc.Index + 1 To rcList.Count - 1
                     Dim rcNext = rcList(i)
-                    If rcNext.index < 0 Then Continue For
+                    If rcNext.Index < 0 Then Continue For
                     If rc.ID = rcNext.ID Or rc.rect.Contains(rcNext.rect) Then
                         Dim ID = rc.ID
                         Dim rect = rc.rect.Union(rcNext.rect)
@@ -161,7 +161,7 @@ Namespace VBClasses
                         rc.mask.CopyTo(tmp(rc.rect))
                         rcNext.mask.CopyTo(tmp(rcNext.rect))
                         rc = New rcData(tmp(rect), rect, 255) With {.ID = ID}
-                        rcList(i).index = -1
+                        rcList(i).Index = -1
                     End If
                 Next
                 tmpList.Add(rc)
@@ -171,8 +171,8 @@ Namespace VBClasses
             rcList.Clear()
             rcList.Add(New rcData)
             For Each rc In tmpList
-                If rc.index < 0 Then Continue For
-                rc.index = rcList.Count
+                If rc.Index < 0 Then Continue For
+                rc.Index = rcList.Count
                 rcList.Add(rc)
                 IDMap(rc.rect).SetTo(rc.ID, rc.mask)
             Next
@@ -312,7 +312,7 @@ Namespace VBClasses
 
 
     Public Class XR_RedCloud_Matches : Inherits TaskParent
-        Dim redCloud As New RedCloud_Contours1
+        Dim redCloud As New RedCloud_Contours
         Public rcList As New List(Of rcData)
         Public Sub New()
             task.fOptions.ReductionColor.Value = 120
@@ -844,67 +844,6 @@ Namespace VBClasses
     '        labels(3) = CStr(boundaryMin.Count) + " depth tiers"
     '    End Sub
     'End Class
-
-
-
-
-
-
-    Public Class RedCloud_Core : Inherits TaskParent
-        Public prepEdges As New RedPrep_Basics
-        Public rcList As New List(Of rcData)
-        Public Sub New()
-            dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)
-            desc = "Find the biggest chunks of consistent depth data "
-        End Sub
-        Public Shared Function sweepImage(input As Mat) As List(Of rcData)
-            Dim index As Integer = 1
-            Dim rect As New cv.Rect
-            Dim mask = New Mat(New Size(input.Width + 2, input.Height + 2), MatType.CV_8U, 0)
-            Dim flags As FloodFillFlags = FloodFillFlags.Link4
-            Dim rc As rcData
-            Dim newList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
-            For y = 0 To input.Height - 1 Step task.gridWH
-                For x = 0 To input.Width - 1 Step task.gridWH
-                    Dim pt = New cv.Point(x, y)
-                    ' skip the regions with no depth or those that were already floodfilled.
-                    If input.Get(Of Byte)(pt.Y, pt.X) = 0 Then
-                        Dim count = FloodFill(input, mask, pt, index, rect, 0, 0, flags)
-                        If rect.Width > 0 And rect.Height > 0 Then
-                            If count >= task.minCellSize Then
-                                rc = New rcData(input(rect), rect, index)
-                                newList.Add(rc.pixels, rc)
-                                index += 1
-                                rc.ID = newList.Count
-                            End If
-                        End If
-                    End If
-                Next
-            Next
-
-            Return New List(Of rcData)(newList.Values)
-        End Function
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            If src.Channels <> 1 Then
-                prepEdges.Run(src)
-                src = prepEdges.dst2.Clone
-            End If
-
-            rcList = sweepImage(src)
-            If rcList.Count = 0 Then
-                rcList.Add(New rcData(src, New cv.Rect(0, 0, src.Width, src.Height), 1))
-                task.rcD = rcList(0)
-            End If
-            dst2.SetTo(0)
-            For Each rc In rcList
-                If rc.pixels < task.minCellSize Then Continue For
-                dst2(rc.rect).SetTo(rc.ID, rc.mask)
-            Next
-            If rcList.Count >= 255 Then MsgBox("RedCloud_Core has exceeded the 8-bit max.  Increase task.minCellSize?")
-            dst3 = ApplyPal(dst2, 0)
-            labels(2) = "RedCloud cells identified: " + CStr(rcList.Count)
-        End Sub
-    End Class
 
 
 
@@ -1449,11 +1388,11 @@ Namespace VBClasses
             desc = "Display both the left view cells and right view cells"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            redLeft.Run(emptyMat)
+            redLeft.Run(task.leftView)
             dst2 = redLeft.dst2
             labels(2) = "Left View: " + redLeft.labels(2)
 
-            redRight.Run(emptyMat)
+            redRight.Run(task.rightView)
             dst3 = redRight.dst2
             labels(3) = "Right View: " + redRight.labels(2)
         End Sub
@@ -1480,6 +1419,65 @@ Namespace VBClasses
             redRight.Run(edgesLR.dst3)
             dst3 = redRight.dst2
             labels(3) = "Right View: " + redRight.labels(2)
+        End Sub
+    End Class
+
+
+
+
+    Public Class RedCloud_Core : Inherits TaskParent
+        Public prepEdges As New RedPrep_Edges
+        Public rcList As New List(Of rcData)
+        Public Sub New()
+            dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)
+            desc = "Find the biggest chunks of consistent depth data "
+        End Sub
+        Public Shared Function sweepImage(input As Mat) As List(Of rcData)
+            Dim index As Integer = 1
+            Dim rect As New cv.Rect
+            Dim mask = New Mat(New Size(input.Width + 2, input.Height + 2), MatType.CV_8U, 0)
+            Dim flags As FloodFillFlags = FloodFillFlags.Link4
+            Dim rc As rcData
+            Dim newList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
+            For y = 0 To input.Height - 1 Step task.gridWH
+                For x = 0 To input.Width - 1 Step task.gridWH
+                    Dim pt = New cv.Point(x, y)
+                    ' skip the regions with no depth or those that were already floodfilled.
+                    If input.Get(Of Byte)(pt.Y, pt.X) = 0 Then
+                        Dim count = FloodFill(input, mask, pt, index, rect, 0, 0, flags)
+                        If rect.Width > 0 And rect.Height > 0 Then
+                            If count >= task.minCellSize Then
+                                rc = New rcData(input(rect), rect, index)
+                                newList.Add(rc.pixels, rc)
+                                index += 1
+                                rc.ID = newList.Count
+                            End If
+                        End If
+                    End If
+                Next
+            Next
+
+            Return New List(Of rcData)(newList.Values)
+        End Function
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If src.Channels <> 1 Then
+                prepEdges.Run(src)
+                src = prepEdges.dst2.Clone
+            End If
+
+            rcList = sweepImage(src)
+            If rcList.Count = 0 Then
+                rcList.Add(New rcData(src, New cv.Rect(0, 0, src.Width, src.Height), 1))
+                task.rcD = rcList(0)
+            End If
+            dst2.SetTo(0)
+            For Each rc In rcList
+                If rc.pixels < task.minCellSize Then Continue For
+                dst2(rc.rect).SetTo(rc.ID, rc.mask)
+            Next
+            If rcList.Count >= 255 Then MsgBox("RedCloud_Core has exceeded the 8-bit max.  Increase task.minCellSize?")
+            dst3 = ApplyPal(dst2, 0)
+            labels(2) = "RedCloud cells identified: " + CStr(rcList.Count)
         End Sub
     End Class
 

@@ -232,47 +232,47 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Hist3Dcolor_Basics_CPP : Inherits TaskParent
-        Public histogram As New Mat
-        Public prepareImage As Boolean = True
-        Public histogram1D As New Mat
-        Public simK As New Hist3D_BuildHistogram
-        Public classCount As Integer
-        Dim options As New Options_Hist3D
-        Public Sub New()
-            desc = "Build a 3D histogram from the BGR image and sort it by histogram entry size."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
+    'Public Class XR_Hist3Dcolor_Basics_CPP : Inherits TaskParent
+    '    Public histogram As New Mat
+    '    Public prepareImage As Boolean = True
+    '    Public histogram1D As New Mat
+    '    Public simK As New Hist3D_BuildHistogram
+    '    Public classCount As Integer
+    '    Dim options As New Options_Hist3D
+    '    Public Sub New()
+    '        desc = "Build a 3D histogram from the BGR image and sort it by histogram entry size."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        options.Run()
 
-            Dim histInput(src.Total - 1) As Vec3b
-            src.GetArray(Of Vec3b)(histInput)
+    '        Dim histInput(src.Total - 1) As Vec3b
+    '        src.GetArray(Of Vec3b)(histInput)
 
-            Dim handleInput = GCHandle.Alloc(histInput, GCHandleType.Pinned)
-            Dim bins = options.histogram3DBins
-            Dim imagePtr = Hist3Dcolor_Run(handleInput.AddrOfPinnedObject(), src.Rows, src.Cols, bins)
-            handleInput.Free()
+    '        Dim handleInput = GCHandle.Alloc(histInput, GCHandleType.Pinned)
+    '        Dim bins = options.histogram3DBins
+    '        Dim imagePtr = Hist3Dcolor_Run(handleInput.AddrOfPinnedObject(), src.Rows, src.Cols, bins)
+    '        handleInput.Free()
 
-            histogram = Mat.FromPixelData(bins, 1, MatType.CV_32F, imagePtr)
-            If prepareImage Then
-                Dim histArray(histogram.Total - 1) As Single
-                histogram.GetArray(Of Single)(histArray)
-                histogram1D = Mat.FromPixelData(histArray.Length, 1, MatType.CV_32F, histArray)
+    '        histogram = Mat.FromPixelData(bins, 1, MatType.CV_32F, imagePtr)
+    '        If prepareImage Then
+    '            Dim histArray(histogram.Total - 1) As Single
+    '            histogram.GetArray(Of Single)(histArray)
+    '            histogram1D = Mat.FromPixelData(histArray.Length, 1, MatType.CV_32F, histArray)
 
-                simK.Run(histogram)
-                histogram = simK.dst2
-                classCount = simK.classCount
+    '            simK.Run(histogram)
+    '            histogram = simK.dst2
+    '            classCount = simK.classCount
 
-                CalcBackProject({src}, {0, 1, 2}, histogram, dst2, task.rangesBGR)
+    '            CalcBackProject({src}, {0, 1, 2}, histogram, dst2, task.rangesBGR)
 
-                Dim mm As mmData = GetMinMax(dst2)
+    '            Dim mm As mmData = GetMinMax(dst2)
 
-                dst3 = ApplyPal(dst2)
-                labels(2) = simK.labels(2)
-                labels(3) = CStr(mm.maxVal) + " different levels in the backprojection."
-            End If
-        End Sub
-    End Class
+    '            dst3 = ApplyPal(dst2)
+    '            labels(2) = simK.labels(2)
+    '            labels(3) = CStr(mm.maxVal) + " different levels in the backprojection."
+    '        End If
+    '    End Sub
+    'End Class
 
 
 

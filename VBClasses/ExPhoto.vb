@@ -48,29 +48,29 @@ Namespace VBClasses
 
 
     ' https://github.com/opencv/opencv_contrib/blob/master/modules/xphoto/samples/oil.cpp
-    Public Class XR_ExPhoto_OilPaint_CPP : Inherits TaskParent
-        Implements IDisposable
-        Dim options As New Options_XPhoto
-        Public Sub New()
-            cPtr = ExPhoto_OilPaint_Open()
-            desc = "Use the xPhoto Oil Painting transform"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
+    'Public Class XR_ExPhoto_OilPaint_CPP : Inherits TaskParent
+    '    Implements IDisposable
+    '    Dim options As New Options_XPhoto
+    '    Public Sub New()
+    '        cPtr = ExPhoto_OilPaint_Open()
+    '        desc = "Use the xPhoto Oil Painting transform"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        options.Run()
 
-            Dim dataSrc(src.Total - 1) As Vec3b
-            src.GetArray(Of Vec3b)(dataSrc)
-            Dim handleSrc = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
-            Dim imagePtr = ExPhoto_OilPaint_Run(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols,
-                                               options.blockSize, options.dynamicRatio, options.colorCode)
-            handleSrc.Free()
+    '        Dim dataSrc(src.Total - 1) As Vec3b
+    '        src.GetArray(Of Vec3b)(dataSrc)
+    '        Dim handleSrc = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
+    '        Dim imagePtr = ExPhoto_OilPaint_Run(cPtr, handleSrc.AddrOfPinnedObject(), src.Rows, src.Cols,
+    '                                           options.blockSize, options.dynamicRatio, options.colorCode)
+    '        handleSrc.Free()
 
-            If imagePtr <> 0 Then dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC3, imagePtr).Clone
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = ExPhoto_OilPaint_Close(cPtr)
-        End Sub
-    End Class
+    '        If imagePtr <> 0 Then dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC3, imagePtr).Clone
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        If cPtr <> 0 Then cPtr = ExPhoto_OilPaint_Close(cPtr)
+    '    End Sub
+    'End Class
 
 
 
@@ -104,40 +104,40 @@ Namespace VBClasses
 
 
 
-    Public Class XR_ExPhoto_Inpaint_CPP : Inherits TaskParent
-        Implements IDisposable
-        Dim inpVB As New ExPhoto_Inpaint
-        Public Sub New()
-            cPtr = ExPhoto_Inpaint_Open()
-            labels = {"", "Mask for inpainted repair", "output with inpainted data repaired", "Input to the inpaint C++ algorithm - not working!!!"}
-            desc = "Use the xPhoto Oil Painting transform"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            inpVB.options.Run()
+    'Public Class XR_ExPhoto_Inpaint_CPP : Inherits TaskParent
+    '    Implements IDisposable
+    '    Dim inpVB As New ExPhoto_Inpaint
+    '    Public Sub New()
+    '        cPtr = ExPhoto_Inpaint_Open()
+    '        labels = {"", "Mask for inpainted repair", "output with inpainted data repaired", "Input to the inpaint C++ algorithm - not working!!!"}
+    '        desc = "Use the xPhoto Oil Painting transform"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        inpVB.options.Run()
 
-            Dim iType = OpenCvSharp.XPhoto.InpaintTypes.FSR_BEST
-            If inpVB.options.FSRFast Then iType = OpenCvSharp.XPhoto.InpaintTypes.FSR_FAST
-            If inpVB.options.shiftMap Then iType = OpenCvSharp.XPhoto.InpaintTypes.SHIFTMAP
+    '        Dim iType = OpenCvSharp.XPhoto.InpaintTypes.FSR_BEST
+    '        If inpVB.options.FSRFast Then iType = OpenCvSharp.XPhoto.InpaintTypes.FSR_FAST
+    '        If inpVB.options.shiftMap Then iType = OpenCvSharp.XPhoto.InpaintTypes.SHIFTMAP
 
-            dst1 = inpVB.basics.drawRandomLine(src)
-            dst3 = src.Clone
-            dst3 = src.SetTo(0, dst1)
+    '        dst1 = inpVB.basics.drawRandomLine(src)
+    '        dst3 = src.Clone
+    '        dst3 = src.SetTo(0, dst1)
 
-            Dim dataSrc(src.Total - 1) As Vec3b
-            Dim maskData(dst1.Total - 1) As Byte
-            src.GetArray(Of Vec3b)(dataSrc)
-            dst1.GetArray(Of Byte)(maskData)
-            Dim handleSrc = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
-            Dim handleMask = GCHandle.Alloc(maskData, GCHandleType.Pinned)
-            Dim imagePtr = ExPhoto_Inpaint_Run(cPtr, handleSrc.AddrOfPinnedObject(), handleMask.AddrOfPinnedObject(), src.Rows, src.Cols, iType)
-            handleSrc.Free()
-            handleMask.Free()
+    '        Dim dataSrc(src.Total - 1) As Vec3b
+    '        Dim maskData(dst1.Total - 1) As Byte
+    '        src.GetArray(Of Vec3b)(dataSrc)
+    '        dst1.GetArray(Of Byte)(maskData)
+    '        Dim handleSrc = GCHandle.Alloc(dataSrc, GCHandleType.Pinned)
+    '        Dim handleMask = GCHandle.Alloc(maskData, GCHandleType.Pinned)
+    '        Dim imagePtr = ExPhoto_Inpaint_Run(cPtr, handleSrc.AddrOfPinnedObject(), handleMask.AddrOfPinnedObject(), src.Rows, src.Cols, iType)
+    '        handleSrc.Free()
+    '        handleMask.Free()
 
-            dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC3, imagePtr).Clone
-            SetTrueText("The xPhoto Inpaint call hangs." + vbCrLf + "Uncomment the C++ line - see XPhoto.cpp - to test", 1)
-        End Sub
-        Protected Overrides Sub Finalize()
-            If cPtr <> 0 Then cPtr = ExPhoto_Inpaint_Close(cPtr)
-        End Sub
-    End Class
+    '        dst2 = Mat.FromPixelData(src.Rows, src.Cols, MatType.CV_8UC3, imagePtr).Clone
+    '        SetTrueText("The xPhoto Inpaint call hangs." + vbCrLf + "Uncomment the C++ line - see XPhoto.cpp - to test", 1)
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        If cPtr <> 0 Then cPtr = ExPhoto_Inpaint_Close(cPtr)
+    '    End Sub
+    'End Class
 End Namespace

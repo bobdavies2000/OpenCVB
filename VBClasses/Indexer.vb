@@ -3,7 +3,7 @@ Namespace VBClasses
     Public Class Indexer_Basics : Inherits TaskParent
         Public prep As New RedPrep_Core
         Public Sub New()
-            desc = "Find edges in the reduced cv.Point cloud output using indexers"
+            desc = "Find edges in the reduced Pointcloud"
         End Sub
         Public Shared Function buildEdges(Input As Mat) As Mat
             Dim horizontalMat = Input.Clone

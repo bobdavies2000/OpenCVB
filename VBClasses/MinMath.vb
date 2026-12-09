@@ -28,18 +28,18 @@ Namespace VBClasses
 
     Public Class XR_MinMath_EdgeLine : Inherits TaskParent
         Dim bPoints As New BrickPoint_Basics
-        Dim edgeline As New EdgeLine_Basics
+        Dim edges As New Edge_Basics
         Public Sub New()
             desc = "Use brickpoints to find edgeLines"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            edgeline.Run(task.gray)
+            edges.Run(task.gray)
             bPoints.Run(src)
             dst2 = bPoints.dst2
             labels(2) = bPoints.labels(2)
 
-            dst3 = edgeline.dst2
-            labels(3) = edgeline.labels(2)
+            dst3 = edges.dst2
+            labels(3) = edges.labels(2)
 
             For Each bp In bPoints.ptList
                 Dim val = dst3.Get(Of Byte)(bp.Y, bp.X)

@@ -47,18 +47,12 @@ Namespace VBClasses
 
 
 
-
-
-
-
-
-
     Public Class Gif_OpenCVB : Inherits TaskParent
         Public gifC As New Gif_Basics
         Public Sub New()
             desc = "Create a GIF of the OpenCVB main screen for any algorithm."
         End Sub
-        Public Function CaptureScreen() As Bitmap
+        Public Shared Function CaptureScreen() As Bitmap
             Dim screenBounds As Rectangle = Screen.PrimaryScreen.Bounds
             Dim screenshot As New Bitmap(screenBounds.Width, screenBounds.Height, PixelFormat.Format32bppArgb)
             Using g As Graphics = Graphics.FromImage(screenshot)
@@ -66,7 +60,7 @@ Namespace VBClasses
             End Using
             Return screenshot
         End Function
-        Public Function GetWindowImage(ByVal WindowHandle As IntPtr, ByVal rect As cv.Rect) As Bitmap
+        Public Shared Function GetWindowImage(ByVal WindowHandle As IntPtr, ByVal rect As cv.Rect) As Bitmap
             Dim b As New Bitmap(rect.Width, rect.Height, Imaging.PixelFormat.Format24bppRgb)
 
             Using img As Graphics = Graphics.FromImage(b)
@@ -102,7 +96,7 @@ Namespace VBClasses
                         nextBMP = New Bitmap(dst.Width, dst.Height, Imaging.PixelFormat.Format24bppRgb)
                         cvext.BitmapConverter.ToBitmap(dst, nextBMP)
                     Case gifTypes.gifdst2
-                        If task.gOptions.ShowGrid.Checked Then task.dstList(2).SetTo(Scalar.white, task.gridMask)
+                        If task.gOptions.ShowGrid.Checked Then task.dstList(2).SetTo(Scalar.White, task.gridMask)
                         If task.dstList(2).Channels() = 1 Then
                             Dim _cvtInline As New Mat
                             CvtColor(task.dstList(2), _cvtInline, ColorConversionCodes.GRAY2BGR)
