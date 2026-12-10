@@ -7,13 +7,14 @@
     -   Cursor.ai algorithms: 74
     -   Average lines per visible algorithm: 38
     -   Algorithm groups: 194
--   Number of algorithms reduced when C++ support is removed.
+-   Removing C++ support significant reduces the number of algorithms.
     -   The C++ support was not used or essential to further progress.
     -   Only the C++ version of the depth colorizer was used – now replaced.
     -   Removing C++ support simplifies installation and maintenance.
     -   OpenCV C++ is the most time-consuming part of installation.
     -   CPP_Native project is present but unused.
     -   About 200 algorithms were commented out.
+    -   The removed algorithms are now comments and not compiled.
 -   Oak-3 and Oak-4 camera support is temporarily dropped as well.
     -   It was dependent on the C++ OpenCV download.
     -   RealSense, Orbbec, StereoLabs camera still supported
