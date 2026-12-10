@@ -120,6 +120,7 @@ ModNet
 Moments
 Motion
 Mouse
+MSER
 Neighbor
 Octree
 OEX

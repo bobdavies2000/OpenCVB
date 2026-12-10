@@ -2841,7 +2841,7 @@ Namespace VBClasses
         Public minMargin As Double = 0.003
         Public edgeBlurSize As Integer = 5
         Public pass2Setting As Integer = 0
-        Public graySetting As Boolean = False
+        Public graySetting As Boolean = True
         Public Sub New()
             Select Case task.cols
                 Case 1920

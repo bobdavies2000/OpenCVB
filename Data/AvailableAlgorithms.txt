@@ -483,6 +483,7 @@ Motion_Validate
 Motion_ValidateColor
 Mouse_Basics
 Mouse_ClickPointUsage
+MSER_Basics
 Neighbor_Basics
 Neighbor_Color
 Neighbor_UpdateAll
