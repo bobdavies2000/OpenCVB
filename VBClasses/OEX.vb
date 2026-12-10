@@ -555,8 +555,7 @@ Namespace VBClasses
             desc = "OpenCV Example Filter2D demo - Use a varying kernel to show the impact."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-
-            if heartbeatx() then  ind += 1
+            If heartbeatX() Then ind += 1
             kernelSize = 3 + 2 * (ind Mod 5)
             Dim kernel As New Mat(kernelSize, kernelSize, MatType.CV_32F, Scalar.All(1 / (kernelSize * kernelSize)))
 
@@ -569,46 +568,46 @@ Namespace VBClasses
 
 
 
-    Public Class XR_OEX_FitEllipse : Inherits TaskParent
-        Implements IDisposable
-        Dim img As New Mat
-        Dim options As New Options_FitEllipse
-        Public Sub New()
-            Dim fileInputName As New FileInfo(task.homeDir + "opencv/samples/data/ellipses.jpg")
-            Dim tmp As Mat = ImRead(fileInputName.FullName)
-            CvtColor(tmp, img, ColorConversionCodes.BGR2GRAY)
+    'Public Class XR_OEX_FitEllipse : Inherits TaskParent
+    '    Implements IDisposable
+    '    Dim img As New Mat
+    '    Dim options As New Options_FitEllipse
+    '    Public Sub New()
+    '        Dim fileInputName As New FileInfo(task.homeDir + "data/ellipses.jpg")
+    '        Dim tmp As Mat = ImRead(fileInputName.FullName)
+    '        CvtColor(tmp, img, ColorConversionCodes.BGR2GRAY)
 
-            cPtr = OEX_FitEllipse_Open()
-            desc = "OEX Example fitellipse"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            options.Run()
+    '        cPtr = OEX_FitEllipse_Open()
+    '        desc = "OEX Example fitellipse"
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        options.Run()
 
-            Dim cppData(img.Total * img.ElemSize - 1) As Byte
-            Marshal.Copy(img.Data, cppData, 0, cppData.Length)
+    '        Dim cppData(img.Total * img.ElemSize - 1) As Byte
+    '        Marshal.Copy(img.Data, cppData, 0, cppData.Length)
 
-            Dim handleSrc = GCHandle.Alloc(cppData, GCHandleType.Pinned)
-            Dim imagePtr = OEX_FitEllipse_RunCPP(cPtr, handleSrc.AddrOfPinnedObject(), img.Rows, img.Cols,
-                                                 options.threshold, options.fitType)
-            handleSrc.Free()
+    '        Dim handleSrc = GCHandle.Alloc(cppData, GCHandleType.Pinned)
+    '        Dim imagePtr = OEX_FitEllipse_RunCPP(cPtr, handleSrc.AddrOfPinnedObject(), img.Rows, img.Cols,
+    '                                             options.threshold, options.fitType)
+    '        handleSrc.Free()
 
-            dst2 = Mat.FromPixelData(img.Rows + 4, img.Cols + 4, MatType.CV_8UC3, imagePtr).Clone
-        End Sub
-        Protected Overrides Sub Finalize()
-            OEX_FitEllipse_Close(cPtr)
-        End Sub
-    End Class
+    '        dst2 = Mat.FromPixelData(img.Rows + 4, img.Cols + 4, MatType.CV_8UC3, imagePtr).Clone
+    '    End Sub
+    '    Protected Overrides Sub Finalize()
+    '        OEX_FitEllipse_Close(cPtr)
+    '    End Sub
+    'End Class
 
-    Module OEX_FitEllipse_CPP_Module
-        <DllImport(("CPP_Native.dll"), CallingConvention:=CallingConvention.Cdecl)>
-        Public Function OEX_FitEllipse_Open() As IntPtr
-        End Function
-        <DllImport(("CPP_Native.dll"), CallingConvention:=CallingConvention.Cdecl)>
-        Public Sub OEX_FitEllipse_Close(cPtr As IntPtr)
-        End Sub
-        <DllImport(("CPP_Native.dll"), CallingConvention:=CallingConvention.Cdecl)>
-        Public Function OEX_FitEllipse_RunCPP(cPtr As IntPtr, dataPtr As IntPtr, rows As Integer, cols As Integer,
-                                              threshold As Integer, fitType As Integer) As IntPtr
-        End Function
-    End Module
+    'Module OEX_FitEllipse_CPP_Module
+    '    <DllImport(("CPP_Native.dll"), CallingConvention:=CallingConvention.Cdecl)>
+    '    Public Function OEX_FitEllipse_Open() As IntPtr
+    '    End Function
+    '    <DllImport(("CPP_Native.dll"), CallingConvention:=CallingConvention.Cdecl)>
+    '    Public Sub OEX_FitEllipse_Close(cPtr As IntPtr)
+    '    End Sub
+    '    <DllImport(("CPP_Native.dll"), CallingConvention:=CallingConvention.Cdecl)>
+    '    Public Function OEX_FitEllipse_RunCPP(cPtr As IntPtr, dataPtr As IntPtr, rows As Integer, cols As Integer,
+    '                                          threshold As Integer, fitType As Integer) As IntPtr
+    '    End Function
+    'End Module
 End Namespace

@@ -1395,7 +1395,6 @@ XR_OEX_Core_Reduce
 XR_OEX_Core_Split
 XR_OEX_delaunay2
 XR_OEX_Filter2D
-XR_OEX_FitEllipse
 XR_OEX_MeanShift
 XR_OEX_PointPolygon_demo
 XR_OEX_Remap
