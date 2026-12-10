@@ -1113,6 +1113,27 @@ Namespace VBClasses
 
 
 
+    Public Class RedC_PrepEdges : Inherits TaskParent
+        Dim edges As New RedPrep_Edges
+        Dim redC As New RedC_Basics
+        Public Sub New()
+            desc = "Cluster depth regions thru depth reduction and create cells with the result."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            edges.Run(src)
+            Threshold(edges.dst2, dst0, 0, 255, cv.ThresholdTypes.Binary)
+            redC.Run(Not dst0)
+            dst2 = redC.dst2
+            labels(2) = redC.labels(2)
+
+            dst2.SetTo(0, edges.dst2)
+
+            If standalone Then SetTrueText(RedC_Basics.indexClick(redC.rcList, redC.indexMap), 3)
+        End Sub
+    End Class
+
+
+
     Public Class RedC_MovingEdges : Inherits TaskParent
         Dim diff As New Diff_Basics
         Public Sub New()
@@ -1134,56 +1155,6 @@ Namespace VBClasses
         End Sub
     End Class
 
-
-
-
-    Public Class RedC_Data : Inherits TaskParent
-        Dim diff As New Diff_Basics
-        Public rcList As New List(Of rcData)
-        Public indexMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
-        Dim nabes As New Neighbor_Basics
-        Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedC_Basics
-            desc = "Update some fields (age, maxDStable, nabeList) in the rcData entries."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            If heartbeatX() Then dst2.SetTo(0)
-            dst2 = task.redC.dst2
-            labels(2) = task.redC.labels(2)
-
-            CvtColor(dst2, dst1, cv.ColorConversionCodes.BGR2GRAY)
-            diff.Run(dst1)
-
-            Dim lastList = New List(Of rcData)(rcList)
-            Dim lastIndex = indexMap.Clone
-
-            rcList.Clear()
-            indexMap.SetTo(0)
-            For Each rc In task.redC.rcList
-                If rc.index > 0 Then
-                    Dim val = diff.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                    If val = 0 Then
-                        Dim indexLast = lastIndex.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                        If indexLast > 0 And indexLast < lastList.Count Then
-                            Dim rcLast = lastList(indexLast)
-                            rc.age = rcLast.age + 1
-                            If rc.age > 99 Then rc.age = 99
-
-                            Dim val1 = task.redC.indexMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                            Dim val2 = task.redC.indexMap.Get(Of Byte)(rcLast.maxDStable.Y, rcLast.maxDStable.X)
-                            If val1 = val2 Then rc.maxDStable = rcLast.maxDStable
-                            nabes.rc = rc
-                            nabes.Run(emptyMat) ' updates the nabelist.
-                        End If
-                    End If
-                End If
-                rcList.Add(rc)
-                indexMap(rc.rect).SetTo(rc.index, rc.mask)
-            Next
-
-            If standalone Then SetTrueText(RedC_Basics.indexClick(rcList, indexMap), 3)
-        End Sub
-    End Class
 
 
 
@@ -1277,7 +1248,7 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             edges.Run(src)
-            redC.Run(Not edges.dst2)
+            redC.Run(Not dst0)
             dst2 = redC.dst2
             labels(2) = redC.labels(2)
 
@@ -1289,22 +1260,51 @@ Namespace VBClasses
 
 
 
-
-    Public Class RedC_PrepEdges : Inherits TaskParent
-        Dim edges As New RedPrep_Edges
-        Dim redC As New RedC_Basics
+    Public Class RedC_Data : Inherits TaskParent
+        Dim diff As New Diff_Basics
+        Public rcList As New List(Of rcData)
+        Public indexMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Dim nabes As New Neighbor_Basics
         Public Sub New()
-            desc = "Cluster depth regions thru depth reduction and create cells with the result."
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
+            desc = "Update some fields (age, maxDStable, nabeList) in the rcData entries."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            edges.Run(src)
-            redC.Run(Not edges.dst2)
-            dst2 = redC.dst2
-            labels(2) = redC.labels(2)
+            If heartbeatX() Then dst2.SetTo(0)
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
 
-            dst2.SetTo(0, edges.dst2)
+            CvtColor(dst2, dst1, cv.ColorConversionCodes.BGR2GRAY)
+            diff.Run(dst1)
 
-            If standalone Then SetTrueText(RedC_Basics.indexClick(redC.rcList, redC.indexMap), 3)
+            Dim lastList = New List(Of rcData)(rcList)
+            Dim lastIndex = indexMap.Clone
+
+            rcList.Clear()
+            indexMap.SetTo(0)
+            For Each rc In task.redC.rcList
+                If rc.Index > 0 Then
+                    Dim val = diff.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                    If val = 0 Then
+                        Dim indexLast = lastIndex.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                        If indexLast > 0 And indexLast < lastList.Count Then
+                            Dim rcLast = lastList(indexLast)
+                            rc.age = rcLast.age + 1
+                            If rc.age > 99 Then rc.age = 99
+
+                            Dim val1 = task.redC.indexMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                            Dim val2 = task.redC.indexMap.Get(Of Byte)(rcLast.maxDStable.Y, rcLast.maxDStable.X)
+                            If val1 = val2 Then rc.maxDStable = rcLast.maxDStable
+                            nabes.rc = rc
+                            nabes.Run(emptyMat) ' updates the nabelist.
+                        End If
+                    End If
+                End If
+                rcList.Add(rc)
+                indexMap(rc.rect).SetTo(rc.Index, rc.mask)
+            Next
+
+            If standalone Then SetTrueText(RedC_Basics.indexClick(rcList, indexMap), 3)
         End Sub
     End Class
 End Namespace

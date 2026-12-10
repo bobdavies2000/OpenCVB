@@ -662,7 +662,7 @@ Namespace VBClasses
                 Dim ptList = Delaunay_Basics.featureSamples(src)
 
                 facetList = Delaunay_Basics.buildFacets(ptList)
-                For i = 0 To ptList.Count - 1
+                For i = 0 To facetList.Count - 1
                     FillConvexPoly(dst2, facetList(i), i + 1, LineTypes.Link4)
                 Next
 

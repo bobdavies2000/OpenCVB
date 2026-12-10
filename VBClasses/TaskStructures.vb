@@ -394,9 +394,12 @@ Namespace VBClasses
             Public depthAvg As Single
             Public depthMax As Single
             Public depthMin As Single
+            Public depthTier As Integer
+            Public Const maxTier As Integer = 10
             Public grayAvg As Byte
             Public grayMin As Byte
             Public grayMax As Byte
+            Public grayTier As Integer
             Public mask As New cv.Mat(New cv.Size(1, 1), cv.MatType.CV_8U, 0)
             Public maxDist As New cv.Point
             Public maxDStable As New cv.Point
@@ -428,12 +431,19 @@ Namespace VBClasses
                     mm = GetMinMax(task.pcSplit(2)(rect), task.depthmask(rect))
                     depthMax = mm.maxVal
                     depthMin = mm.minVal
+
+                    If depthAvg > task.MaxZmeters Then
+                        depthTier = maxTier
+                    Else
+                        depthTier = CInt(maxTier * depthAvg / task.MaxZmeters)
+                    End If
                 End If
 
                 grayAvg = Mean(task.gray(rect), mask)
                 mm = GetMinMax(task.gray(rect), mask)
                 grayMax = mm.maxVal
                 grayMin = mm.minVal
+                grayTier = CInt(maxTier * grayAvg / 255)
             End Sub
             Public Function buildMaxDist(mask As cv.Mat) As cv.Point
                 Dim tmpMask = mask.Clone
@@ -466,10 +476,12 @@ Namespace VBClasses
                     strout += "Number of contours = " + CStr(contoursEx.Count) + vbCrLf
                 End If
 
-                strout += "depthMin/Avg/Max = " + depthMin.ToString(fmt2) + "/"
-                strout += depthAvg.ToString(fmt2) + "/" + depthMax.ToString(fmt2) + vbCrLf
-                strout += "grayMin/Avg/Max = " + grayMin.ToString(fmt2) + "/"
-                strout += grayAvg.ToString(fmt2) + "/" + grayMax.ToString(fmt2) + vbCrLf
+                strout += "depthMin/Avg/Max = " + depthMin.ToString(fmt2) + " "
+                strout += depthAvg.ToString(fmt2) + " " + depthMax.ToString(fmt2) + vbCrLf
+                strout += "Depth Tier = " + CStr(depthTier) + vbCrLf
+                strout += "grayMin/Avg/Max = " + grayMin.ToString(fmt2) + " "
+                strout += grayAvg.ToString(fmt2) + " " + grayMax.ToString(fmt2) + vbCrLf
+                strout += "Gray Tier = " + CStr(grayTier) + vbCrLf
                 strout += "MaxDist = " + CStr(maxDist.X) + ", " + CStr(maxDist.Y) + vbCrLf
                 strout += "MaxDStable = " + CStr(maxDStable.X) + ", " + CStr(maxDStable.Y) + vbCrLf
                 strout += "NabeList.count = " + CStr(nabeList.Count) + vbCrLf
