@@ -6,7 +6,6 @@ Namespace VBClasses
         Public ptList As New List(Of Point2f)
         Public facetList As New List(Of List(Of cv.Point))
         Public Sub New()
-            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             dst3 = New Mat(dst2.Size(), MatType.CV_8U, 0)
             desc = "Subdivide an image based on ptList."
         End Sub
@@ -48,7 +47,7 @@ Namespace VBClasses
             Next
 
             dst2 = ApplyPal(dst1)
-            WarpAffine(dst2, dst3, task.steadyCam.M, src.Size, InterpolationFlags.Linear, BorderTypes.Constant, black)
+            ' WarpAffine(dst2, dst3, steadyCam.M, src.Size, InterpolationFlags.Linear, BorderTypes.Constant, black)
 
             labels(2) = traceName + ": " + ptList.Count.ToString("000") + " cells were present."
         End Sub
