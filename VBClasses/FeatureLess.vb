@@ -2358,40 +2358,58 @@ Namespace VBClasses
     Public Class FeatureLess_BasicsNew : Inherits TaskParent
         Dim edges As New Edge_Basics
         Public rcList As New List(Of rcData)
-        Public IDMap As New cv.Mat(dst1.Size, MatType.CV_8U, 0)
+        Public IDMap As New cv.Mat(dst2.Size, MatType.CV_8U, 0)
+        Public fLessMask As New cv.Mat
         Public Sub New()
-            dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
+            labels(2) = "Use color to determine if the cell is tracked."
             desc = "Use bricks to eliminate lines that are really just gradient noise."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             edges.Run(task.gray)
-            dst2 = task.color8U.dst2.Clone
+
+            Dim idMapLast = IDMap.Clone
+            IDMap = task.color8U.dst2.Clone
 
             For Each r In task.gridRects
-                Dim mm = GetMinMax(dst2(r))
-                If mm.range <= 1 Then dst2(r).SetTo(0)
+                If r.Height <> task.gridWH Or r.Width <> task.gridWH Then Continue For ' odd sizes.
+                Dim mm = GetMinMax(IDMap(r))
+                If mm.range <= 1 Then IDMap(r).SetTo(0)
             Next
 
-            rcList.Clear()
-            IDMap.SetTo(0)
+            Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
             Dim rect As cv.Rect
             Dim mask = New Mat(New Size(IDMap.Width + 2, IDMap.Height + 2), MatType.CV_8U, 0)
             Dim flags = FloodFillFlags.FixedRange Or (255 << 8)
             Dim singleBrick = task.gridWH * task.gridWH
-            Dim index As Integer
+            Dim index As Integer = 255
             For Each r In task.gridRects
-                Dim val = dst2.Get(Of Byte)(r.TopLeft.Y, r.TopLeft.X)
+                Dim val = IDMap.Get(Of Byte)(r.TopLeft.Y, r.TopLeft.X)
                 If val = 0 Then
-                    Dim count = FloodFill(IDMap, mask, r.TopLeft, index, Rect, 0, 0, flags)
-                    If count = singleBrick Then Continue For
-                    rcList.Add(New rcData(IDMap(rect), rect, index))
+                    Dim count = FloodFill(IDMap, mask, r.TopLeft, index, rect, 0, 0, flags)
+                    If count <= singleBrick Then
+                        IDMap(r).SetTo(0)
+                        Continue For
+                    End If
+                    sortList.Add(count, New rcData(IDMap(rect), rect, index))
+                    index -= 1
                 End If
             Next
 
-            Threshold(dst2, dst0, 255 - index, 255, cv.ThresholdTypes.Binary)
-            dst1.SetTo(0)
-            dst2.CopyTo(dst1, dst0)
-            dst2 = ApplyPal(dst1, 0)
+            Threshold(IDMap, fLessMask, index, 255, cv.ThresholdTypes.Binary)
+            IDMap.SetTo(0, Not fLessMask)
+
+            rcList.Clear()
+            rcList.Add(New rcData) ' placeholder for zero...
+            For Each rc In sortList.Values
+                rc.Index = rcList.Count
+                rc.ID = idMapLast.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                If rc.ID > 0 And rc.motionPixels = 0 Then IDMap(rc.rect).SetTo(rc.Index, rc.mask)
+                rcList.Add(rc)
+                SetTrueText(CStr(rc.Index), rc.maxDist, 2)
+            Next
+            dst2 = ApplyPal(IDMap, 0)
+
+            labels(3) = CStr(255 - index) + " featureLess cells found."
         End Sub
     End Class
 End Namespace
