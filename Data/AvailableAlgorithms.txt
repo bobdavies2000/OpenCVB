@@ -61,6 +61,7 @@ Color8U_LeftRight
 Color8U_Lines
 Color8U_Ranges
 Color8U_RGB
+Color8U_RowByRow
 Color8U_Views
 Contour_Basics
 Contour_Core
@@ -198,6 +199,8 @@ Feature_TrackerRect
 Feature_WarpAlign
 Feature_WithRotation
 FeatureLess_Basics
+FeatureLess_BasicsNew
+FeatureLess_BasicsTest1
 FeatureLess_Disection
 FeatureLess_DisectionOriginal
 FeatureLess_DisectionPlane

@@ -648,18 +648,48 @@ Namespace VBClasses
     Public Class Color8U_Ranges : Inherits TaskParent
         Dim edges As New Edge_Basics
         Public Sub New()
+            If standalone Then task.gOptions.showMyDst1.Checked = True
             desc = "Use bricks to eliminate lines that are really just gradient noise."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             edges.Run(task.gray)
             dst2 = task.color8U.dst2.Clone
-            dst3 = task.color8U.dst3
+            dst3 = task.color8U.dst3.Clone
+            dst1.SetTo(0)
 
-            Dim sortList As New SortedList(Of Integer, cv.Rect)(New compareAllowIdenticalIntegerInverted)
             For Each r In task.gridRects
                 Dim mm = GetMinMax(dst2(r))
-                sortList.Add(mm.range, r)
-                If mm.range <= 1 Then Rectangle(dst3, r, black, 0)
+                If mm.range <= 1 Then
+                    dst3(r).SetTo(0)
+                    src(r).CopyTo(dst1(r))
+                End If
+            Next
+        End Sub
+    End Class
+
+
+
+
+    Public Class Color8U_RowByRow : Inherits TaskParent
+        Dim edges As New Edge_Basics
+        Public Sub New()
+            If standalone Then task.gOptions.showMyDst1.Checked = True
+            desc = "Process each row of bricks and floodfill bricks before and after."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            edges.Run(task.gray)
+            dst2 = task.color8U.dst2.Clone
+            dst3 = task.color8U.dst3.Clone
+            dst1.SetTo(0)
+
+            For Each r In task.gridRects
+                Dim mm = GetMinMax(dst2(r))
+                If mm.range <= 1 Then
+                    Dim val = dst2.Get(Of Byte)(r.TopLeft.Y, r.TopLeft.X)
+
+                    dst3(r).SetTo(0)
+                    src(r).CopyTo(dst1(r))
+                End If
             Next
         End Sub
     End Class

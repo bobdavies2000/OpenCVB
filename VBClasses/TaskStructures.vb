@@ -422,9 +422,14 @@ Namespace VBClasses
                 contour = ContourBuild(mask, cv.ContourApproximationModes.ApproxSimple)
                 DrawContours(mask, contoursEx, -1, cv.Scalar.All(255), -1, cv.LineTypes.Link4)
                 pixels = CountNonZero(mask)
-                maxDist = buildMaxDist(mask)
+                maxDist = buildMaxDist(mask, rect)
+                maxDStable = maxDist
 
-                Dim tmp = mask And task.depthmask(rect)
+                Dim tmp As New cv.Mat(mask.Size, cv.MatType.CV_8U, 0)
+                task.motion.motionMask(rect).CopyTo(tmp, mask)
+                motionPixels = CountNonZero(tmp)
+
+                tmp = mask And task.depthmask(rect)
                 Dim mm As mmData
                 If CountNonZero(tmp) / pixels > 0.5 Then
                     depthAvg = Mean(task.pcSplit(2)(rect), task.depthmask(rect))
@@ -445,7 +450,7 @@ Namespace VBClasses
                 grayMin = mm.minVal
                 grayTier = CInt(maxTier * grayAvg / 255)
             End Sub
-            Public Function buildMaxDist(mask As cv.Mat) As cv.Point
+            Public Shared Function buildMaxDist(mask As cv.Mat, rect As cv.Rect) As cv.Point
                 Dim tmpMask = mask.Clone
                 ' Rectangle is definitely needed.  Test it again to verify that the rectangle is essential.
                 Rectangle(tmpMask, New cv.Rect(0, 0, tmpMask.Width, tmpMask.Height), cv.Scalar.All(0), 1)
@@ -456,11 +461,6 @@ Namespace VBClasses
                 Dim maxDist As cv.Point
                 maxDist.X = mm.maxLoc.X + rect.X
                 maxDist.Y = mm.maxLoc.Y + rect.Y
-                maxDStable = maxDist
-
-                Dim tmp As New cv.Mat(mask.Size, cv.MatType.CV_8U, 0)
-                task.motion.motionMask(rect).CopyTo(tmp, mask)
-                motionPixels = CountNonZero(tmp)
 
                 Return maxDist
             End Function

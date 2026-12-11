@@ -1198,7 +1198,7 @@ Namespace VBClasses
                 DrawContours(tmp, listOfPoints, 0, New Scalar(sortList.Count), -1, LineTypes.Link8)
                 Threshold(tmp(rc.rect), rc.mask, 0, 255, ThresholdTypes.Binary)
                 rc.depthAvg = Mean(task.pcSplit(2)(rc.rect), task.depthmask(rc.rect))(0)
-                rc.maxDist = rc.buildMaxDist(rc.mask)
+                rc.maxDist = rcData.buildMaxDist(rc.mask, rc.rect)
                 rc.ID = sortList.Count + 1
                 If rc.pixels < task.minCellSize Then rc.ID = 0
                 sortList.Add(rc.pixels, rc)
@@ -1511,7 +1511,7 @@ Namespace VBClasses
                 Dim listOfPoints = New List(Of List(Of cv.Point))({ptArray.ToList})
                 DrawContours(tourMat, listOfPoints, 0, New Scalar(sortedList.Count + 1), -1, LineTypes.Link8)
                 Threshold(tourMat(rc.rect), rc.mask, 0, 255, ThresholdTypes.Binary)
-                rc.maxDist = rc.buildMaxDist(rc.mask)
+                rc.maxDist = rcData.buildMaxDist(rc.mask, rc.rect)
                 sortedList.Add(rc.pixels, rc)
             Next
 
