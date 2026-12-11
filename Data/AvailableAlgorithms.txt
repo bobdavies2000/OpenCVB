@@ -199,8 +199,8 @@ Feature_TrackerRect
 Feature_WarpAlign
 Feature_WithRotation
 FeatureLess_Basics
-FeatureLess_BasicsNew
-FeatureLess_BasicsTest1
+FeatureLess_BasicsTest
+FeatureLess_BasicsWithDelaunay
 FeatureLess_Disection
 FeatureLess_DisectionOriginal
 FeatureLess_DisectionPlane
@@ -1495,7 +1495,6 @@ XR_RedC_Consolidate
 XR_RedC_Contour
 XR_RedC_FeatureLess
 XR_RedC_FeaturesKNN
-XR_RedC_FLessBasics
 XR_RedC_Flippers
 XR_RedC_FloodMask
 XR_RedC_FloodToID

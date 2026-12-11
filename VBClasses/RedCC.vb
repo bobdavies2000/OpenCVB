@@ -418,7 +418,7 @@ Namespace VBClasses
         Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim rcListLast As New List(Of rcData)
         Dim rcMapLast As cv.Mat
-        Dim fLess As New FeatureLess_Basics
+        Dim fLess As New FeatureLess_BasicsWithDelaunay
         Public Sub New()
             If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If task.redC Is Nothing Then task.redC = New RedC_Basics

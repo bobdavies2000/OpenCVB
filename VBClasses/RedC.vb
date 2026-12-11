@@ -512,71 +512,71 @@ Namespace VBClasses
 
 
 
-    Public Class XR_RedC_FLessBasics : Inherits TaskParent
-        Public rcList As New List(Of rcData)
-        Public IDMap As New Mat(dst2.Size, MatType.CV_32F, 0)
-        Dim fLess As New FeatureLess_Basics
-        Public Sub New()
-            If standalone Then task.gOptions.showMyDst1.Checked = True
-            labels(3) = "The output of FeatureLess_Basics.  Note that cell colors match the RedColor output."
-            desc = "Use the FeatureLess regions to improve the RedColor output."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            fLess.Run(task.gray)
+    'Public Class XR_RedC_FLessBasics : Inherits TaskParent
+    '    Public rcList As New List(Of rcData)
+    '    Public IDMap As New Mat(dst2.Size, MatType.CV_32F, 0)
+    '    Dim fLess As New FeatureLess_Basics
+    '    Public Sub New()
+    '        If standalone Then task.gOptions.showMyDst1.Checked = True
+    '        labels(3) = "The output of FeatureLess_Basics.  Note that cell colors match the RedColor output."
+    '        desc = "Use the FeatureLess regions to improve the RedColor output."
+    '    End Sub
+    '    Public Overrides Sub RunAlg(src As cv.Mat)
+    '        fLess.Run(task.gray)
 
-            If src.Channels <> 1 Then src = task.color8U.dst2.Clone
+    '        If src.Channels <> 1 Then src = task.color8U.dst2.Clone
 
-            Dim rect As cv.Rect
-            Dim mask = New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
-            Dim rectSorted As New SortedList(Of Integer, (count As Integer, r As cv.Rect))(New compareAllowIdenticalInteger)
-            For Each r In fLess.fLessBricks
-                Dim val = mask(r).Get(Of Byte)(0, 0)
-                If val = 0 Then
-                    Dim index As Integer = fLess.dst1(r).Get(Of Byte)(0, 0)
-                    If index > 0 Then
-                        Dim flags = FloodFillFlags.FixedRange Or FloodFillFlags.Link4 Or (index << 8)
-                        Dim count = FloodFill(src, mask, r.TopLeft, index, rect, 0, 0, flags)
-                        rectSorted.Add(index, (count, ValidateRect(rect)))
-                    End If
-                End If
-            Next
+    '        Dim rect As cv.Rect
+    '        Dim mask = New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
+    '        Dim rectSorted As New SortedList(Of Integer, (count As Integer, r As cv.Rect))(New compareAllowIdenticalInteger)
+    '        For Each r In fLess.fLessBricks
+    '            Dim val = mask(r).Get(Of Byte)(0, 0)
+    '            If val = 0 Then
+    '                Dim index As Integer = fLess.dst1(r).Get(Of Byte)(0, 0)
+    '                If index > 0 Then
+    '                    Dim flags = FloodFillFlags.FixedRange Or FloodFillFlags.Link4 Or (index << 8)
+    '                    Dim count = FloodFill(src, mask, r.TopLeft, index, rect, 0, 0, flags)
+    '                    rectSorted.Add(index, (count, ValidateRect(rect)))
+    '                End If
+    '            End If
+    '        Next
 
-            Dim rcSizeSort As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
-            For i = 0 To rectSorted.Count - 2
-                Dim r1 = rectSorted.ElementAt(i).Value.r
-                If rectSorted.ElementAt(i).Key = rectSorted.ElementAt(i + 1).Key Then
-                    For j = i To rectSorted.Count - 2
-                        Dim r2 = rectSorted.ElementAt(j + 1).Value.r
-                        If rectSorted.ElementAt(j).Key = rectSorted.ElementAt(j + 1).Key Then
-                            r1 = r1.Union(r2)
-                        Else
-                            Dim rc As New rcData(src(r1), r1, rectSorted.ElementAt(j).Key)
-                            rcSizeSort.Add(rectSorted.ElementAt(i).Value.count, rc)
-                            i = j
-                            Exit For
-                        End If
-                    Next
-                Else
-                    Dim rc As New rcData(src(r1), r1, rectSorted.ElementAt(i).Key)
-                    rcSizeSort.Add(rectSorted.ElementAt(i).Value.count, rc)
-                End If
-            Next
+    '        Dim rcSizeSort As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
+    '        For i = 0 To rectSorted.Count - 2
+    '            Dim r1 = rectSorted.ElementAt(i).Value.r
+    '            If rectSorted.ElementAt(i).Key = rectSorted.ElementAt(i + 1).Key Then
+    '                For j = i To rectSorted.Count - 2
+    '                    Dim r2 = rectSorted.ElementAt(j + 1).Value.r
+    '                    If rectSorted.ElementAt(j).Key = rectSorted.ElementAt(j + 1).Key Then
+    '                        r1 = r1.Union(r2)
+    '                    Else
+    '                        Dim rc As New rcData(src(r1), r1, rectSorted.ElementAt(j).Key)
+    '                        rcSizeSort.Add(rectSorted.ElementAt(i).Value.count, rc)
+    '                        i = j
+    '                        Exit For
+    '                    End If
+    '                Next
+    '            Else
+    '                Dim rc As New rcData(src(r1), r1, rectSorted.ElementAt(i).Key)
+    '                rcSizeSort.Add(rectSorted.ElementAt(i).Value.count, rc)
+    '            End If
+    '        Next
 
-            IDMap.SetTo(0)
-            rcList.Clear()
-            rcList.Add(New rcData) ' placeholder for zero...
-            For Each rc In rcSizeSort.Values
-                rc.ID = rcList.Count
-                rcList.Add(rc)
-                IDMap(rc.rect).SetTo(rc.ID, rc.mask)
-            Next
+    '        IDMap.SetTo(0)
+    '        rcList.Clear()
+    '        rcList.Add(New rcData) ' placeholder for zero...
+    '        For Each rc In rcSizeSort.Values
+    '            rc.ID = rcList.Count
+    '            rcList.Add(rc)
+    '            IDMap(rc.rect).SetTo(rc.ID, rc.mask)
+    '        Next
 
-            dst2 = ApplyPal(IDMap, 0)
-            dst3 = fLess.dst2
+    '        dst2 = ApplyPal(IDMap, 0)
+    '        dst3 = fLess.dst2
 
-            labels(2) = CStr(rcList.Count) + " cells were identified."
-        End Sub
-    End Class
+    '        labels(2) = CStr(rcList.Count) + " cells were identified."
+    '    End Sub
+    'End Class
 
 
 
@@ -795,7 +795,7 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public indexMap As New Mat(dst2.Size, MatType.CV_8U, 0)
-        Dim fLess As New FeatureLess_Basics
+        Dim fLess As New FeatureLess_BasicsWithDelaunay
         Public Sub New()
             desc = "FloodFill cells in the Color8U input and track them if above a minimum size."
         End Sub
@@ -1260,55 +1260,6 @@ Namespace VBClasses
 
 
 
-    Public Class RedC_Data : Inherits TaskParent
-        Dim diff As New Diff_Basics
-        Public rcList As New List(Of rcData)
-        Public indexMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
-        Dim nabes As New Neighbor_Basics
-        Public Sub New()
-            If task.redC Is Nothing Then task.redC = New RedC_Basics
-            desc = "Update some fields (age, maxDStable, nabeList) in the rcData entries."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            If heartbeatX() Then dst2.SetTo(0)
-            dst2 = task.redC.dst2
-            labels(2) = task.redC.labels(2)
-
-            CvtColor(dst2, dst1, cv.ColorConversionCodes.BGR2GRAY)
-            diff.Run(dst1)
-
-            Dim lastList = New List(Of rcData)(rcList)
-            Dim lastIndex = indexMap.Clone
-
-            rcList.Clear()
-            indexMap.SetTo(0)
-            For Each rc In task.redC.rcList
-                If rc.Index > 0 Then
-                    Dim val = diff.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                    If val = 0 Then
-                        Dim indexLast = lastIndex.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                        If indexLast > 0 And indexLast < lastList.Count Then
-                            Dim rcLast = lastList(indexLast)
-                            rc.age = rcLast.age + 1
-                            If rc.age > 99 Then rc.age = 99
-
-                            Dim val1 = task.redC.indexMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                            Dim val2 = task.redC.indexMap.Get(Of Byte)(rcLast.maxDStable.Y, rcLast.maxDStable.X)
-                            If val1 = val2 Then rc.maxDStable = rcLast.maxDStable
-                            nabes.rc = rc
-                            nabes.Run(emptyMat) ' updates the nabelist.
-                        End If
-                    End If
-                End If
-                rcList.Add(rc)
-                indexMap(rc.rect).SetTo(rc.Index, rc.mask)
-            Next
-
-            If standalone Then SetTrueText(RedC_Basics.indexClick(rcList, indexMap), 3)
-        End Sub
-    End Class
-
-
 
 
 
@@ -1354,6 +1305,58 @@ Namespace VBClasses
             labels(2) = redC.labels(2)
 
             dst2.SetTo(0, edges.dst2)
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class RedC_Data : Inherits TaskParent
+        Dim diff As New Diff_Basics
+        Public rcList As New List(Of rcData)
+        Public indexMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Dim nabes As New Neighbor_Basics
+        Public Sub New()
+            If task.redC Is Nothing Then task.redC = New RedC_Basics
+            desc = "Update some fields (age, maxDStable, nabeList) in the rcData entries."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If heartbeatX() Then dst2.SetTo(0)
+            dst2 = task.redC.dst2
+            labels(2) = task.redC.labels(2)
+
+            CvtColor(dst2, dst1, cv.ColorConversionCodes.BGR2GRAY)
+            diff.Run(dst1)
+
+            Dim lastList = New List(Of rcData)(rcList)
+            Dim lastIndex = indexMap.Clone
+
+            rcList.Clear()
+            indexMap.SetTo(0)
+            For Each rc In task.redC.rcList
+                If rc.Index > 0 Then
+                    Dim val = diff.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                    If val = 0 Then
+                        Dim indexLast = lastIndex.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                        If indexLast > 0 And indexLast < lastList.Count Then
+                            Dim rcLast = lastList(indexLast)
+                            rc.age = rcLast.age + 1
+                            If rc.age > 99 Then rc.age = 99
+
+                            Dim val1 = task.redC.indexMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                            Dim val2 = task.redC.indexMap.Get(Of Byte)(rcLast.maxDStable.Y, rcLast.maxDStable.X)
+                            If val1 = val2 Then rc.maxDStable = rcLast.maxDStable
+                            nabes.rc = rc
+                            nabes.Run(emptyMat) ' updates the nabelist.
+                        End If
+                    End If
+                End If
+                rcList.Add(rc)
+                indexMap(rc.rect).SetTo(rc.Index, rc.mask)
+            Next
+
+            If standalone Then SetTrueText(RedC_Basics.indexClick(rcList, indexMap), 3)
         End Sub
     End Class
 End Namespace

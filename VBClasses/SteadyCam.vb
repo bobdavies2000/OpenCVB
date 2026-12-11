@@ -216,7 +216,7 @@ Namespace VBClasses
 
 
     Public Class SteadyCam_MapTest : Inherits TaskParent
-        Dim fLess As New FeatureLess_Basics
+        Dim fLess As New FeatureLess_BasicsWithDelaunay
         Public Sub New()
             If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             labels(2) = "Testing the SteadyCam translation "
