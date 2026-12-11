@@ -294,4 +294,89 @@ Namespace VBClasses
             If src.Channels = 1 Then EqualizeHist(src, dst2) Else EqualizeHist(task.gray, dst2)
         End Sub
     End Class
+
+
+
+
+
+    Public Class Filter_Gradient : Inherits TaskParent
+        Const gradientFloor As Single = 40
+        Const sampleSpan As Integer = 2
+        Private Shared Function ShiftImage(src As Mat, dx As Integer, dy As Integer) As Mat
+            Dim shifted As New Mat
+            Dim xform As New Mat(2, 3, MatType.CV_64FC1)
+            xform.Set(Of Double)(0, 0, 1)
+            xform.Set(Of Double)(0, 1, 0)
+            xform.Set(Of Double)(0, 2, dx)
+            xform.Set(Of Double)(1, 0, 0)
+            xform.Set(Of Double)(1, 1, 1)
+            xform.Set(Of Double)(1, 2, dy)
+            WarpAffine(src, shifted, xform, src.Size, InterpolationFlags.Nearest, BorderTypes.Replicate)
+            Return shifted
+        End Function
+        Private Shared Function ChannelChange(channel As Mat, dx As Integer, dy As Integer) As Mat
+            Dim changed As New Mat
+            Absdiff(ShiftImage(channel, dx, dy), ShiftImage(channel, -dx, -dy), changed)
+            Return changed
+        End Function
+        Public Sub New()
+            desc = "Cursor.ai: Remove lines caused by gradient changes that are not significant in color."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If src.Channels <> 1 Then src = task.color
+
+            Dim gx As New Mat, gy As New Mat, mag As New Mat
+            Sobel(task.gray, gx, MatType.CV_32F, 1, 0, 3)
+            Sobel(task.gray, gy, MatType.CV_32F, 0, 1, 3)
+            Magnitude(gx, gy, mag)
+
+            ' Color significance is the change in Lab a/b. A lightness ramp with a stable hue is not a color edge.
+            Dim lab As New Mat
+            CvtColor(src, lab, ColorConversionCodes.BGR2Lab)
+            Dim planes = Split(lab)
+            Dim aH = ChannelChange(planes(1), sampleSpan, 0)
+            Dim bH = ChannelChange(planes(2), sampleSpan, 0)
+            Dim aV = ChannelChange(planes(1), 0, sampleSpan)
+            Dim bV = ChannelChange(planes(2), 0, sampleSpan)
+            Dim colorH As New Mat, colorV As New Mat
+            Max(aH, bH, colorH)
+            Max(aV, bV, colorV)
+
+            Dim gx8 As New Mat, gy8 As New Mat, gxF As New Mat, gyF As New Mat, denom As New Mat
+            ConvertScaleAbs(gx, gx8)
+            ConvertScaleAbs(gy, gy8)
+            gx8.ConvertTo(gxF, MatType.CV_32F)
+            gy8.ConvertTo(gyF, MatType.CV_32F)
+            Add(gxF, gyF, denom)
+            Add(denom, 1, denom)
+
+            Dim hF As New Mat, vF As New Mat, hx As New Mat, vy As New Mat, sum As New Mat, colorAcross As New Mat
+            colorH.ConvertTo(hF, MatType.CV_32F)
+            colorV.ConvertTo(vF, MatType.CV_32F)
+            Multiply(gxF, hF, hx)
+            Multiply(gyF, vF, vy)
+            Add(hx, vy, sum)
+            Divide(sum, denom, colorAcross)
+
+            Dim gradientMask As New Mat, weakColor As New Mat, removeMask As New Mat
+            Threshold(mag, gradientMask, gradientFloor, 255, ThresholdTypes.Binary)
+            Threshold(colorAcross, weakColor, task.colorDiffThreshold, 255, ThresholdTypes.BinaryInv)
+            gradientMask.ConvertTo(gradientMask, MatType.CV_8U)
+            weakColor.ConvertTo(weakColor, MatType.CV_8U)
+            BitwiseAnd(gradientMask, weakColor, removeMask)
+
+            Dim element = GetStructuringElement(MorphShapes.Rect, New Size(3, 3))
+            Dilate(removeMask, removeMask, element)
+
+            Dim smooth As New Mat
+            Blur(src, smooth, New Size(7, 7))
+            dst2 = src.Clone
+            smooth.CopyTo(dst2, removeMask)
+
+            dst3.SetTo(0)
+            dst3.SetTo(white, removeMask)
+            labels(2) = "Gradient lines removed where Lab color change is below " + CStr(task.colorDiffThreshold)
+            labels(3) = CStr(CountNonZero(removeMask)) + " pixels were shading, not a color change"
+        End Sub
+    End Class
 End Namespace

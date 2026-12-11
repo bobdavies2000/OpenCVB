@@ -29,8 +29,8 @@ Namespace VBClasses
                 task.sharpGL.Show()
             End If
 
-            task.gOptions = New OptionsGlobal
-            task.fOptions = New OptionsFeatures
+            task.gOptions = New OptionsG
+            task.fOptions = New OptionsF
             task.treeView = New TreeViewForm
 
             task.cpu.callTrace = New List(Of String)

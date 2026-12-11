@@ -1,4 +1,6 @@
-Imports OpenCvSharp.Cv2 : Imports OpenCvSharp : Imports cv = OpenCvSharp
+Imports OpenCvSharp
+Imports OpenCvSharp.Cv2
+Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class Color8U_Basics : Inherits TaskParent
         Public classCount As Integer
@@ -284,7 +286,7 @@ Namespace VBClasses
     ' https://github.com/AjinkyaChavan9/RGB-Color-Classifier-with-Deep-Learning-using-Keras-and-Tensorflow
     Public Class XR_Color8U_Common : Inherits TaskParent
         Dim common As New List(Of Vec3b)
-        Dim commonScalar As List(Of Scalar) = {Scalar.Blue, Scalar.Green, Scalar.red, Scalar.Yellow, Scalar.Pink, Scalar.Purple, Scalar.Brown,
+        Dim commonScalar As List(Of Scalar) = {Scalar.Blue, Scalar.Green, Scalar.Red, Scalar.Yellow, Scalar.Pink, Scalar.Purple, Scalar.Brown,
                                                   Scalar.Gray, Scalar.Black, white}.ToList
         Public Sub New()
             For Each c In commonScalar
@@ -484,6 +486,185 @@ Namespace VBClasses
             End If
             ' If heartbeatLTX() Then dst1.SetTo(0)
             dst1.SetTo(255, hist.mask)
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class Color8U_Views : Inherits TaskParent
+        Dim color8URGB As New Color8U_Basics
+        Dim color8ULeft As New Color8U_Basics
+        Dim color8URight As New Color8U_Basics
+        Public Sub New()
+            If standalone Then task.gOptions.showMyDst1.Checked = True
+            labels = {"", "RGB camera view", "Left View", "Right View"}
+            desc = "Run Color8U_Basics for all 3 view (ZED has only 2.)"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            ' Hist3DColor requires 3 channels so skip it...
+            If task.fOptions.Color8USource.Text = "Hist3DColor_Basics" Then
+                task.fOptions.Color8USource.Text = "LUT_Basics"
+            End If
+
+            color8URGB.Run(task.gray)
+            dst1 = ApplyPal(color8URGB.dst2)
+
+            color8ULeft.Run(task.leftView)
+            dst2 = ApplyPal(color8ULeft.dst2)
+
+            color8URight.Run(task.rightView)
+            dst3 = ApplyPal(color8URight.dst2)
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class Color8U_RGB : Inherits TaskParent
+        Dim color8U0 As New Color8U_Basics
+        Dim color8U1 As New Color8U_Basics
+        Dim color8U2 As New Color8U_Basics
+        Public Sub New()
+            If standalone Then task.gOptions.showMyDst1.Checked = True
+            labels = {"", "Channel 0", "Channel 1", "Channel 2"}
+            desc = "Run Color8U_Basics for all 3 view (ZED has only 2.)"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            ' Hist3DColor requires 3 channels so skip it...
+            If task.fOptions.Color8USource.Text = "Hist3DColor_Basics" Then
+                task.fOptions.Color8USource.Text = "LUT_Basics"
+            End If
+
+            Dim splitMats() As cv.Mat = Split(task.color)
+            color8U0.Run(splitMats(0))
+            dst1 = ApplyPal(color8U0.dst2)
+
+            color8U1.Run(splitMats(1))
+            dst2 = ApplyPal(color8U1.dst2)
+
+            color8U2.Run(splitMats(2))
+            dst3 = ApplyPal(color8U2.dst2)
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class Color8U_HSV : Inherits TaskParent
+        Dim color8U0 As New Color8U_Basics
+        Dim color8U1 As New Color8U_Basics
+        Dim color8U2 As New Color8U_Basics
+        Public Sub New()
+            If standalone Then task.gOptions.showMyDst1.Checked = True
+            labels = {"", "Hue", "Saturation", "Value"}
+            desc = "Run Color8U_Basics for all 3 view (ZED has only 2.)"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            ' Hist3DColor requires 3 channels so skip it...
+            If task.fOptions.Color8USource.Text = "Hist3DColor_Basics" Then
+                task.fOptions.Color8USource.Text = "LUT_Basics"
+            End If
+
+            CvtColor(task.color, dst0, cv.ColorConversionCodes.BGR2HSV)
+            Dim splitMats() As cv.Mat = Split(dst0)
+            color8U0.Run(splitMats(0))
+            dst1 = ApplyPal(color8U0.dst2)
+
+            color8U1.Run(splitMats(1))
+            dst2 = ApplyPal(color8U1.dst2)
+
+            color8U2.Run(splitMats(2))
+            dst3 = ApplyPal(color8U2.dst2)
+        End Sub
+    End Class
+
+
+
+
+    Public Class Color8U_Lines : Inherits TaskParent
+        Dim colorRGB As New Color8U_RGB
+        Dim edges As New Edge_Basics
+        Public Sub New()
+            If standalone Then task.gOptions.showMyDst0.Checked = True
+            If standalone Then task.gOptions.showMyDst1.Checked = True
+            desc = "Eliminate some lines by finding lines in R G and B separately"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            colorRGB.Run(emptyMat)
+
+            CvtColor(colorRGB.dst1, dst0, cv.ColorConversionCodes.BGR2GRAY)
+            edges.Run(dst0)
+            dst1 = edges.dst2.Clone
+
+            CvtColor(colorRGB.dst2, dst0, cv.ColorConversionCodes.BGR2GRAY)
+            edges.Run(dst0)
+            dst2 = edges.dst2.Clone
+
+            CvtColor(colorRGB.dst3, dst0, cv.ColorConversionCodes.BGR2GRAY)
+            edges.Run(dst0)
+            dst3 = edges.dst2.Clone
+
+            dst0 = (dst1 And dst2) And dst3
+        End Sub
+    End Class
+
+
+
+
+
+
+
+    Public Class Color8U_LAB : Inherits TaskParent
+        Dim color8U0 As New Color8U_Basics
+        Dim color8U1 As New Color8U_Basics
+        Dim color8U2 As New Color8U_Basics
+        Public Sub New()
+            If standalone Then task.gOptions.showMyDst1.Checked = True
+            labels = {"", "LAB 0 ", "LAB 1", "LAB 2"}
+            desc = "Run Color8U_Basics for all 3 view (ZED has only 2.)"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            Dim lab As New cv.Mat
+            CvtColor(src, lab, ColorConversionCodes.BGR2Lab)
+            Dim splitMats() As cv.Mat = Split(lab)
+            color8U0.Run(splitMats(0))
+            dst1 = ApplyPal(color8U0.dst2)
+
+            color8U1.Run(splitMats(1))
+            dst2 = ApplyPal(color8U1.dst2)
+
+            color8U2.Run(splitMats(2))
+            dst3 = ApplyPal(color8U2.dst2)
+        End Sub
+    End Class
+
+
+
+
+    Public Class Color8U_Ranges : Inherits TaskParent
+        Dim edges As New Edge_Basics
+        Dim accum As New AddWeighted_Accumulate
+        Dim plothist As New PlotMouse_Basics
+        Public Sub New()
+            desc = "Use bricks to eliminate lines that are really just gradient noise."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            edges.Run(task.gray)
+            accum.Run(edges.dst2)
+            dst2 = task.color8U.dst2.Clone
+
+            Dim sortList As New SortedList(Of Integer, cv.Rect)(New compareAllowIdenticalIntegerInverted)
+            For Each r In task.gridRects
+                Dim mm = GetMinMax(dst2(r))
+                sortList.Add(mm.range, r)
+                If mm.range < 10 Then Rectangle(dst2, r, black, 0)
+            Next
+
+
         End Sub
     End Class
 End Namespace

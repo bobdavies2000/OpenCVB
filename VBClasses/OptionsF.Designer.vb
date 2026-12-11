@@ -1,5 +1,6 @@
-<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
-Partial Class OptionsFeatures
+Namespace VBClasses
+    <Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
+    Partial Class OptionsF
     Inherits System.Windows.Forms.Form
 
     'Form overrides dispose to clean up the component list.
@@ -22,7 +23,7 @@ Partial Class OptionsFeatures
     'Do not modify it using the code editor.
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
-        Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(OptionsFeatures))
+        Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(OptionsF))
         FeatureMethod = New ComboBox()
         EdgeMethods = New ComboBox()
         Label1 = New Label()
@@ -452,4 +453,5 @@ Partial Class OptionsFeatures
     Friend WithEvents FeatureSamplesLabel As Label
     Friend WithEvents FeatureSizeSlider As TrackBar
     Friend WithEvents Label11 As Label
-End Class
+    End Class
+End Namespace

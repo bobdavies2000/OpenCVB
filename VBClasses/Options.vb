@@ -95,40 +95,40 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Annealing : Inherits OptionParent
-        Public cityCount As Integer = 25
-        Public copyBestFlag As Boolean = False
-        Public circularFlag As Boolean = True
-        Public successCount As Integer = 8
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Anneal Number of Cities", 5, 500, 25)
-                sliders.setupTrackBar("Success = top X threads agree on energy level.", 2, Environment.ProcessorCount, 4)
-            End If
+    'Public Class Options_Annealing : Inherits OptionParent
+    '    Public cityCount As Integer = 25
+    '    Public copyBestFlag As Boolean = False
+    '    Public circularFlag As Boolean = True
+    '    Public successCount As Integer = 8
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Anneal Number of Cities", 5, 500, 25)
+    '            sliders.setupTrackBar("Success = top X threads agree on energy level.", 2, Environment.ProcessorCount, 4)
+    '        End If
 
-            If check.Setup(traceName) Then
-                check.addCheckBox("Restart Traveling Salesman")
-                check.addCheckBox("Copy Best Intermediate solutions (top half) to Bottom Half")
-                check.addCheckBox("Circular pattern of cities (allows you to visually check if successful.)")
-                check.Box(0).Checked = True
-                check.Box(2).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Static travelCheck As CheckBox = FindCheckBox("Restart Traveling Salesman")
-            Static circleCheck As CheckBox = FindCheckBox("Circular pattern of cities (allows you to visually check if successful.)")
-            Static copyBestCheck As CheckBox = FindCheckBox("Copy Best Intermediate solutions (top half) to Bottom Half")
-            Static circularCheck As CheckBox = FindCheckBox("Circular pattern of cities (allows you to visually check if successful.)")
-            Static citySlider = OptionParent.FindSlider("Anneal Number of Cities")
-            Static successSlider = OptionParent.FindSlider("Success = top X threads agree on energy level.")
+    '        If check.Setup(traceName) Then
+    '            check.addCheckBox("Restart Traveling Salesman")
+    '            check.addCheckBox("Copy Best Intermediate solutions (top half) to Bottom Half")
+    '            check.addCheckBox("Circular pattern of cities (allows you to visually check if successful.)")
+    '            check.Box(0).Checked = True
+    '            check.Box(2).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static travelCheck As CheckBox = FindCheckBox("Restart Traveling Salesman")
+    '        Static circleCheck As CheckBox = FindCheckBox("Circular pattern of cities (allows you to visually check if successful.)")
+    '        Static copyBestCheck As CheckBox = FindCheckBox("Copy Best Intermediate solutions (top half) to Bottom Half")
+    '        Static circularCheck As CheckBox = FindCheckBox("Circular pattern of cities (allows you to visually check if successful.)")
+    '        Static citySlider = OptionParent.FindSlider("Anneal Number of Cities")
+    '        Static successSlider = OptionParent.FindSlider("Success = top X threads agree on energy level.")
 
-            copyBestFlag = copyBestCheck.Checked
-            circularFlag = circularCheck.Checked
-            cityCount = citySlider.Value
-            successCount = successSlider.Value
-            travelCheck.Checked = False
-        End Sub
-    End Class
+    '        copyBestFlag = copyBestCheck.Checked
+    '        circularFlag = circularCheck.Checked
+    '        cityCount = citySlider.Value
+    '        successCount = successSlider.Value
+    '        travelCheck.Checked = False
+    '    End Sub
+    'End Class
 
 
 
@@ -392,52 +392,6 @@ Namespace VBClasses
             Next
         End Sub
     End Class
-
-
-
-
-
-
-
-
-
-    Public Class Options_Plane : Inherits OptionParent
-        Public rmsThreshold As Double = 0.1
-        Public useMaskPoints As Boolean = False
-        Public useContourPoints As Boolean = False
-        Public use3Points As Boolean = False
-        Public reuseRawDepthData As Boolean = False
-        Public Sub New()
-            If FindFrm(traceName + " Radio Buttons") Is Nothing Then
-                radio.Setup(traceName)
-                radio.addRadio("Use all points in the rc mask")
-                radio.addRadio("Use only points in the contour of the rc mask")
-                radio.addRadio("Use 3 points in the contour of the rc mask")
-                radio.addRadio("Don't replace the depth data with computed plane data")
-                radio.check(1).Checked = True
-            End If
-
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("RMS error threshold for flat X100", 0, 100, rmsThreshold * 100)
-            End If
-        End Sub
-        Public Sub Run()
-            Static rmsSlider = OptionParent.FindSlider("RMS error threshold for flat X100")
-            rmsThreshold = rmsSlider.Value / 100
-
-            Static maskRadio = findRadio("Use all points in the rc mask")
-            Static contourRadio = findRadio("Use only points in the contour of the rc mask")
-            Static simpleRadio = findRadio("Use 3 points in the contour of the rc mask")
-            useMaskPoints = maskRadio.checked
-            useContourPoints = contourRadio.checked
-            use3Points = simpleRadio.checked
-
-            Static depthRadio = findRadio("Don't replace the depth data with computed plane data")
-            reuseRawDepthData = depthRadio.checked
-        End Sub
-
-    End Class
-
 
 
 
@@ -1021,88 +975,88 @@ Namespace VBClasses
 
 
 
-    Public Class Options_BinarizeNiBlack : Inherits OptionParent
-        Public kernelSize As Integer = 51
-        Public niBlackK As Double = -200 / 1000
-        Public nickK As Double = 100 / 1000
-        Public sauvolaK As Double = 100 / 1000
-        Public sauvolaR As Double = 64
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Kernel Size", 3, 500, kernelSize)
-                sliders.setupTrackBar("Niblack k", -1000, 1000, niBlackK * 1000)
-                sliders.setupTrackBar("Nick k", -1000, 1000, nickK * 1000)
-                sliders.setupTrackBar("Sauvola k", -1000, 1000, sauvolaK * 1000)
-                sliders.setupTrackBar("Sauvola r", 1, 100, sauvolaR)
-            End If
-        End Sub
-        Public Sub Run()
-            Static kernelSlider = OptionParent.FindSlider("Kernel Size")
-            Static NiBlackSlider = OptionParent.FindSlider("Niblack k")
-            Static kSlider = OptionParent.FindSlider("Nick k")
-            Static skSlider = OptionParent.FindSlider("Sauvola k")
-            Static rSlider = OptionParent.FindSlider("Sauvola r")
-            kernelSize = kernelSlider.Value Or 1
-            niBlackK = NiBlackSlider.Value / 1000
-            nickK = kSlider.Value / 1000
-            sauvolaK = skSlider.Value / 1000
-            sauvolaR = rSlider.Value
-        End Sub
-    End Class
+    'Public Class Options_BinarizeNiBlack : Inherits OptionParent
+    '    Public kernelSize As Integer = 51
+    '    Public niBlackK As Double = -200 / 1000
+    '    Public nickK As Double = 100 / 1000
+    '    Public sauvolaK As Double = 100 / 1000
+    '    Public sauvolaR As Double = 64
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Kernel Size", 3, 500, kernelSize)
+    '            sliders.setupTrackBar("Niblack k", -1000, 1000, niBlackK * 1000)
+    '            sliders.setupTrackBar("Nick k", -1000, 1000, nickK * 1000)
+    '            sliders.setupTrackBar("Sauvola k", -1000, 1000, sauvolaK * 1000)
+    '            sliders.setupTrackBar("Sauvola r", 1, 100, sauvolaR)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static kernelSlider = OptionParent.FindSlider("Kernel Size")
+    '        Static NiBlackSlider = OptionParent.FindSlider("Niblack k")
+    '        Static kSlider = OptionParent.FindSlider("Nick k")
+    '        Static skSlider = OptionParent.FindSlider("Sauvola k")
+    '        Static rSlider = OptionParent.FindSlider("Sauvola r")
+    '        kernelSize = kernelSlider.Value Or 1
+    '        niBlackK = NiBlackSlider.Value / 1000
+    '        nickK = kSlider.Value / 1000
+    '        sauvolaK = skSlider.Value / 1000
+    '        sauvolaR = rSlider.Value
+    '    End Sub
+    'End Class
 
 
 
 
 
 
-    Public Class Options_Bernson : Inherits OptionParent
-        Public kernelSize As Integer = 51
-        Public bgThreshold As Integer = 100
-        Public contrastMin As Integer = 50
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Kernel Size", 3, 500, kernelSize)
-                sliders.setupTrackBar("Contrast min", 0, 255, contrastMin)
-                sliders.setupTrackBar("bg Threshold", 0, 255, bgThreshold)
-            End If
-        End Sub
-        Public Sub Run()
-            Static kernelSlider = OptionParent.FindSlider("Kernel Size")
-            Static contrastSlider = OptionParent.FindSlider("Contrast min")
-            Static bgSlider = OptionParent.FindSlider("bg Threshold")
-            kernelSize = kernelSlider.Value Or 1
+    'Public Class Options_Bernson : Inherits OptionParent
+    '    Public kernelSize As Integer = 51
+    '    Public bgThreshold As Integer = 100
+    '    Public contrastMin As Integer = 50
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Kernel Size", 3, 500, kernelSize)
+    '            sliders.setupTrackBar("Contrast min", 0, 255, contrastMin)
+    '            sliders.setupTrackBar("bg Threshold", 0, 255, bgThreshold)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static kernelSlider = OptionParent.FindSlider("Kernel Size")
+    '        Static contrastSlider = OptionParent.FindSlider("Contrast min")
+    '        Static bgSlider = OptionParent.FindSlider("bg Threshold")
+    '        kernelSize = kernelSlider.Value Or 1
 
-            bgThreshold = bgSlider.Value
-            contrastMin = contrastSlider.Value
-        End Sub
-    End Class
-
-
+    '        bgThreshold = bgSlider.Value
+    '        contrastMin = contrastSlider.Value
+    '    End Sub
+    'End Class
 
 
 
 
 
-    Public Class Options_BlockMatching : Inherits OptionParent
-        Public numDisparity As Integer = 2 * 16
-        Public blockSize As Integer = 15
-        Public distance As Integer = 20
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Blockmatch max disparity", 2, 5, numDisparity / 16)
-                sliders.setupTrackBar("Blockmatch block size", 5, 255, blockSize)
-                sliders.setupTrackBar("Blockmatch distance in meters", 1, 100, distance)
-            End If
-        End Sub
-        Public Sub Run()
-            Static matchSlider = OptionParent.FindSlider("Blockmatch max disparity")
-            Static sizeSlider = OptionParent.FindSlider("Blockmatch block size")
-            Static distSlider = OptionParent.FindSlider("Blockmatch distance in meters")
-            numDisparity = matchSlider.Value * 16 ' must be a multiple of 16
-            blockSize = sizeSlider.Value Or 1
-            distance = distSlider.Value
-        End Sub
-    End Class
+
+
+    'Public Class Options_BlockMatching : Inherits OptionParent
+    '    Public numDisparity As Integer = 2 * 16
+    '    Public blockSize As Integer = 15
+    '    Public distance As Integer = 20
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Blockmatch max disparity", 2, 5, numDisparity / 16)
+    '            sliders.setupTrackBar("Blockmatch block size", 5, 255, blockSize)
+    '            sliders.setupTrackBar("Blockmatch distance in meters", 1, 100, distance)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static matchSlider = OptionParent.FindSlider("Blockmatch max disparity")
+    '        Static sizeSlider = OptionParent.FindSlider("Blockmatch block size")
+    '        Static distSlider = OptionParent.FindSlider("Blockmatch distance in meters")
+    '        numDisparity = matchSlider.Value * 16 ' must be a multiple of 16
+    '        blockSize = sizeSlider.Value Or 1
+    '        distance = distSlider.Value
+    '    End Sub
+    'End Class
 
 
 
@@ -1139,43 +1093,43 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Dither : Inherits OptionParent
-        Public radioIndex As Integer = 0
-        Public bppIndex As Integer = 1
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Bits per color plane (Nbpp only)", 1, 5, bppIndex)
-            End If
-            If radio.Setup(traceName) Then
-                Dim radioChoices = {"Bayer16", "Bayer8", "Bayer4", "Bayer3", "Bayer2", "BayerRgbNbpp", "BayerRgb3bpp", "BayerRgb6bpp",
-                                "BayerRgb9bpp", "BayerRgb12bpp", "BayerRgb15bpp", "BayerRgb18bpp", "FSRgbNbpp", "Floyd-Steinberg",
-                                "FSRgb3bpp", "FSRgb6bpp", "FSRgb9bpp", "FSRgb12bpp", "FSRgb15bpp", "FSRgb18bpp",
-                                "SierraLiteRgbNbpp", "SierraLite", "SierraRgbNbpp", "Sierra"}
-                For i = 0 To radioChoices.Length - 1
-                    radio.addRadio(radioChoices(i))
-                Next
-                radio.check(4).Checked = True ' this one was interesting...
-            End If
-        End Sub
-        Public Sub Run()
-            Static bppSlider = OptionParent.FindSlider("Bits per color plane (Nbpp only)")
-            bppIndex = bppSlider.Value
+    'Public Class Options_Dither : Inherits OptionParent
+    '    Public radioIndex As Integer = 0
+    '    Public bppIndex As Integer = 1
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Bits per color plane (Nbpp only)", 1, 5, bppIndex)
+    '        End If
+    '        If radio.Setup(traceName) Then
+    '            Dim radioChoices = {"Bayer16", "Bayer8", "Bayer4", "Bayer3", "Bayer2", "BayerRgbNbpp", "BayerRgb3bpp", "BayerRgb6bpp",
+    '                            "BayerRgb9bpp", "BayerRgb12bpp", "BayerRgb15bpp", "BayerRgb18bpp", "FSRgbNbpp", "Floyd-Steinberg",
+    '                            "FSRgb3bpp", "FSRgb6bpp", "FSRgb9bpp", "FSRgb12bpp", "FSRgb15bpp", "FSRgb18bpp",
+    '                            "SierraLiteRgbNbpp", "SierraLite", "SierraRgbNbpp", "Sierra"}
+    '            For i = 0 To radioChoices.Length - 1
+    '                radio.addRadio(radioChoices(i))
+    '            Next
+    '            radio.check(4).Checked = True ' this one was interesting...
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static bppSlider = OptionParent.FindSlider("Bits per color plane (Nbpp only)")
+    '        bppIndex = bppSlider.Value
 
-            Static frm = FindFrm(traceName + " Radio Buttons")
-            For i = 0 To frm.check.Count - 1
-                If frm.check(i).Checked Then
-                    radioIndex = i
-                    Exit For
-                End If
-            Next
-            Select Case radioIndex
-                Case 5, 12, 20, 22
-                    bppSlider.Enabled = True
-                Case Else
-                    bppSlider.Enabled = False
-            End Select
-        End Sub
-    End Class
+    '        Static frm = FindFrm(traceName + " Radio Buttons")
+    '        For i = 0 To frm.check.Count - 1
+    '            If frm.check(i).Checked Then
+    '                radioIndex = i
+    '                Exit For
+    '            End If
+    '        Next
+    '        Select Case radioIndex
+    '            Case 5, 12, 20, 22
+    '                bppSlider.Enabled = True
+    '            Case Else
+    '                bppSlider.Enabled = False
+    '        End Select
+    '    End Sub
+    'End Class
 
 
 
@@ -1475,61 +1429,61 @@ Namespace VBClasses
 
 
 
-    Public Class Options_OpticalFlow : Inherits OptionParent
-        Public pyrScale As Double = 0.35
-        Public levels As Integer = 1
-        Public winSize As Integer = 1
-        Public iterations As Integer = 1
-        Public polyN As Double = 0
-        Public polySigma As Double = 0
-        Public OpticalFlowFlags As OpticalFlowFlags = OpticalFlowFlags.FarnebackGaussian
-        Public outputScaling As Integer = 0
-        Public Sub New()
-            If radio.Setup(traceName) Then
-                radio.addRadio("FarnebackGaussian")
-                radio.addRadio("LkGetMinEigenvals")
-                radio.addRadio("None")
-                radio.addRadio("PyrAReady")
-                radio.addRadio("PyrBReady")
-                radio.check(0).Checked = True
-            End If
+    'Public Class Options_OpticalFlow : Inherits OptionParent
+    '    Public pyrScale As Double = 0.35
+    '    Public levels As Integer = 1
+    '    Public winSize As Integer = 1
+    '    Public iterations As Integer = 1
+    '    Public polyN As Double = 0
+    '    Public polySigma As Double = 0
+    '    Public OpticalFlowFlags As OpticalFlowFlags = OpticalFlowFlags.FarnebackGaussian
+    '    Public outputScaling As Integer = 0
+    '    Public Sub New()
+    '        If radio.Setup(traceName) Then
+    '            radio.addRadio("FarnebackGaussian")
+    '            radio.addRadio("LkGetMinEigenvals")
+    '            radio.addRadio("None")
+    '            radio.addRadio("PyrAReady")
+    '            radio.addRadio("PyrBReady")
+    '            radio.check(0).Checked = True
+    '        End If
 
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Optical Flow pyrScale", 1, 100, pyrScale * 100)
-                sliders.setupTrackBar("Optical Flow Levels", 1, 10, levels)
-                sliders.setupTrackBar("Optical Flow winSize", 1, 9, winSize)
-                sliders.setupTrackBar("Optical Flow Iterations", 1, 10, iterations)
-                sliders.setupTrackBar("Optical Flow PolyN", 1, 15, 5)
-                sliders.setupTrackBar("Optical Flow Scaling Output", 1, 100, 50)
-            End If
-        End Sub
-        Public Sub Run()
-            Static scaleSlider = OptionParent.FindSlider("Optical Flow pyrScale")
-            Static levelSlider = OptionParent.FindSlider("Optical Flow Levels")
-            Static sizeSlider = OptionParent.FindSlider("Optical Flow winSize")
-            Static iterSlider = OptionParent.FindSlider("Optical Flow Iterations")
-            Static polySlider = OptionParent.FindSlider("Optical Flow PolyN")
-            Static flowSlider = OptionParent.FindSlider("Optical Flow Scaling Out")
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Optical Flow pyrScale", 1, 100, pyrScale * 100)
+    '            sliders.setupTrackBar("Optical Flow Levels", 1, 10, levels)
+    '            sliders.setupTrackBar("Optical Flow winSize", 1, 9, winSize)
+    '            sliders.setupTrackBar("Optical Flow Iterations", 1, 10, iterations)
+    '            sliders.setupTrackBar("Optical Flow PolyN", 1, 15, 5)
+    '            sliders.setupTrackBar("Optical Flow Scaling Output", 1, 100, 50)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static scaleSlider = OptionParent.FindSlider("Optical Flow pyrScale")
+    '        Static levelSlider = OptionParent.FindSlider("Optical Flow Levels")
+    '        Static sizeSlider = OptionParent.FindSlider("Optical Flow winSize")
+    '        Static iterSlider = OptionParent.FindSlider("Optical Flow Iterations")
+    '        Static polySlider = OptionParent.FindSlider("Optical Flow PolyN")
+    '        Static flowSlider = OptionParent.FindSlider("Optical Flow Scaling Out")
 
-            pyrScale = scaleSlider.Value / scaleSlider.Maximum
-            levels = levelSlider.Value
-            winSize = sizeSlider.Value Or 1
-            iterations = iterSlider.Value
-            polyN = polySlider.Value Or 1
-            polySigma = 1.5
-            If polyN <= 5 Then polySigma = 1.1
+    '        pyrScale = scaleSlider.Value / scaleSlider.Maximum
+    '        levels = levelSlider.Value
+    '        winSize = sizeSlider.Value Or 1
+    '        iterations = iterSlider.Value
+    '        polyN = polySlider.Value Or 1
+    '        polySigma = 1.5
+    '        If polyN <= 5 Then polySigma = 1.1
 
-            Static frm = FindFrm(traceName + " Radio Buttons")
-            For i = 0 To frm.check.Count - 1
-                If frm.check(i).Checked Then
-                    OpticalFlowFlags = Choose(i + 1, OpticalFlowFlags.FarnebackGaussian, OpticalFlowFlags.LkGetMinEigenvals, OpticalFlowFlags.None,
-                                                        OpticalFlowFlags.PyrAReady, OpticalFlowFlags.PyrBReady, OpticalFlowFlags.UseInitialFlow)
-                    Exit For
-                End If
-            Next
-            outputScaling = flowSlider.Value
-        End Sub
-    End Class
+    '        Static frm = FindFrm(traceName + " Radio Buttons")
+    '        For i = 0 To frm.check.Count - 1
+    '            If frm.check(i).Checked Then
+    '                OpticalFlowFlags = Choose(i + 1, OpticalFlowFlags.FarnebackGaussian, OpticalFlowFlags.LkGetMinEigenvals, OpticalFlowFlags.None,
+    '                                                    OpticalFlowFlags.PyrAReady, OpticalFlowFlags.PyrBReady, OpticalFlowFlags.UseInitialFlow)
+    '                Exit For
+    '            End If
+    '        Next
+    '        outputScaling = flowSlider.Value
+    '    End Sub
+    'End Class
 
 
 
@@ -1568,39 +1522,39 @@ Namespace VBClasses
 
 
 
-    Public Class Options_XPhoto : Inherits OptionParent
-        Public colorCode As Integer = ColorConversionCodes.BGR2GRAY
-        Public dynamicRatio As Integer = 0
-        Public blockSize As Integer = 0
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("XPhoto Dynamic Ratio", 1, 127, 7)
-                sliders.setupTrackBar("XPhoto Block Size", 1, 100, 3)
-            End If
-            If radio.Setup(traceName) Then
-                radio.addRadio("getGrayInput")
-                radio.addRadio("BGR2HSV")
-                radio.addRadio("BGR2YUV")
-                radio.addRadio("BGR2XYZ")
-                radio.addRadio("BGR2Lab")
-                radio.check(0).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Static ratioSlider = OptionParent.FindSlider("XPhoto Dynamic Ratio")
-            Static sizeSlider = OptionParent.FindSlider("XPhoto Block Size")
-            dynamicRatio = ratioSlider.Value
-            blockSize = sizeSlider.Value
-            Static frm = FindFrm(traceName + " Radio Buttons")
-            For i = 0 To frm.check.Count - 1
-                If frm.check(i).Checked Then
-                    colorCode = Choose(i + 1, ColorConversionCodes.BGR2GRAY, ColorConversionCodes.BGR2HSV, ColorConversionCodes.BGR2YUV,
-                                                ColorConversionCodes.BGR2XYZ, ColorConversionCodes.BGR2Lab)
-                    Exit For
-                End If
-            Next
-        End Sub
-    End Class
+    'Public Class Options_XPhoto : Inherits OptionParent
+    '    Public colorCode As Integer = ColorConversionCodes.BGR2GRAY
+    '    Public dynamicRatio As Integer = 0
+    '    Public blockSize As Integer = 0
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("XPhoto Dynamic Ratio", 1, 127, 7)
+    '            sliders.setupTrackBar("XPhoto Block Size", 1, 100, 3)
+    '        End If
+    '        If radio.Setup(traceName) Then
+    '            radio.addRadio("getGrayInput")
+    '            radio.addRadio("BGR2HSV")
+    '            radio.addRadio("BGR2YUV")
+    '            radio.addRadio("BGR2XYZ")
+    '            radio.addRadio("BGR2Lab")
+    '            radio.check(0).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static ratioSlider = OptionParent.FindSlider("XPhoto Dynamic Ratio")
+    '        Static sizeSlider = OptionParent.FindSlider("XPhoto Block Size")
+    '        dynamicRatio = ratioSlider.Value
+    '        blockSize = sizeSlider.Value
+    '        Static frm = FindFrm(traceName + " Radio Buttons")
+    '        For i = 0 To frm.check.Count - 1
+    '            If frm.check(i).Checked Then
+    '                colorCode = Choose(i + 1, ColorConversionCodes.BGR2GRAY, ColorConversionCodes.BGR2HSV, ColorConversionCodes.BGR2YUV,
+    '                                            ColorConversionCodes.BGR2XYZ, ColorConversionCodes.BGR2Lab)
+    '                Exit For
+    '            End If
+    '        Next
+    '    End Sub
+    'End Class
 
 
 
@@ -1632,68 +1586,48 @@ Namespace VBClasses
 
 
 
+    'Public Class Options_RotatePoly : Inherits OptionParent
+    '    Public changeCheck As CheckBox
+    '    Public angleSlider As TrackBar
+    '    Public angle As Integer
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then sliders.setupTrackBar("Amount to rotate triangle", -180, 180, 10)
+
+    '        If FindFrm(traceName + " CheckBoxes") Is Nothing Then
+    '            check.Setup(traceName)
+    '            check.addCheckBox("Change center of rotation and triangle")
+    '        End If
+    '        angleSlider = OptionParent.FindSlider("Amount to rotate triangle")
+    '        changeCheck = FindCheckBox("Change center of rotation and triangle")
+    '    End Sub
+    '    Public Sub Run()
+    '        angle = angleSlider.Value
+    '    End Sub
+    'End Class
 
 
 
 
 
-    Public Class Options_RotatePoly : Inherits OptionParent
-        Public changeCheck As CheckBox
-        Public angleSlider As TrackBar
-        Public angle As Integer
-        Public Sub New()
-            If sliders.Setup(traceName) Then sliders.setupTrackBar("Amount to rotate triangle", -180, 180, 10)
-
-            If FindFrm(traceName + " CheckBoxes") Is Nothing Then
-                check.Setup(traceName)
-                check.addCheckBox("Change center of rotation and triangle")
-            End If
-            angleSlider = OptionParent.FindSlider("Amount to rotate triangle")
-            changeCheck = FindCheckBox("Change center of rotation and triangle")
-        End Sub
-        Public Sub Run()
-            angle = angleSlider.Value
-        End Sub
-    End Class
-
-
-
-
-
-
-
-
-
-
-
-
-    Public Class Options_FPoly : Inherits OptionParent
-        Public removeThreshold As Integer = 4
-        Public autoResyncAfterX As Integer = 500
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Resync if feature moves > X pixels", 1, 20, removeThreshold)
-                sliders.setupTrackBar("Points to use in Feature Poly", 2, 100, 10)
-                sliders.setupTrackBar("Automatically resync after X frames", 10, 1000, autoResyncAfterX)
-            End If
-        End Sub
-        Public Sub Run()
-            Static thresholdSlider = OptionParent.FindSlider("Resync if feature moves > X pixels")
-            Static pointSlider = OptionParent.FindSlider("Points to use in Feature Poly")
-            Static resyncSlider = OptionParent.FindSlider("Automatically resync after X frames")
-            removeThreshold = thresholdSlider.Value
-            task.polyCount = pointSlider.Value
-            autoResyncAfterX = resyncSlider.Value
-        End Sub
-    End Class
-
-
-
-
-
-
-
-
+    'Public Class Options_FPoly : Inherits OptionParent
+    '    Public removeThreshold As Integer = 4
+    '    Public autoResyncAfterX As Integer = 500
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Resync if feature moves > X pixels", 1, 20, removeThreshold)
+    '            sliders.setupTrackBar("Points to use in Feature Poly", 2, 100, 10)
+    '            sliders.setupTrackBar("Automatically resync after X frames", 10, 1000, autoResyncAfterX)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static thresholdSlider = OptionParent.FindSlider("Resync if feature moves > X pixels")
+    '        Static pointSlider = OptionParent.FindSlider("Points to use in Feature Poly")
+    '        Static resyncSlider = OptionParent.FindSlider("Automatically resync after X frames")
+    '        removeThreshold = thresholdSlider.Value
+    '        task.polyCount = pointSlider.Value
+    '        autoResyncAfterX = resyncSlider.Value
+    '    End Sub
+    'End Class
 
 
 
@@ -1829,23 +1763,19 @@ Namespace VBClasses
 
 
 
-    Public Class Options_ColorMatch : Inherits OptionParent
-        Public maxDistanceCheck As Boolean = False
-        Public Sub New()
-            If FindFrm(traceName + " CheckBoxes") Is Nothing Then
-                check.Setup(traceName)
-                check.addCheckBox("Show Max Distance cv.Point")
-            End If
-        End Sub
-        Public Sub Run()
-            Static maxCheck = FindCheckBox("Show Max Distance cv.Point")
-            maxDistanceCheck = maxCheck.checked
-        End Sub
-    End Class
-
-
-
-
+    'Public Class Options_ColorMatch : Inherits OptionParent
+    '    Public maxDistanceCheck As Boolean = False
+    '    Public Sub New()
+    '        If FindFrm(traceName + " CheckBoxes") Is Nothing Then
+    '            check.Setup(traceName)
+    '            check.addCheckBox("Show Max Distance cv.Point")
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static maxCheck = FindCheckBox("Show Max Distance cv.Point")
+    '        maxDistanceCheck = maxCheck.checked
+    '    End Sub
+    'End Class
 
 
 
@@ -1894,8 +1824,6 @@ Namespace VBClasses
 
 
 
-
-
     Public Class Options_Distance : Inherits OptionParent
         Public distanceType As DistanceTypes = DistanceTypes.L1
         Public Sub New()
@@ -1916,10 +1844,6 @@ Namespace VBClasses
             If l2Radio.Checked Then distanceType = DistanceTypes.L2
         End Sub
     End Class
-
-
-
-
 
 
 
@@ -1999,10 +1923,6 @@ Namespace VBClasses
 
 
 
-
-
-
-
     Public Class Options_HistCompare : Inherits OptionParent
         Public compareMethod As HistCompMethods = HistCompMethods.Correl
         Public compareName As String = "Chi Square Alt"
@@ -2049,86 +1969,16 @@ Namespace VBClasses
 
 
 
-
-
-
-
-
-
-
-
-    Public Class Options_MatchCell : Inherits OptionParent
-        Public overlapPercent As Double = 0.5
-        Public Sub New()
-            If sliders.Setup(traceName) Then sliders.setupTrackBar("Percent overlap", 0, 100, overlapPercent * 100)
-        End Sub
-        Public Sub Run()
-            Static overlapSlider = OptionParent.FindSlider("Percent overlap")
-            overlapPercent = overlapSlider.value / 100
-        End Sub
-    End Class
-
-
-
-
-
-
-
-
-
-    Public Class Options_Translation : Inherits OptionParent
-        Public leftTrans As Integer = 0
-        Public rightTrans As Integer = 0
-        Public Sub New()
-            Dim rightShift As Integer = 4
-            Dim leftShift As Integer = 5
-            If task.Settings.cameraName = "Intel(R) RealSense(TM) Depth Camera 435i" Then
-                leftShift = 1
-                rightShift = 2
-            End If
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Left translation percent", 0, 50, leftShift)
-                sliders.setupTrackBar("Right translation percent", 0, 50, rightShift)
-            End If
-        End Sub
-        Public Sub Run()
-            Static leftSlider = OptionParent.FindSlider("Left translation percent")
-            Static rightSlider = OptionParent.FindSlider("Right translation percent")
-            leftTrans = task.cols * leftSlider.value / 100
-            rightTrans = task.cols * rightSlider.value / 100
-        End Sub
-    End Class
-
-
-
-
-
-
-    Public Class Options_Emax : Inherits OptionParent
-        Public predictionStepSize As Integer = 5
-        Public covarianceType = EMTypes.CovMatDefault
-        Public Sub New()
-            If sliders.Setup(traceName) Then sliders.setupTrackBar("EMax Prediction Step Size", 1, 20, predictionStepSize)
-
-            If radio.Setup(traceName) Then
-                radio.addRadio("EMax matrix type Spherical")
-                radio.addRadio("EMax matrix type Diagonal")
-                radio.addRadio("EMax matrix type Generic")
-                radio.check(0).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Static stepSlider = OptionParent.FindSlider("EMax Prediction Step Size")
-            predictionStepSize = stepSlider.value
-            covarianceType = EMTypes.CovMatDefault
-            Static frm = FindFrm(traceName + " Radio Buttons")
-            For i = 0 To frm.check.Count - 1
-                If frm.check(i).Checked = True Then
-                    covarianceType = Choose(i + 1, EMTypes.CovMatSpherical, EMTypes.CovMatDiagonal, EMTypes.CovMatGeneric)
-                End If
-            Next
-        End Sub
-    End Class
+    'Public Class Options_MatchCell : Inherits OptionParent
+    '    Public overlapPercent As Double = 0.5
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then sliders.setupTrackBar("Percent overlap", 0, 100, overlapPercent * 100)
+    '    End Sub
+    '    Public Sub Run()
+    '        Static overlapSlider = OptionParent.FindSlider("Percent overlap")
+    '        overlapPercent = overlapSlider.value / 100
+    '    End Sub
+    'End Class
 
 
 
@@ -2138,62 +1988,119 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Intercepts : Inherits OptionParent
-        Public interceptRange As Integer = 10
-        Public mouseMovePoint As Integer = 0
-        Public selectedIntercept As Integer = 0
-        Public Sub New()
-            If sliders.Setup(traceName) Then sliders.setupTrackBar("Intercept width range in pixels", 1, 50, interceptRange)
-            If radio.Setup(traceName) Then
-                radio.addRadio("Show Top intercepts")
-                radio.addRadio("Show Bottom intercepts")
-                radio.addRadio("Show Left intercepts")
-                radio.addRadio("Show Right intercepts")
-                radio.check(1).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Static interceptSlider = OptionParent.FindSlider("Intercept width range in pixels")
-            interceptRange = interceptSlider.Value
-
-            Static topRadio = findRadio("Show Top intercepts")
-            Static botRadio = findRadio("Show Bottom intercepts")
-            Static leftRadio = findRadio("Show Left intercepts")
-            Static rightRadio = findRadio("Show Right intercepts")
-
-            For selectedIntercept = 0 To 3
-                mouseMovePoint = Choose(selectedIntercept + 1, task.mouseMovePoint.X, task.mouseMovePoint.X, task.mouseMovePoint.Y, task.mouseMovePoint.Y)
-                If Choose(selectedIntercept + 1, topRadio, botRadio, leftRadio, rightRadio).checked Then Exit For
-            Next
-        End Sub
-    End Class
+    'Public Class Options_Translation : Inherits OptionParent
+    '    Public leftTrans As Integer = 0
+    '    Public rightTrans As Integer = 0
+    '    Public Sub New()
+    '        Dim rightShift As Integer = 4
+    '        Dim leftShift As Integer = 5
+    '        If task.Settings.cameraName = "Intel(R) RealSense(TM) Depth Camera 435i" Then
+    '            leftShift = 1
+    '            rightShift = 2
+    '        End If
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Left translation percent", 0, 50, leftShift)
+    '            sliders.setupTrackBar("Right translation percent", 0, 50, rightShift)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static leftSlider = OptionParent.FindSlider("Left translation percent")
+    '        Static rightSlider = OptionParent.FindSlider("Right translation percent")
+    '        leftTrans = task.cols * leftSlider.value / 100
+    '        rightTrans = task.cols * rightSlider.value / 100
+    '    End Sub
+    'End Class
 
 
 
 
 
 
-    Public Class Options_PlaneEstimation : Inherits OptionParent
-        Public useDiagonalLines As Boolean = False
-        Public useContour_SidePoints As Boolean = True
-        Public Sub New()
-            If FindFrm(traceName + " Radio Buttons") Is Nothing Then
-                radio.Setup(traceName)
-                radio.addRadio("Use diagonal lines")
-                radio.addRadio("Use horizontal And vertical lines")
-                radio.addRadio("Use Contour_SidePoints to find the line pair")
-                radio.check(2).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Static diagonalRadio = findRadio("Use diagonal lines")
-            Static sidePointsRadio = findRadio("Use Contour_SidePoints to find the line pair")
-            useDiagonalLines = diagonalRadio.checked
-            useContour_SidePoints = sidePointsRadio.checked
-        End Sub
-    End Class
+    'Public Class Options_Emax : Inherits OptionParent
+    '    Public predictionStepSize As Integer = 5
+    '    Public covarianceType = EMTypes.CovMatDefault
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then sliders.setupTrackBar("EMax Prediction Step Size", 1, 20, predictionStepSize)
+
+    '        If radio.Setup(traceName) Then
+    '            radio.addRadio("EMax matrix type Spherical")
+    '            radio.addRadio("EMax matrix type Diagonal")
+    '            radio.addRadio("EMax matrix type Generic")
+    '            radio.check(0).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static stepSlider = OptionParent.FindSlider("EMax Prediction Step Size")
+    '        predictionStepSize = stepSlider.value
+    '        covarianceType = EMTypes.CovMatDefault
+    '        Static frm = FindFrm(traceName + " Radio Buttons")
+    '        For i = 0 To frm.check.Count - 1
+    '            If frm.check(i).Checked = True Then
+    '                covarianceType = Choose(i + 1, EMTypes.CovMatSpherical, EMTypes.CovMatDiagonal, EMTypes.CovMatGeneric)
+    '            End If
+    '        Next
+    '    End Sub
+    'End Class
 
 
+
+
+
+
+    'Public Class Options_Intercepts : Inherits OptionParent
+    '    Public interceptRange As Integer = 10
+    '    Public mouseMovePoint As Integer = 0
+    '    Public selectedIntercept As Integer = 0
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then sliders.setupTrackBar("Intercept width range in pixels", 1, 50, interceptRange)
+    '        If radio.Setup(traceName) Then
+    '            radio.addRadio("Show Top intercepts")
+    '            radio.addRadio("Show Bottom intercepts")
+    '            radio.addRadio("Show Left intercepts")
+    '            radio.addRadio("Show Right intercepts")
+    '            radio.check(1).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static interceptSlider = OptionParent.FindSlider("Intercept width range in pixels")
+    '        interceptRange = interceptSlider.Value
+
+    '        Static topRadio = findRadio("Show Top intercepts")
+    '        Static botRadio = findRadio("Show Bottom intercepts")
+    '        Static leftRadio = findRadio("Show Left intercepts")
+    '        Static rightRadio = findRadio("Show Right intercepts")
+
+    '        For selectedIntercept = 0 To 3
+    '            mouseMovePoint = Choose(selectedIntercept + 1, task.mouseMovePoint.X, task.mouseMovePoint.X, task.mouseMovePoint.Y, task.mouseMovePoint.Y)
+    '            If Choose(selectedIntercept + 1, topRadio, botRadio, leftRadio, rightRadio).checked Then Exit For
+    '        Next
+    '    End Sub
+    'End Class
+
+
+
+
+
+
+    'Public Class Options_PlaneEstimation : Inherits OptionParent
+    '    Public useDiagonalLines As Boolean = False
+    '    Public useContour_SidePoints As Boolean = True
+    '    Public Sub New()
+    '        If FindFrm(traceName + " Radio Buttons") Is Nothing Then
+    '            radio.Setup(traceName)
+    '            radio.addRadio("Use diagonal lines")
+    '            radio.addRadio("Use horizontal And vertical lines")
+    '            radio.addRadio("Use Contour_SidePoints to find the line pair")
+    '            radio.check(2).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static diagonalRadio = findRadio("Use diagonal lines")
+    '        Static sidePointsRadio = findRadio("Use Contour_SidePoints to find the line pair")
+    '        useDiagonalLines = diagonalRadio.checked
+    '        useContour_SidePoints = sidePointsRadio.checked
+    '    End Sub
+    'End Class
 
 
 
@@ -2227,55 +2134,53 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Flood : Inherits OptionParent
-        Public floodFlag As FloodFillFlags = 4 Or FloodFillFlags.FixedRange
-        Public stepSize As Integer = 30
-        Public minPixels As Integer = 30
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Min Pixels", 1, 2000, 30)
-                sliders.setupTrackBar("Step Size", 1, task.cols / 2, stepSize)
-            End If
-            If FindFrm(traceName + " CheckBoxes") Is Nothing Then
-                check.Setup(traceName)
-                check.addCheckBox("Use floating range")
-                check.addCheckBox("Use connectivity 8 (unchecked in connectivity 4)")
-            End If
-        End Sub
-        Public Sub Run()
-            Static floatingCheck = FindCheckBox("Use floating range")
-            Static connectCheck = FindCheckBox("Use connectivity 8 (unchecked in connectivity 4)")
-            Static stepSlider = OptionParent.FindSlider("Step Size")
-            Static minSlider = OptionParent.FindSlider("Min Pixels")
+    'Public Class Options_Flood : Inherits OptionParent
+    '    Public floodFlag As FloodFillFlags = 4 Or FloodFillFlags.FixedRange
+    '    Public stepSize As Integer = 30
+    '    Public minPixels As Integer = 30
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Min Pixels", 1, 2000, 30)
+    '            sliders.setupTrackBar("Step Size", 1, task.cols / 2, stepSize)
+    '        End If
+    '        If FindFrm(traceName + " CheckBoxes") Is Nothing Then
+    '            check.Setup(traceName)
+    '            check.addCheckBox("Use floating range")
+    '            check.addCheckBox("Use connectivity 8 (unchecked in connectivity 4)")
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static floatingCheck = FindCheckBox("Use floating range")
+    '        Static connectCheck = FindCheckBox("Use connectivity 8 (unchecked in connectivity 4)")
+    '        Static stepSlider = OptionParent.FindSlider("Step Size")
+    '        Static minSlider = OptionParent.FindSlider("Min Pixels")
 
-            stepSize = stepSlider.Value
-            floodFlag = If(connectCheck.checked, 8, 4) Or If(floatingCheck.checked, FloodFillFlags.FixedRange, 0)
-            minPixels = minSlider.value
-        End Sub
-    End Class
-
-
+    '        stepSize = stepSlider.Value
+    '        floodFlag = If(connectCheck.checked, 8, 4) Or If(floatingCheck.checked, FloodFillFlags.FixedRange, 0)
+    '        minPixels = minSlider.value
+    '    End Sub
+    'End Class
 
 
 
 
-    Public Class Options_ShapeDetect : Inherits OptionParent
-        Public fileName As String = ""
-        Public Sub New()
-            If FindFrm(traceName + " Radio Buttons") Is Nothing Then
-                radio.Setup(traceName)
-                radio.addRadio("coins.jpg")
-                radio.addRadio("demo.jpg")
-                radio.addRadio("demo1.jpg")
-                radio.addRadio("demo2.jpg")
-                radio.check(0).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Static frm = FindFrm(traceName + " Radio Buttons")
-            fileName = findRadioText(frm.check)
-        End Sub
-    End Class
+    'Public Class Options_ShapeDetect : Inherits OptionParent
+    '    Public fileName As String = ""
+    '    Public Sub New()
+    '        If FindFrm(traceName + " Radio Buttons") Is Nothing Then
+    '            radio.Setup(traceName)
+    '            radio.addRadio("coins.jpg")
+    '            radio.addRadio("demo.jpg")
+    '            radio.addRadio("demo1.jpg")
+    '            radio.addRadio("demo2.jpg")
+    '            radio.check(0).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static frm = FindFrm(traceName + " Radio Buttons")
+    '        fileName = findRadioText(frm.check)
+    '    End Sub
+    'End Class
 
 
 
@@ -2313,94 +2218,86 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Wavelet : Inherits OptionParent
-        Public useHaar As Boolean = True
-        Public iterations As Integer = 3
-        Public Sub New()
-            If sliders.Setup(traceName) Then sliders.setupTrackBar("Wavelet Iterations", 1, 5, iterations)
+    'Public Class Options_Wavelet : Inherits OptionParent
+    '    Public useHaar As Boolean = True
+    '    Public iterations As Integer = 3
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then sliders.setupTrackBar("Wavelet Iterations", 1, 5, iterations)
 
-            If FindFrm(traceName + " Radio Buttons") Is Nothing Then
-                radio.Setup(traceName)
-                radio.addRadio("Haar")
-                radio.addRadio("CDF")
-                radio.check(0).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Static iterSlider = OptionParent.FindSlider("Wavelet Iterations")
-            Static haarRadio = findRadio("Haar")
-            useHaar = haarRadio.checked
-            iterations = iterSlider.value
-        End Sub
-    End Class
-
-
+    '        If FindFrm(traceName + " Radio Buttons") Is Nothing Then
+    '            radio.Setup(traceName)
+    '            radio.addRadio("Haar")
+    '            radio.addRadio("CDF")
+    '            radio.check(0).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static iterSlider = OptionParent.FindSlider("Wavelet Iterations")
+    '        Static haarRadio = findRadio("Haar")
+    '        useHaar = haarRadio.checked
+    '        iterations = iterSlider.value
+    '    End Sub
+    'End Class
 
 
 
 
 
-
-
-    Public Class Options_SOM : Inherits OptionParent
-        Public iterations As Integer = 3000
-        Public learningRate As Double = 0.1
-        Public radius As Integer = 15
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Iterations (000's)", 1, 10, iterations / 1000)
-                sliders.setupTrackBar("Initial Learning Rate %", 1, 100, learningRate * 100)
-                sliders.setupTrackBar("Radius in Pixels", 1, 100, radius)
-            End If
-        End Sub
-        Public Sub Run()
-            Static iterSlider = OptionParent.FindSlider("Iterations (000's)")
-            Static learnSlider = OptionParent.FindSlider("Initial Learning Rate %")
-            Static radiusSlider = OptionParent.FindSlider("Radius in Pixels")
-            iterations = iterSlider.value * 1000
-            learningRate = learnSlider.value / 100
-            radius = radiusSlider.value
-        End Sub
-    End Class
-
+    'Public Class Options_SOM : Inherits OptionParent
+    '    Public iterations As Integer = 3000
+    '    Public learningRate As Double = 0.1
+    '    Public radius As Integer = 15
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Iterations (000's)", 1, 10, iterations / 1000)
+    '            sliders.setupTrackBar("Initial Learning Rate %", 1, 100, learningRate * 100)
+    '            sliders.setupTrackBar("Radius in Pixels", 1, 100, radius)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static iterSlider = OptionParent.FindSlider("Iterations (000's)")
+    '        Static learnSlider = OptionParent.FindSlider("Initial Learning Rate %")
+    '        Static radiusSlider = OptionParent.FindSlider("Radius in Pixels")
+    '        iterations = iterSlider.value * 1000
+    '        learningRate = learnSlider.value / 100
+    '        radius = radiusSlider.value
+    '    End Sub
+    'End Class
 
 
 
 
 
+    'Public Class Options_SURF : Inherits OptionParent
+    '    Public hessianThreshold As Integer = 2000
+    '    Public useBFMatcher As Boolean = True
+    '    Public verticalRange As Integer = 1
+    '    Public pointCount As Integer = 200
+    '    Public Sub New()
+    '        If radio.Setup(traceName) Then
+    '            radio.addRadio("Use BF Matcher")
+    '            radio.addRadio("Use Flann Matcher")
+    '            radio.check(0).Checked = True
+    '        End If
 
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Hessian threshold", 1, 5000, hessianThreshold)
+    '            sliders.setupTrackBar("Surf Vertical Range to Search", 0, 50, verticalRange)
+    '            sliders.setupTrackBar("Points to Match", 1, 1000, pointCount)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static thresholdSlider = OptionParent.FindSlider("Hessian threshold")
+    '        Static BFRadio = findRadio("Use BF Matcher")
+    '        Static rangeSlider = OptionParent.FindSlider("Surf Vertical Range to Search")
+    '        Static countSlider = OptionParent.FindSlider("Points to Match")
 
-
-    Public Class Options_SURF : Inherits OptionParent
-        Public hessianThreshold As Integer = 2000
-        Public useBFMatcher As Boolean = True
-        Public verticalRange As Integer = 1
-        Public pointCount As Integer = 200
-        Public Sub New()
-            If radio.Setup(traceName) Then
-                radio.addRadio("Use BF Matcher")
-                radio.addRadio("Use Flann Matcher")
-                radio.check(0).Checked = True
-            End If
-
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Hessian threshold", 1, 5000, hessianThreshold)
-                sliders.setupTrackBar("Surf Vertical Range to Search", 0, 50, verticalRange)
-                sliders.setupTrackBar("Points to Match", 1, 1000, pointCount)
-            End If
-        End Sub
-        Public Sub Run()
-            Static thresholdSlider = OptionParent.FindSlider("Hessian threshold")
-            Static BFRadio = findRadio("Use BF Matcher")
-            Static rangeSlider = OptionParent.FindSlider("Surf Vertical Range to Search")
-            Static countSlider = OptionParent.FindSlider("Points to Match")
-
-            useBFMatcher = BFRadio.checked
-            hessianThreshold = thresholdSlider.value
-            verticalRange = rangeSlider.value
-            pointCount = countSlider.value
-        End Sub
-    End Class
+    '        useBFMatcher = BFRadio.checked
+    '        hessianThreshold = thresholdSlider.value
+    '        verticalRange = rangeSlider.value
+    '        pointCount = countSlider.value
+    '    End Sub
+    'End Class
 
 
 
@@ -2409,32 +2306,32 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Sift : Inherits OptionParent
-        Public useBFMatcher As Boolean = False
-        Public pointCount As Integer = 200
-        Public stepSize As Integer = 10
-        Public Sub New()
-            If radio.Setup(traceName) Then
-                radio.addRadio("Use BF Matcher")
-                radio.addRadio("Use Flann Matcher")
-                radio.check(0).Checked = True
-            End If
+    'Public Class Options_Sift : Inherits OptionParent
+    '    Public useBFMatcher As Boolean = False
+    '    Public pointCount As Integer = 200
+    '    Public stepSize As Integer = 10
+    '    Public Sub New()
+    '        If radio.Setup(traceName) Then
+    '            radio.addRadio("Use BF Matcher")
+    '            radio.addRadio("Use Flann Matcher")
+    '            radio.check(0).Checked = True
+    '        End If
 
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Points to Match", 1, 1000, pointCount)
-                sliders.setupTrackBar("Sift StepSize", 1, 50, stepSize)
-            End If
-        End Sub
-        Public Sub Run()
-            Static bfRadio = findRadio("Use BF Matcher")
-            Static countSlider = OptionParent.FindSlider("Points to Match")
-            Static stepSlider = OptionParent.FindSlider("Sift StepSize")
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Points to Match", 1, 1000, pointCount)
+    '            sliders.setupTrackBar("Sift StepSize", 1, 50, stepSize)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static bfRadio = findRadio("Use BF Matcher")
+    '        Static countSlider = OptionParent.FindSlider("Points to Match")
+    '        Static stepSlider = OptionParent.FindSlider("Sift StepSize")
 
-            useBFMatcher = bfRadio.checked
-            pointCount = countSlider.value
-            stepSize = stepSlider.value
-        End Sub
-    End Class
+    '        useBFMatcher = bfRadio.checked
+    '        pointCount = countSlider.value
+    '        stepSize = stepSlider.value
+    '    End Sub
+    'End Class
 
 
 
@@ -2806,20 +2703,20 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Denoise : Inherits OptionParent
-        Public removeSinglePixels As Boolean = True
-        Public Sub New()
-            If FindFrm(traceName + " CheckBox Options") Is Nothing Then
-                check.Setup(traceName)
-                check.addCheckBox("Remove single pixels")
-                check.Box(0).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Static singleCheck = FindCheckBox("Remove single pixels")
-            removeSinglePixels = singleCheck.checked
-        End Sub
-    End Class
+    'Public Class Options_Denoise : Inherits OptionParent
+    '    Public removeSinglePixels As Boolean = True
+    '    Public Sub New()
+    '        If FindFrm(traceName + " CheckBox Options") Is Nothing Then
+    '            check.Setup(traceName)
+    '            check.addCheckBox("Remove single pixels")
+    '            check.Box(0).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static singleCheck = FindCheckBox("Remove single pixels")
+    '        removeSinglePixels = singleCheck.checked
+    '    End Sub
+    'End Class
 
 
 
@@ -2944,82 +2841,82 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Complexity : Inherits OptionParent
-        Public filename As FileInfo
-        Public filenames As List(Of String)
-        Public plotColor As New Scalar(255, 255, 0)
-        Public Sub New()
-            Dim fnames = Directory.GetFiles(task.homeDir + "Complexity")
-            filenames = fnames.ToList
-            Dim latestFile = Directory.GetFiles(task.homeDir + "Complexity").OrderByDescending(
-                            Function(f) New FileInfo(f).LastWriteTime).First()
-            If FindFrm(traceName + " Radio Buttons") Is Nothing Then
-                radio.Setup(traceName)
+    'Public Class Options_Complexity : Inherits OptionParent
+    '    Public filename As FileInfo
+    '    Public filenames As List(Of String)
+    '    Public plotColor As New Scalar(255, 255, 0)
+    '    Public Sub New()
+    '        Dim fnames = Directory.GetFiles(task.homeDir + "Complexity")
+    '        filenames = fnames.ToList
+    '        Dim latestFile = Directory.GetFiles(task.homeDir + "Complexity").OrderByDescending(
+    '                        Function(f) New FileInfo(f).LastWriteTime).First()
+    '        If FindFrm(traceName + " Radio Buttons") Is Nothing Then
+    '            radio.Setup(traceName)
 
-                Dim saveIndex As Integer = 0
-                For i = 0 To filenames.Count - 1
-                    Dim filename = New FileInfo(filenames(i))
-                    If filename.FullName = latestFile Then saveIndex = i
-                    radio.addRadio(filename.Name)
-                Next
-                radio.check(saveIndex).Checked = True
-            End If
-        End Sub
-        Public Function setPlotColor() As Scalar
-            Static frm = FindFrm(traceName + " Radio Buttons")
-            Dim index As Integer
-            For index = 0 To filenames.Count - 1
-                If filename.FullName = filenames(index) Then Exit For
-            Next
-            plotColor = Choose(index Mod 4 + 1, Scalar.White, Scalar.Red, Scalar.Green, Scalar.Yellow)
-            Return plotColor
-        End Function
-        Public Sub Run()
-            Static frm = FindFrm(traceName + " Radio Buttons")
-            For i = 0 To frm.check.count - 1
-                If frm.check(i).checked Then
-                    filename = New FileInfo(task.homeDir + "Complexity/" + frm.check(i).text)
-                    plotColor = Choose((i + 1) Mod 4, Scalar.White, Scalar.Red, Scalar.Green, Scalar.Yellow)
-                    Exit For
-                End If
-            Next
-            If task.firstPass Then
-                frm.Left = task.gOptions.Width / 2
-                frm.top = task.gOptions.Height / 2
-            End If
-        End Sub
-    End Class
-
-
+    '            Dim saveIndex As Integer = 0
+    '            For i = 0 To filenames.Count - 1
+    '                Dim filename = New FileInfo(filenames(i))
+    '                If filename.FullName = latestFile Then saveIndex = i
+    '                radio.addRadio(filename.Name)
+    '            Next
+    '            radio.check(saveIndex).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Function setPlotColor() As Scalar
+    '        Static frm = FindFrm(traceName + " Radio Buttons")
+    '        Dim index As Integer
+    '        For index = 0 To filenames.Count - 1
+    '            If filename.FullName = filenames(index) Then Exit For
+    '        Next
+    '        plotColor = Choose(index Mod 4 + 1, Scalar.White, Scalar.Red, Scalar.Green, Scalar.Yellow)
+    '        Return plotColor
+    '    End Function
+    '    Public Sub Run()
+    '        Static frm = FindFrm(traceName + " Radio Buttons")
+    '        For i = 0 To frm.check.count - 1
+    '            If frm.check(i).checked Then
+    '                filename = New FileInfo(task.homeDir + "Complexity/" + frm.check(i).text)
+    '                plotColor = Choose((i + 1) Mod 4, Scalar.White, Scalar.Red, Scalar.Green, Scalar.Yellow)
+    '                Exit For
+    '            End If
+    '        Next
+    '        If task.firstPass Then
+    '            frm.Left = task.gOptions.Width / 2
+    '            frm.top = task.gOptions.Height / 2
+    '        End If
+    '    End Sub
+    'End Class
 
 
 
 
-    Public Class Options_BGSubtractSynthetic : Inherits OptionParent
-        Public amplitude As Double = 200
-        Public magnitude As Double = 20
-        Public waveSpeed As Double = 20
-        Public objectSpeed As Double = 15
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Synthetic Amplitude x100", 1, 400, amplitude)
-                sliders.setupTrackBar("Synthetic Magnitude", 1, 40, magnitude)
-                sliders.setupTrackBar("Synthetic Wavespeed x100", 1, 400, waveSpeed)
-                sliders.setupTrackBar("Synthetic ObjectSpeed", 1, 20, objectSpeed)
-            End If
-        End Sub
-        Public Sub Run()
-            Static amplitudeSlider = OptionParent.FindSlider("Synthetic Amplitude x100")
-            Static MagSlider = OptionParent.FindSlider("Synthetic Magnitude")
-            Static speedSlider = OptionParent.FindSlider("Synthetic Wavespeed x100")
-            Static objectSlider = OptionParent.FindSlider("Synthetic ObjectSpeed")
 
-            amplitude = amplitudeSlider.Value
-            magnitude = MagSlider.Value
-            waveSpeed = speedSlider.Value
-            objectSpeed = objectSlider.Value
-        End Sub
-    End Class
+
+    'Public Class Options_BGSubtractSynthetic : Inherits OptionParent
+    '    Public amplitude As Double = 200
+    '    Public magnitude As Double = 20
+    '    Public waveSpeed As Double = 20
+    '    Public objectSpeed As Double = 15
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Synthetic Amplitude x100", 1, 400, amplitude)
+    '            sliders.setupTrackBar("Synthetic Magnitude", 1, 40, magnitude)
+    '            sliders.setupTrackBar("Synthetic Wavespeed x100", 1, 400, waveSpeed)
+    '            sliders.setupTrackBar("Synthetic ObjectSpeed", 1, 20, objectSpeed)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static amplitudeSlider = OptionParent.FindSlider("Synthetic Amplitude x100")
+    '        Static MagSlider = OptionParent.FindSlider("Synthetic Magnitude")
+    '        Static speedSlider = OptionParent.FindSlider("Synthetic Wavespeed x100")
+    '        Static objectSlider = OptionParent.FindSlider("Synthetic ObjectSpeed")
+
+    '        amplitude = amplitudeSlider.Value
+    '        magnitude = MagSlider.Value
+    '        waveSpeed = speedSlider.Value
+    '        objectSpeed = objectSlider.Value
+    '    End Sub
+    'End Class
 
 
 
@@ -3066,44 +2963,44 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Classifier : Inherits OptionParent
-        Public methodIndex As Integer = 0
-        Public methodName As String = "Normal Bayes (NBC)"
-        Public sampleCount As Integer = 200
-        Public Sub New()
-            If sliders.Setup(traceName) Then sliders.setupTrackBar("Random Samples", 10, task.cols * task.rows, sampleCount)
+    'Public Class Options_Classifier : Inherits OptionParent
+    '    Public methodIndex As Integer = 0
+    '    Public methodName As String = "Normal Bayes (NBC)"
+    '    Public sampleCount As Integer = 200
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then sliders.setupTrackBar("Random Samples", 10, task.cols * task.rows, sampleCount)
 
-            If FindFrm(traceName + " Radio Buttons") Is Nothing Then
-                radio.Setup(traceName)
-                radio.addRadio("Normal Bayes (NBC)")
-                radio.addRadio("K Nearest Neighbor (KNN)")
-                radio.addRadio("Support Vector Machine (SVM)")
-                radio.addRadio("Decision Tree (DTree)")
-                radio.addRadio("Boosted Tree (BTree)")
-                radio.addRadio("Random Forest (RF)")
-                radio.addRadio("Artificial Neural Net (ANN)")
-                radio.addRadio("Expectation Maximization (EM)")
-                radio.check(0).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Static inputSlider = OptionParent.FindSlider("Random Samples")
-            Static frm = FindFrm(traceName + " Radio Buttons")
-            For i = 0 To frm.check.Count - 1
-                If frm.check(i).Checked Then
-                    methodIndex = i
-                    methodName = frm.check(i).Text
-                    Exit For
-                End If
-            Next
-            If task.firstPass Then
-                frm.Left = task.gOptions.Width / 2
-                frm.top = task.gOptions.Height / 2
-            End If
+    '        If FindFrm(traceName + " Radio Buttons") Is Nothing Then
+    '            radio.Setup(traceName)
+    '            radio.addRadio("Normal Bayes (NBC)")
+    '            radio.addRadio("K Nearest Neighbor (KNN)")
+    '            radio.addRadio("Support Vector Machine (SVM)")
+    '            radio.addRadio("Decision Tree (DTree)")
+    '            radio.addRadio("Boosted Tree (BTree)")
+    '            radio.addRadio("Random Forest (RF)")
+    '            radio.addRadio("Artificial Neural Net (ANN)")
+    '            radio.addRadio("Expectation Maximization (EM)")
+    '            radio.check(0).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static inputSlider = OptionParent.FindSlider("Random Samples")
+    '        Static frm = FindFrm(traceName + " Radio Buttons")
+    '        For i = 0 To frm.check.Count - 1
+    '            If frm.check(i).Checked Then
+    '                methodIndex = i
+    '                methodName = frm.check(i).Text
+    '                Exit For
+    '            End If
+    '        Next
+    '        If task.firstPass Then
+    '            frm.Left = task.gOptions.Width / 2
+    '            frm.top = task.gOptions.Height / 2
+    '        End If
 
-            sampleCount = inputSlider.value
-        End Sub
-    End Class
+    '        sampleCount = inputSlider.value
+    '    End Sub
+    'End Class
 
 
 
@@ -3254,72 +3151,72 @@ Namespace VBClasses
 
 
 
-    Public Class Options_ThresholdAll : Inherits OptionParent
-        Public thresholdMethod As ThresholdTypes = ThresholdTypes.Binary
-        Public blockSize As Integer = 5
-        Public constantVal As Integer = 0
-        Public maxVal As Integer = 255
-        Public threshold As Integer = 100
-        Public gradient As New Gradient_Color
-        Public inputGray As Boolean = False
-        Public otsuOption As Boolean = False
-        Public adaptiveMethod As AdaptiveThresholdTypes = AdaptiveThresholdTypes.GaussianC
-        Dim options As New Options_Threshold_AdaptiveMin
-        Public dst2 As Mat
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Threshold value", 0, 255, threshold)
-                sliders.setupTrackBar("MaxVal setting", 0, 255, maxVal)
-                sliders.setupTrackBar("AdaptiveThreshold block size", 3, 21, blockSize)
-                sliders.setupTrackBar("Constant subtracted from mean Or weighted mean", -20, 20, 0)
-            End If
+    'Public Class Options_ThresholdAll : Inherits OptionParent
+    '    Public thresholdMethod As ThresholdTypes = ThresholdTypes.Binary
+    '    Public blockSize As Integer = 5
+    '    Public constantVal As Integer = 0
+    '    Public maxVal As Integer = 255
+    '    Public threshold As Integer = 100
+    '    Public gradient As New Gradient_Color
+    '    Public inputGray As Boolean = False
+    '    Public otsuOption As Boolean = False
+    '    Public adaptiveMethod As AdaptiveThresholdTypes = AdaptiveThresholdTypes.GaussianC
+    '    Dim options As New Options_Threshold_AdaptiveMin
+    '    Public dst2 As Mat
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Threshold value", 0, 255, threshold)
+    '            sliders.setupTrackBar("MaxVal setting", 0, 255, maxVal)
+    '            sliders.setupTrackBar("AdaptiveThreshold block size", 3, 21, blockSize)
+    '            sliders.setupTrackBar("Constant subtracted from mean Or weighted mean", -20, 20, 0)
+    '        End If
 
-            If FindFrm(traceName + " CheckBoxes") Is Nothing Then
-                check.Setup(traceName)
-                check.addCheckBox("GrayScale Input")
-                check.addCheckBox("Add OTSU Option - a 50/50 split")
-            End If
+    '        If FindFrm(traceName + " CheckBoxes") Is Nothing Then
+    '            check.Setup(traceName)
+    '            check.addCheckBox("GrayScale Input")
+    '            check.addCheckBox("Add OTSU Option - a 50/50 split")
+    '        End If
 
-            If FindFrm(traceName + " Radio Buttons") Is Nothing Then
-                radio.Setup(traceName)
-                radio.addRadio("Binary")
-                radio.addRadio("Binary Inverse")
-                radio.addRadio("ToZero")
-                radio.addRadio("ToZero Inverse")
-                radio.addRadio("Trunc")
-                radio.check(4).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            If task.firstPass Then  ' special case!  Can't run it in constructor or measurements fail...
-                gradient.Run(task.color.Clone)
-                dst2 = gradient.dst2
-            End If
+    '        If FindFrm(traceName + " Radio Buttons") Is Nothing Then
+    '            radio.Setup(traceName)
+    '            radio.addRadio("Binary")
+    '            radio.addRadio("Binary Inverse")
+    '            radio.addRadio("ToZero")
+    '            radio.addRadio("ToZero Inverse")
+    '            radio.addRadio("Trunc")
+    '            radio.check(4).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        If task.firstPass Then  ' special case!  Can't run it in constructor or measurements fail...
+    '            gradient.Run(task.color.Clone)
+    '            dst2 = gradient.dst2
+    '        End If
 
-            Dim radioChoices = {ThresholdTypes.Binary, ThresholdTypes.BinaryInv, ThresholdTypes.Tozero,
-                            ThresholdTypes.TozeroInv, ThresholdTypes.Triangle, ThresholdTypes.Trunc}
-            options.Run()
-            adaptiveMethod = options.adaptiveMethod
+    '        Dim radioChoices = {ThresholdTypes.Binary, ThresholdTypes.BinaryInv, ThresholdTypes.Tozero,
+    '                        ThresholdTypes.TozeroInv, ThresholdTypes.Triangle, ThresholdTypes.Trunc}
+    '        options.Run()
+    '        adaptiveMethod = options.adaptiveMethod
 
-            Static frm = FindFrm(traceName + " Radio Buttons")
-            thresholdMethod = radioChoices(findRadioIndex(frm.check))
+    '        Static frm = FindFrm(traceName + " Radio Buttons")
+    '        thresholdMethod = radioChoices(findRadioIndex(frm.check))
 
-            Static inputGrayCheck = FindCheckBox("GrayScale Input")
-            Static otsuCheck = FindCheckBox("Add OTSU Option - a 50/50 split")
+    '        Static inputGrayCheck = FindCheckBox("GrayScale Input")
+    '        Static otsuCheck = FindCheckBox("Add OTSU Option - a 50/50 split")
 
-            Static threshSlider = OptionParent.FindSlider("Threshold value")
-            Static maxSlider = OptionParent.FindSlider("MaxVal setting")
-            Static constantSlider = OptionParent.FindSlider("Constant subtracted from mean Or weighted mean")
-            Static blockSlider = OptionParent.FindSlider("AdaptiveThreshold block size")
+    '        Static threshSlider = OptionParent.FindSlider("Threshold value")
+    '        Static maxSlider = OptionParent.FindSlider("MaxVal setting")
+    '        Static constantSlider = OptionParent.FindSlider("Constant subtracted from mean Or weighted mean")
+    '        Static blockSlider = OptionParent.FindSlider("AdaptiveThreshold block size")
 
-            inputGray = inputGrayCheck.checked
-            otsuOption = otsuCheck.checked
-            threshold = threshSlider.Value
-            maxVal = maxSlider.Value
-            blockSize = blockSlider.Value Or 1
-            constantVal = constantSlider.value
-        End Sub
-    End Class
+    '        inputGray = inputGrayCheck.checked
+    '        otsuOption = otsuCheck.checked
+    '        threshold = threshSlider.Value
+    '        maxVal = maxSlider.Value
+    '        blockSize = blockSlider.Value Or 1
+    '        constantVal = constantSlider.value
+    '    End Sub
+    'End Class
 
 
 
@@ -3417,71 +3314,71 @@ Namespace VBClasses
 
 
 
-    Public Class Options_FitEllipse : Inherits OptionParent
-        Public fitType As Integer = 0
-        Public threshold As Integer = 70
-        Public Sub New()
-            If sliders.Setup(traceName) Then sliders.setupTrackBar("FitEllipse threshold", 0, 255, threshold)
+    'Public Class Options_FitEllipse : Inherits OptionParent
+    '    Public fitType As Integer = 0
+    '    Public threshold As Integer = 70
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then sliders.setupTrackBar("FitEllipse threshold", 0, 255, threshold)
 
-            If FindFrm(traceName + " Radio Buttons") Is Nothing Then
-                radio.Setup(traceName)
-                radio.addRadio("fitEllipseQ")
-                radio.addRadio("fitEllipseAMS")
-                radio.addRadio("fitEllipseDirect")
-                radio.check(fitType).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Static thresholdSlider = OptionParent.FindSlider("FitEllipse threshold")
-            Static qRadio = findRadio("fitEllipseQ")
-            Static amsRadio = findRadio("fitEllipseAMS")
-            Static directRadio = findRadio("fitEllipseDirect")
-            fitType = 0
-            If amsRadio.checked Then fitType = 1
-            If directRadio.checked Then fitType = 2
+    '        If FindFrm(traceName + " Radio Buttons") Is Nothing Then
+    '            radio.Setup(traceName)
+    '            radio.addRadio("fitEllipseQ")
+    '            radio.addRadio("fitEllipseAMS")
+    '            radio.addRadio("fitEllipseDirect")
+    '            radio.check(fitType).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static thresholdSlider = OptionParent.FindSlider("FitEllipse threshold")
+    '        Static qRadio = findRadio("fitEllipseQ")
+    '        Static amsRadio = findRadio("fitEllipseAMS")
+    '        Static directRadio = findRadio("fitEllipseDirect")
+    '        fitType = 0
+    '        If amsRadio.checked Then fitType = 1
+    '        If directRadio.checked Then fitType = 2
 
-            threshold = thresholdSlider.value
-        End Sub
-    End Class
-
-
-
-
-
-
-
-    Public Class Options_TopX : Inherits OptionParent
-        Public topX As Integer = 10
-        Public Sub New()
-            If sliders.Setup(traceName) Then sliders.setupTrackBar("Show the top X cells", 1, 255, topX)
-        End Sub
-        Public Sub Run()
-            Static topXSlider = OptionParent.FindSlider("Show the top X cells")
-            topX = topXSlider.value
-        End Sub
-    End Class
+    '        threshold = thresholdSlider.value
+    '    End Sub
+    'End Class
 
 
 
 
 
 
-    Public Class Options_EdgeOverlay : Inherits OptionParent
-        Public xDisp As Integer = 7
-        Public yDisp As Integer = 11
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Displacement in the X direction (in pixels)", 0, 100, xDisp)
-                sliders.setupTrackBar("Displacement in the Y direction (in pixels)", 0, 100, yDisp)
-            End If
-        End Sub
-        Public Sub Run()
-            Static xSlider = OptionParent.FindSlider("Displacement in the X direction (in pixels)")
-            Static ySlider = OptionParent.FindSlider("Displacement in the Y direction (in pixels)")
-            xDisp = xSlider.Value
-            yDisp = ySlider.Value
-        End Sub
-    End Class
+
+    'Public Class Options_TopX : Inherits OptionParent
+    '    Public topX As Integer = 10
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then sliders.setupTrackBar("Show the top X cells", 1, 255, topX)
+    '    End Sub
+    '    Public Sub Run()
+    '        Static topXSlider = OptionParent.FindSlider("Show the top X cells")
+    '        topX = topXSlider.value
+    '    End Sub
+    'End Class
+
+
+
+
+
+
+    'Public Class Options_EdgeOverlay : Inherits OptionParent
+    '    Public xDisp As Integer = 7
+    '    Public yDisp As Integer = 11
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Displacement in the X direction (in pixels)", 0, 100, xDisp)
+    '            sliders.setupTrackBar("Displacement in the Y direction (in pixels)", 0, 100, yDisp)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static xSlider = OptionParent.FindSlider("Displacement in the X direction (in pixels)")
+    '        Static ySlider = OptionParent.FindSlider("Displacement in the Y direction (in pixels)")
+    '        xDisp = xSlider.Value
+    '        yDisp = ySlider.Value
+    '    End Sub
+    'End Class
 
 
 
@@ -3538,82 +3435,82 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Bin3WayRedCloud : Inherits OptionParent
-        Public startRegion As Integer = 0
-        Public endRegion As Integer = 0
-        Public Sub New()
-            If FindFrm(traceName + " Radio Buttons") Is Nothing Then
-                radio.Setup(traceName)
-                radio.addRadio("Review All Regions")
-                radio.addRadio("Review Darkest and Lightest")
-                radio.addRadio("Review Darkest Regions")
-                radio.addRadio("Review Lightest Regions")
-                radio.addRadio("Review 'Other' Regions")
-                radio.check(1).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Static frm = FindFrm(traceName + " Radio Buttons")
-            Select Case findRadioIndex(frm.check)
-                Case 0
-                    startRegion = 0
-                    endRegion = 2
-                Case 1
-                    startRegion = 0
-                    endRegion = 1
-                Case 2
-                    startRegion = 0
-                    endRegion = 0
-                Case 3
-                    startRegion = 1
-                    endRegion = 1
-                Case 4
-                    startRegion = 2
-                    endRegion = 2
-            End Select
-        End Sub
-    End Class
+    'Public Class Options_Bin3WayRedCloud : Inherits OptionParent
+    '    Public startRegion As Integer = 0
+    '    Public endRegion As Integer = 0
+    '    Public Sub New()
+    '        If FindFrm(traceName + " Radio Buttons") Is Nothing Then
+    '            radio.Setup(traceName)
+    '            radio.addRadio("Review All Regions")
+    '            radio.addRadio("Review Darkest and Lightest")
+    '            radio.addRadio("Review Darkest Regions")
+    '            radio.addRadio("Review Lightest Regions")
+    '            radio.addRadio("Review 'Other' Regions")
+    '            radio.check(1).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static frm = FindFrm(traceName + " Radio Buttons")
+    '        Select Case findRadioIndex(frm.check)
+    '            Case 0
+    '                startRegion = 0
+    '                endRegion = 2
+    '            Case 1
+    '                startRegion = 0
+    '                endRegion = 1
+    '            Case 2
+    '                startRegion = 0
+    '                endRegion = 0
+    '            Case 3
+    '                startRegion = 1
+    '                endRegion = 1
+    '            Case 4
+    '                startRegion = 2
+    '                endRegion = 2
+    '        End Select
+    '    End Sub
+    'End Class
 
 
 
 
 
 
-    Public Class Options_Bin2WayRedCloud : Inherits OptionParent
-        Public startRegion As Integer = 0
-        Public endRegion As Integer = 0
-        Public Sub New()
-            If FindFrm(traceName + " Radio Buttons") Is Nothing Then
-                radio.Setup(traceName)
-                radio.addRadio("Review All Regions")
-                radio.addRadio("Review Darkest Regions")
-                radio.addRadio("Review Darker Regions")
-                radio.addRadio("Review Lighter Regions")
-                radio.addRadio("Review Lightest Regions")
-                radio.check(0).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Static frm = FindFrm(traceName + " Radio Buttons")
-            Select Case findRadioIndex(frm.check)
-                Case 0
-                    startRegion = 0
-                    endRegion = 3
-                Case 1
-                    startRegion = 0
-                    endRegion = 0
-                Case 2
-                    startRegion = 1
-                    endRegion = 1
-                Case 3
-                    startRegion = 2
-                    endRegion = 2
-                Case 4
-                    startRegion = 3
-                    endRegion = 3
-            End Select
-        End Sub
-    End Class
+    'Public Class Options_Bin2WayRedCloud : Inherits OptionParent
+    '    Public startRegion As Integer = 0
+    '    Public endRegion As Integer = 0
+    '    Public Sub New()
+    '        If FindFrm(traceName + " Radio Buttons") Is Nothing Then
+    '            radio.Setup(traceName)
+    '            radio.addRadio("Review All Regions")
+    '            radio.addRadio("Review Darkest Regions")
+    '            radio.addRadio("Review Darker Regions")
+    '            radio.addRadio("Review Lighter Regions")
+    '            radio.addRadio("Review Lightest Regions")
+    '            radio.check(0).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static frm = FindFrm(traceName + " Radio Buttons")
+    '        Select Case findRadioIndex(frm.check)
+    '            Case 0
+    '                startRegion = 0
+    '                endRegion = 3
+    '            Case 1
+    '                startRegion = 0
+    '                endRegion = 0
+    '            Case 2
+    '                startRegion = 1
+    '                endRegion = 1
+    '            Case 3
+    '                startRegion = 2
+    '                endRegion = 2
+    '            Case 4
+    '                startRegion = 3
+    '                endRegion = 3
+    '        End Select
+    '    End Sub
+    'End Class
 
 
 
@@ -3643,23 +3540,23 @@ Namespace VBClasses
 
 
 
-    Public Class Options_OpenGL_Duster : Inherits OptionParent
-        Public useClusterColors As Boolean = False
-        Public useTaskPointCloud As Boolean = False
-        Public Sub New()
-            If FindFrm(traceName + " CheckBox Options") Is Nothing Then
-                check.Setup(traceName)
-                check.addCheckBox("Display cluster colors")
-                check.addCheckBox("Use task.pointCloud")
-            End If
-        End Sub
-        Public Sub Run()
-            Static colorCheck = FindCheckBox("Display cluster colors")
-            Static cloudCheck = FindCheckBox("Use task.pointCloud")
-            useClusterColors = colorCheck.checked
-            useTaskPointCloud = cloudCheck.checked
-        End Sub
-    End Class
+    'Public Class Options_OpenGL_Duster : Inherits OptionParent
+    '    Public useClusterColors As Boolean = False
+    '    Public useTaskPointCloud As Boolean = False
+    '    Public Sub New()
+    '        If FindFrm(traceName + " CheckBox Options") Is Nothing Then
+    '            check.Setup(traceName)
+    '            check.addCheckBox("Display cluster colors")
+    '            check.addCheckBox("Use task.pointCloud")
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static colorCheck = FindCheckBox("Display cluster colors")
+    '        Static cloudCheck = FindCheckBox("Use task.pointCloud")
+    '        useClusterColors = colorCheck.checked
+    '        useTaskPointCloud = cloudCheck.checked
+    '    End Sub
+    'End Class
 
 
 
@@ -3692,43 +3589,43 @@ Namespace VBClasses
 
 
 
-    Public Class Options_MotionDetect : Inherits OptionParent
-        Public threadData As New Vec3i(0, 0, 0)
-        Public CCthreshold As Double = 0
-        Public pad As Integer = 0
-        Public stdevThreshold As Integer = 0
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Correlation Threshold", 0, 1000, 980)
-                sliders.setupTrackBar("Stdev threshold for using correlation", 0, 100, 15)
-                sliders.setupTrackBar("Pad size in pixels for the search area", 0, 100, 20)
-            End If
-            If radio.Setup(traceName) Then
-                For i = 0 To 7 - 1
-                    radio.addRadio(CStr(2 ^ i) + " threads")
-                Next
-                radio.check(5).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Dim w = task.cols
-            Dim h = task.rows
-            Static radioChoices() As Vec3i = {New Vec3i(1, w, h), New Vec3i(2, w / 2, h), New Vec3i(4, w / 2, h / 2),
-                            New Vec3i(8, w / 4, h / 2), New Vec3i(16, w / 4, h / 4), New Vec3i(32, w / 8, h / 4),
-                            New Vec3i(32, w / 8, h / 8), New Vec3i(1, w, h), New Vec3i(2, w / 2, h), New Vec3i(4, w / 2, h / 2),
-                            New Vec3i(8, w / 4, h / 2), New Vec3i(16, w / 4, h / 4), New Vec3i(32, w / 8, h / 4),
-                            New Vec3i(32, w / 8, h / 8)}
+    'Public Class Options_MotionDetect : Inherits OptionParent
+    '    Public threadData As New Vec3i(0, 0, 0)
+    '    Public CCthreshold As Double = 0
+    '    Public pad As Integer = 0
+    '    Public stdevThreshold As Integer = 0
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Correlation Threshold", 0, 1000, 980)
+    '            sliders.setupTrackBar("Stdev threshold for using correlation", 0, 100, 15)
+    '            sliders.setupTrackBar("Pad size in pixels for the search area", 0, 100, 20)
+    '        End If
+    '        If radio.Setup(traceName) Then
+    '            For i = 0 To 7 - 1
+    '                radio.addRadio(CStr(2 ^ i) + " threads")
+    '            Next
+    '            radio.check(5).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Dim w = task.cols
+    '        Dim h = task.rows
+    '        Static radioChoices() As Vec3i = {New Vec3i(1, w, h), New Vec3i(2, w / 2, h), New Vec3i(4, w / 2, h / 2),
+    '                        New Vec3i(8, w / 4, h / 2), New Vec3i(16, w / 4, h / 4), New Vec3i(32, w / 8, h / 4),
+    '                        New Vec3i(32, w / 8, h / 8), New Vec3i(1, w, h), New Vec3i(2, w / 2, h), New Vec3i(4, w / 2, h / 2),
+    '                        New Vec3i(8, w / 4, h / 2), New Vec3i(16, w / 4, h / 4), New Vec3i(32, w / 8, h / 4),
+    '                        New Vec3i(32, w / 8, h / 8)}
 
-            Static correlationSlider = OptionParent.FindSlider("Correlation Threshold")
-            Static frm = FindFrm(traceName + " Radio Buttons")
-            Static padSlider = OptionParent.FindSlider("Pad size in pixels for the search area")
-            Static stdevSlider = OptionParent.FindSlider("Stdev threshold for using correlation")
-            CCthreshold = CSng(correlationSlider.Value / correlationSlider.Maximum)
-            threadData = radioChoices(findRadioIndex(frm.check))
-            pad = padSlider.Value
-            stdevThreshold = stdevSlider.Value
-        End Sub
-    End Class
+    '        Static correlationSlider = OptionParent.FindSlider("Correlation Threshold")
+    '        Static frm = FindFrm(traceName + " Radio Buttons")
+    '        Static padSlider = OptionParent.FindSlider("Pad size in pixels for the search area")
+    '        Static stdevSlider = OptionParent.FindSlider("Stdev threshold for using correlation")
+    '        CCthreshold = CSng(correlationSlider.Value / correlationSlider.Maximum)
+    '        threadData = radioChoices(findRadioIndex(frm.check))
+    '        pad = padSlider.Value
+    '        stdevThreshold = stdevSlider.Value
+    '    End Sub
+    'End Class
 
 
 
@@ -3878,31 +3775,31 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Harris : Inherits OptionParent
-        Public threshold As Double = 0.00001
-        Public neighborhood As Integer = 3
-        Public aperture As Integer = 21
-        Public harrisParm As Double = 1
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Harris Threshold", 1, 100, threshold * 10000)
-                sliders.setupTrackBar("Harris Neighborhood", 1, 41, neighborhood)
-                sliders.setupTrackBar("Harris aperture", 1, 31, aperture)
-                sliders.setupTrackBar("Harris Parameter", 1, 100, harrisParm)
-            End If
-        End Sub
-        Public Sub Run()
-            Static thresholdslider = OptionParent.FindSlider("Harris Threshold")
-            Static neighborSlider = OptionParent.FindSlider("Harris Neighborhood")
-            Static apertureSlider = OptionParent.FindSlider("Harris aperture")
-            Static parmSlider = OptionParent.FindSlider("Harris Parameter")
+    'Public Class Options_Harris : Inherits OptionParent
+    '    Public threshold As Double = 0.00001
+    '    Public neighborhood As Integer = 3
+    '    Public aperture As Integer = 21
+    '    Public harrisParm As Double = 1
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Harris Threshold", 1, 100, threshold * 10000)
+    '            sliders.setupTrackBar("Harris Neighborhood", 1, 41, neighborhood)
+    '            sliders.setupTrackBar("Harris aperture", 1, 31, aperture)
+    '            sliders.setupTrackBar("Harris Parameter", 1, 100, harrisParm)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static thresholdslider = OptionParent.FindSlider("Harris Threshold")
+    '        Static neighborSlider = OptionParent.FindSlider("Harris Neighborhood")
+    '        Static apertureSlider = OptionParent.FindSlider("Harris aperture")
+    '        Static parmSlider = OptionParent.FindSlider("Harris Parameter")
 
-            threshold = thresholdslider.Value / 10000
-            neighborhood = neighborSlider.Value Or 1
-            aperture = apertureSlider.Value Or 1
-            harrisParm = parmSlider.Value / 100
-        End Sub
-    End Class
+    '        threshold = thresholdslider.Value / 10000
+    '        neighborhood = neighborSlider.Value Or 1
+    '        aperture = apertureSlider.Value Or 1
+    '        harrisParm = parmSlider.Value / 100
+    '    End Sub
+    'End Class
 
 
 
@@ -3936,48 +3833,48 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Databases : Inherits OptionParent
-        Public linkAddress As String = ""
-        Dim downloadActive As Boolean = False
-        Dim downloadIndex As Integer = 0
-        Public Sub New()
-            If radio.Setup(traceName) Then
-                radio.addRadio("Download the 1.7 Gb 300 Faces In-The-Wild database")
-                radio.addRadio("Download TensorFlow MobileNet-SSD v1")
-                radio.addRadio("Download TensorFlow MobileNet-SSD v1 PPN")
-                radio.addRadio("Download TensorFlow MobileNet-SSD v2")
-                radio.addRadio("Download TensorFlow Inception-SSD v2")
-                radio.addRadio("Download TensorFlow MobileNet-SSD v3")
-                radio.addRadio("Download TensorFlow Faster-RCNN Inception v2")
-                radio.addRadio("Download TensorFlow Faster-RCNN ResNet-50")
-                radio.addRadio("Download TensorFlow Mask-RCNN Inception v2")
-                radio.addRadio("Download All")
-                radio.check(6).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Static downloadAllCheck = findRadio("Download All")
-            If downloadAllCheck.checked Then
-                If downloadActive = False Then
-                    downloadIndex += 1
-                    If downloadIndex >= radio.check.Count - 1 Then
-                        downloadIndex = 0
-                        radio.check(6).Checked = True
-                    End If
-                End If
-            End If
+    'Public Class Options_Databases : Inherits OptionParent
+    '    Public linkAddress As String = ""
+    '    Dim downloadActive As Boolean = False
+    '    Dim downloadIndex As Integer = 0
+    '    Public Sub New()
+    '        If radio.Setup(traceName) Then
+    '            radio.addRadio("Download the 1.7 Gb 300 Faces In-The-Wild database")
+    '            radio.addRadio("Download TensorFlow MobileNet-SSD v1")
+    '            radio.addRadio("Download TensorFlow MobileNet-SSD v1 PPN")
+    '            radio.addRadio("Download TensorFlow MobileNet-SSD v2")
+    '            radio.addRadio("Download TensorFlow Inception-SSD v2")
+    '            radio.addRadio("Download TensorFlow MobileNet-SSD v3")
+    '            radio.addRadio("Download TensorFlow Faster-RCNN Inception v2")
+    '            radio.addRadio("Download TensorFlow Faster-RCNN ResNet-50")
+    '            radio.addRadio("Download TensorFlow Mask-RCNN Inception v2")
+    '            radio.addRadio("Download All")
+    '            radio.check(6).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static downloadAllCheck = findRadio("Download All")
+    '        If downloadAllCheck.checked Then
+    '            If downloadActive = False Then
+    '                downloadIndex += 1
+    '                If downloadIndex >= radio.check.Count - 1 Then
+    '                    downloadIndex = 0
+    '                    radio.check(6).Checked = True
+    '                End If
+    '            End If
+    '        End If
 
-            If radio.check(0).Checked Then linkAddress = "http://dlib.net/files/data/ibug_300W_large_face_landmark_dataset.tar.gz"
-            If radio.check(1).Checked Then linkAddress = "http://download.tensorflow.org/models/object_detection/ssd_mobilenet_v1_coco_2017_11_17.tar.gz"
-            If radio.check(2).Checked Then linkAddress = "http://download.tensorflow.org/models/object_detection/ssd_mobilenet_v1_ppn_shared_box_predictor_300x300_coco14_sync_2018_07_03.tar.gz"
-            If radio.check(3).Checked Then linkAddress = "http://download.tensorflow.org/models/object_detection/ssd_mobilenet_v2_coco_2018_03_29.tar.gz"
-            If radio.check(4).Checked Then linkAddress = "http://download.tensorflow.org/models/object_detection/ssd_inception_v2_coco_2017_11_17.tar.gz"
-            If radio.check(5).Checked Then linkAddress = "http://download.tensorflow.org/models/object_detection/ssd_mobilenet_v3_large_coco_2020_01_14.tar.gz"
-            If radio.check(6).Checked Then linkAddress = "http://download.tensorflow.org/models/object_detection/faster_rcnn_inception_v2_coco_2018_01_28.tar.gz"
-            If radio.check(7).Checked Then linkAddress = "http://download.tensorflow.org/models/object_detection/faster_rcnn_resnet50_coco_2018_01_28.tar.gz"
-            If radio.check(8).Checked Then linkAddress = "http://download.tensorflow.org/models/object_detection/mask_rcnn_inception_v2_coco_2018_01_28.tar.gz"
-        End Sub
-    End Class
+    '        If radio.check(0).Checked Then linkAddress = "http://dlib.net/files/data/ibug_300W_large_face_landmark_dataset.tar.gz"
+    '        If radio.check(1).Checked Then linkAddress = "http://download.tensorflow.org/models/object_detection/ssd_mobilenet_v1_coco_2017_11_17.tar.gz"
+    '        If radio.check(2).Checked Then linkAddress = "http://download.tensorflow.org/models/object_detection/ssd_mobilenet_v1_ppn_shared_box_predictor_300x300_coco14_sync_2018_07_03.tar.gz"
+    '        If radio.check(3).Checked Then linkAddress = "http://download.tensorflow.org/models/object_detection/ssd_mobilenet_v2_coco_2018_03_29.tar.gz"
+    '        If radio.check(4).Checked Then linkAddress = "http://download.tensorflow.org/models/object_detection/ssd_inception_v2_coco_2017_11_17.tar.gz"
+    '        If radio.check(5).Checked Then linkAddress = "http://download.tensorflow.org/models/object_detection/ssd_mobilenet_v3_large_coco_2020_01_14.tar.gz"
+    '        If radio.check(6).Checked Then linkAddress = "http://download.tensorflow.org/models/object_detection/faster_rcnn_inception_v2_coco_2018_01_28.tar.gz"
+    '        If radio.check(7).Checked Then linkAddress = "http://download.tensorflow.org/models/object_detection/faster_rcnn_resnet50_coco_2018_01_28.tar.gz"
+    '        If radio.check(8).Checked Then linkAddress = "http://download.tensorflow.org/models/object_detection/mask_rcnn_inception_v2_coco_2018_01_28.tar.gz"
+    '    End Sub
+    'End Class
 
 
 
@@ -4111,22 +4008,22 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Kaze : Inherits OptionParent
-        Public pointsToMatch As Integer = 100
-        Public maxDistance As Integer = 100
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Max number of points to match", 1, 300, pointsToMatch)
-                sliders.setupTrackBar("When matching, max possible distance", 1, 200, maxDistance)
-            End If
-        End Sub
-        Public Sub Run()
-            Static maxSlider = OptionParent.FindSlider("Max number of points to match")
-            Static distSlider = OptionParent.FindSlider("When matching, max possible distance")
-            pointsToMatch = maxSlider.value
-            maxDistance = distSlider.value
-        End Sub
-    End Class
+    'Public Class Options_Kaze : Inherits OptionParent
+    '    Public pointsToMatch As Integer = 100
+    '    Public maxDistance As Integer = 100
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Max number of points to match", 1, 300, pointsToMatch)
+    '            sliders.setupTrackBar("When matching, max possible distance", 1, 200, maxDistance)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static maxSlider = OptionParent.FindSlider("Max number of points to match")
+    '        Static distSlider = OptionParent.FindSlider("When matching, max possible distance")
+    '        pointsToMatch = maxSlider.value
+    '        maxDistance = distSlider.value
+    '    End Sub
+    'End Class
 
 
 
@@ -4187,22 +4084,22 @@ Namespace VBClasses
 
 
 
-    Public Class Options_SLR : Inherits OptionParent
-        Public tolerance As Double = 0.3
-        Public halfLength As Integer = 10
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Approximate accuracy (tolerance) X100", 1, 1000, tolerance * 100)
-                sliders.setupTrackBar("Simple moving average window size", 1, 100, halfLength)
-            End If
-        End Sub
-        Public Sub Run()
-            Static toleranceSlider = OptionParent.FindSlider("Approximate accuracy (tolerance) X100")
-            Static movingAvgSlider = OptionParent.FindSlider("Simple moving average window size")
-            tolerance = toleranceSlider.Value / 100
-            halfLength = movingAvgSlider.Value
-        End Sub
-    End Class
+    'Public Class Options_SLR : Inherits OptionParent
+    '    Public tolerance As Double = 0.3
+    '    Public halfLength As Integer = 10
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Approximate accuracy (tolerance) X100", 1, 1000, tolerance * 100)
+    '            sliders.setupTrackBar("Simple moving average window size", 1, 100, halfLength)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static toleranceSlider = OptionParent.FindSlider("Approximate accuracy (tolerance) X100")
+    '        Static movingAvgSlider = OptionParent.FindSlider("Simple moving average window size")
+    '        tolerance = toleranceSlider.Value / 100
+    '        halfLength = movingAvgSlider.Value
+    '    End Sub
+    'End Class
 
 
 
@@ -4443,36 +4340,36 @@ Namespace VBClasses
 
 
 
-    Public Class Options_ShiTomasi : Inherits OptionParent
-        Public useShiTomasi As Boolean = True
-        Public threshold As Integer = 0
-        Public aperture As Integer = 3
-        Public blocksize As Integer = 3
+    'Public Class Options_ShiTomasi : Inherits OptionParent
+    '    Public useShiTomasi As Boolean = True
+    '    Public threshold As Integer = 0
+    '    Public aperture As Integer = 3
+    '    Public blocksize As Integer = 3
 
-        Public Sub New()
-            If FindFrm(traceName + " Radio Buttons") Is Nothing Then
-                radio.Setup(traceName)
-                radio.addRadio("Harris features")
-                radio.addRadio("Shi-Tomasi features")
-                radio.check(1).Checked = True
-            End If
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Corner normalize threshold", 0, 32, threshold)
-                sliders.setupTrackBar("Corner aperture size", 1, 21, aperture)
-                sliders.setupTrackBar("Corner block size", 1, 21, blocksize)
-            End If
-        End Sub
-        Public Sub Run()
-            Static typeRadio = findRadio("Shi-Tomasi features")
-            Static blockSlider = OptionParent.FindSlider("Corner block size")
-            Static apertureSlider = OptionParent.FindSlider("Corner aperture size")
-            Static thresholdSlider = OptionParent.FindSlider("Corner normalize threshold")
-            threshold = thresholdSlider.Value
-            useShiTomasi = typeRadio.checked
-            aperture = apertureSlider.value Or 1
-            blocksize = blockSlider.value Or 1
-        End Sub
-    End Class
+    '    Public Sub New()
+    '        If FindFrm(traceName + " Radio Buttons") Is Nothing Then
+    '            radio.Setup(traceName)
+    '            radio.addRadio("Harris features")
+    '            radio.addRadio("Shi-Tomasi features")
+    '            radio.check(1).Checked = True
+    '        End If
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Corner normalize threshold", 0, 32, threshold)
+    '            sliders.setupTrackBar("Corner aperture size", 1, 21, aperture)
+    '            sliders.setupTrackBar("Corner block size", 1, 21, blocksize)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static typeRadio = findRadio("Shi-Tomasi features")
+    '        Static blockSlider = OptionParent.FindSlider("Corner block size")
+    '        Static apertureSlider = OptionParent.FindSlider("Corner aperture size")
+    '        Static thresholdSlider = OptionParent.FindSlider("Corner normalize threshold")
+    '        threshold = thresholdSlider.Value
+    '        useShiTomasi = typeRadio.checked
+    '        aperture = apertureSlider.value Or 1
+    '        blocksize = blockSlider.value Or 1
+    '    End Sub
+    'End Class
 
 
 
@@ -4517,40 +4414,40 @@ Namespace VBClasses
 
 
 
-    Public Class Options_DepthHoles : Inherits OptionParent
-        Public borderDilation As Integer = 1
-        Public holeDilation As Integer = 0
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Amount of dilation of borderMask", 1, 10, borderDilation)
-                sliders.setupTrackBar("Amount of dilation of holeMask", 0, 10, holeDilation)
-            End If
-        End Sub
-        Public Sub Run()
-            Static borderSlider = OptionParent.FindSlider("Amount of dilation of borderMask")
-            Static holeSlider = OptionParent.FindSlider("Amount of dilation of holeMask")
-            borderDilation = borderSlider.value
-            holeDilation = holeSlider.value
-        End Sub
-    End Class
+    'Public Class Options_DepthHoles : Inherits OptionParent
+    '    Public borderDilation As Integer = 1
+    '    Public holeDilation As Integer = 0
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Amount of dilation of borderMask", 1, 10, borderDilation)
+    '            sliders.setupTrackBar("Amount of dilation of holeMask", 0, 10, holeDilation)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static borderSlider = OptionParent.FindSlider("Amount of dilation of borderMask")
+    '        Static holeSlider = OptionParent.FindSlider("Amount of dilation of holeMask")
+    '        borderDilation = borderSlider.value
+    '        holeDilation = holeSlider.value
+    '    End Sub
+    'End Class
 
 
 
 
 
 
-    Public Class Options_Uncertainty : Inherits OptionParent
-        Public uncertaintyThreshold As Integer = 100
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Uncertainty threshold", 1, 255, uncertaintyThreshold)
-            End If
-        End Sub
-        Public Sub Run()
-            Static thresholdSlider = OptionParent.FindSlider("Uncertainty threshold")
-            uncertaintyThreshold = thresholdSlider.value
-        End Sub
-    End Class
+    'Public Class Options_Uncertainty : Inherits OptionParent
+    '    Public uncertaintyThreshold As Integer = 100
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Uncertainty threshold", 1, 255, uncertaintyThreshold)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static thresholdSlider = OptionParent.FindSlider("Uncertainty threshold")
+    '        uncertaintyThreshold = thresholdSlider.value
+    '    End Sub
+    'End Class
 
 
 
@@ -4580,62 +4477,62 @@ Namespace VBClasses
 
 
 
-    Public Class Options_DNN : Inherits OptionParent
-        Public superResModelFileName As String = ""
-        Public shortModelName As String = ""
-        Public superResMultiplier As Integer = 0
-        Public ScaleFactor As Double = 78
-        Public scaleMax As Double = 255
-        Public meanValue As Double = 127
-        Public confidenceThreshold As Double = 0.8
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("DNN Scale Factor", 1, 10000, ScaleFactor)
-                sliders.setupTrackBar("DNN MeanVal", 1, scaleMax, meanValue)
-                sliders.setupTrackBar("DNN Confidence Threshold", 1, 100, confidenceThreshold * 100)
-            End If
-            If FindFrm(traceName + " Radio Buttons") Is Nothing Then
-                radio.Setup(traceName)
-                radio.addRadio("EDSR_x2.pb")
-                radio.addRadio("EDSR_x3.pb")
-                radio.addRadio("EDSR_x4.pb")
-                radio.addRadio("ESPCN_x2.pb")
-                radio.addRadio("ESPCN_x3.pb")
-                radio.addRadio("ESPCN_x4.pb")
-                radio.addRadio("FSRCNN_X2.pb")
-                radio.addRadio("FSRCNN_X3.pb")
-                radio.addRadio("FSRCNN_X4.pb")
-                radio.addRadio("LapSRN_x2.pb")
-                radio.addRadio("LapSRN_x4.pb")
-                radio.addRadio("LapSRN_x8.pb")
-                radio.check(8).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Static scaleSlider = OptionParent.FindSlider("DNN Scale Factor")
-            Static meanSlider = OptionParent.FindSlider("DNN MeanVal")
-            Static confidenceSlider = OptionParent.FindSlider("DNN Confidence Threshold")
-            confidenceThreshold = confidenceSlider.Value / 100
-            ScaleFactor = scaleSlider.value
-            scaleMax = scaleSlider.maximum
-            meanValue = meanSlider.value
+    'Public Class Options_DNN : Inherits OptionParent
+    '    Public superResModelFileName As String = ""
+    '    Public shortModelName As String = ""
+    '    Public superResMultiplier As Integer = 0
+    '    Public ScaleFactor As Double = 78
+    '    Public scaleMax As Double = 255
+    '    Public meanValue As Double = 127
+    '    Public confidenceThreshold As Double = 0.8
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("DNN Scale Factor", 1, 10000, ScaleFactor)
+    '            sliders.setupTrackBar("DNN MeanVal", 1, scaleMax, meanValue)
+    '            sliders.setupTrackBar("DNN Confidence Threshold", 1, 100, confidenceThreshold * 100)
+    '        End If
+    '        If FindFrm(traceName + " Radio Buttons") Is Nothing Then
+    '            radio.Setup(traceName)
+    '            radio.addRadio("EDSR_x2.pb")
+    '            radio.addRadio("EDSR_x3.pb")
+    '            radio.addRadio("EDSR_x4.pb")
+    '            radio.addRadio("ESPCN_x2.pb")
+    '            radio.addRadio("ESPCN_x3.pb")
+    '            radio.addRadio("ESPCN_x4.pb")
+    '            radio.addRadio("FSRCNN_X2.pb")
+    '            radio.addRadio("FSRCNN_X3.pb")
+    '            radio.addRadio("FSRCNN_X4.pb")
+    '            radio.addRadio("LapSRN_x2.pb")
+    '            radio.addRadio("LapSRN_x4.pb")
+    '            radio.addRadio("LapSRN_x8.pb")
+    '            radio.check(8).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static scaleSlider = OptionParent.FindSlider("DNN Scale Factor")
+    '        Static meanSlider = OptionParent.FindSlider("DNN MeanVal")
+    '        Static confidenceSlider = OptionParent.FindSlider("DNN Confidence Threshold")
+    '        confidenceThreshold = confidenceSlider.Value / 100
+    '        ScaleFactor = scaleSlider.value
+    '        scaleMax = scaleSlider.maximum
+    '        meanValue = meanSlider.value
 
-            superResModelFileName = task.homeDir + "Data/DNN_SuperResModels/"
-            Static frm = FindFrm(traceName + " Radio Buttons")
-            Dim index = findRadioIndex(frm.check)
-            If radio.check(index).Checked Then
-                superResModelFileName += radio.check(index).Text
-                Dim splitStr = radio.check(index).Text.Split("_")
-                shortModelName = LCase(splitStr(0))
-                superResMultiplier = CInt(splitStr(1).Substring(1, 1))
-                Dim testFile As New FileInfo(superResModelFileName)
-                If testFile.Exists = False Then
-                    MessageBox.Show("The " + radio.check(index).Text + " super res model file is missing!")
-                    superResModelFileName = ""
-                End If
-            End If
-        End Sub
-    End Class
+    '        superResModelFileName = task.homeDir + "Data/DNN_SuperResModels/"
+    '        Static frm = FindFrm(traceName + " Radio Buttons")
+    '        Dim index = findRadioIndex(frm.check)
+    '        If radio.check(index).Checked Then
+    '            superResModelFileName += radio.check(index).Text
+    '            Dim splitStr = radio.check(index).Text.Split("_")
+    '            shortModelName = LCase(splitStr(0))
+    '            superResMultiplier = CInt(splitStr(1).Substring(1, 1))
+    '            Dim testFile As New FileInfo(superResModelFileName)
+    '            If testFile.Exists = False Then
+    '                MessageBox.Show("The " + radio.check(index).Text + " super res model file is missing!")
+    '                superResModelFileName = ""
+    '            End If
+    '        End If
+    '    End Sub
+    'End Class
 
 
 
@@ -4866,104 +4763,104 @@ Namespace VBClasses
 
 
 
-    Public Class Options_LineFinder : Inherits OptionParent
-        Public kernelSize As Integer = 5
-        Public tolerance As Integer = 5
-        Public kSize As Integer = kernelSize - 1
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Area kernel size for depth", 1, 10, kernelSize)
-                sliders.setupTrackBar("Angle tolerance in degrees", 0, 20, tolerance)
-            End If
-        End Sub
-        Public Sub Run()
-            Static angleSlider = OptionParent.FindSlider("Angle tolerance in degrees")
-            Static kernelSlider = OptionParent.FindSlider("Area kernel size for depth")
-            kernelSize = kernelSlider.value * 2 - 1
-            tolerance = angleSlider.value
-            kSize = kernelSlider.Value - 1
-        End Sub
-    End Class
+    'Public Class Options_LineFinder : Inherits OptionParent
+    '    Public kernelSize As Integer = 5
+    '    Public tolerance As Integer = 5
+    '    Public kSize As Integer = kernelSize - 1
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Area kernel size for depth", 1, 10, kernelSize)
+    '            sliders.setupTrackBar("Angle tolerance in degrees", 0, 20, tolerance)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static angleSlider = OptionParent.FindSlider("Angle tolerance in degrees")
+    '        Static kernelSlider = OptionParent.FindSlider("Area kernel size for depth")
+    '        kernelSize = kernelSlider.value * 2 - 1
+    '        tolerance = angleSlider.value
+    '        kSize = kernelSlider.Value - 1
+    '    End Sub
+    'End Class
 
 
 
 
 
 
-    Public Class Options_PCA_NColor : Inherits OptionParent
-        Public desiredNcolors As Integer = 8
-        Public Sub New()
-            If sliders.Setup(traceName) Then sliders.setupTrackBar("Desired number of colors", 1, 256, desiredNcolors)
-        End Sub
-        Public Sub Run()
-            Static nSlider = OptionParent.FindSlider("Desired number of colors")
-            desiredNcolors = nSlider.value
-        End Sub
-    End Class
+    'Public Class Options_PCA_NColor : Inherits OptionParent
+    '    Public desiredNcolors As Integer = 8
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then sliders.setupTrackBar("Desired number of colors", 1, 256, desiredNcolors)
+    '    End Sub
+    '    Public Sub Run()
+    '        Static nSlider = OptionParent.FindSlider("Desired number of colors")
+    '        desiredNcolors = nSlider.value
+    '    End Sub
+    'End Class
 
 
 
 
 
-    Public Class Options_FPolyCore : Inherits OptionParent
-        Public maxShift As Integer = 50
-        Public resyncThreshold As Integer = 4
-        Public anchorMovement As Integer = 5
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Maximum shift to trigger resync", 1, 100, maxShift)
-                sliders.setupTrackBar("Anchor cv.Point max movement", 1, 10, anchorMovement)
-            End If
-        End Sub
-        Public Sub Run()
-            Static thresholdSlider = OptionParent.FindSlider("Resync if feature moves > X pixels")
-            Static shiftSlider = OptionParent.FindSlider("Maximum shift to trigger resync")
-            Static anchorSlider = OptionParent.FindSlider("Anchor cv.Point max movement")
-            maxShift = shiftSlider.Value
-            resyncThreshold = thresholdSlider.Value
-            anchorMovement = anchorSlider.value
-        End Sub
-    End Class
+    'Public Class Options_FPolyCore : Inherits OptionParent
+    '    Public maxShift As Integer = 50
+    '    Public resyncThreshold As Integer = 4
+    '    Public anchorMovement As Integer = 5
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Maximum shift to trigger resync", 1, 100, maxShift)
+    '            sliders.setupTrackBar("Anchor cv.Point max movement", 1, 10, anchorMovement)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static thresholdSlider = OptionParent.FindSlider("Resync if feature moves > X pixels")
+    '        Static shiftSlider = OptionParent.FindSlider("Maximum shift to trigger resync")
+    '        Static anchorSlider = OptionParent.FindSlider("Anchor cv.Point max movement")
+    '        maxShift = shiftSlider.Value
+    '        resyncThreshold = thresholdSlider.Value
+    '        anchorMovement = anchorSlider.value
+    '    End Sub
+    'End Class
 
 
 
 
 
-    Public Class Options_FLANN : Inherits OptionParent
-        Public reuseData As Boolean = False
-        Public matchCount As Integer = 0
-        Public queryCount As Integer = 0
-        Public searchCheck As Integer = 0
-        Public eps As Double = 0
-        Public sorted As Boolean = False
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Query count", 1, 100, 1)
-                sliders.setupTrackBar("Match count", 1, 100, 1)
-                sliders.setupTrackBar("Search check count", 1, 1000, 5)
-                sliders.setupTrackBar("EPS X100", 0, 100, 0)
-            End If
-            If check.Setup(traceName) Then
-                check.addCheckBox("Search params sorted")
-                check.addCheckBox("Reuse the same feature list (test different search parameters)")
-                check.Box(1).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Static reuseCheck = FindCheckBox("Reuse the same feature list (test different search parameters)")
-            Static sortedCheck = FindCheckBox("Search params sorted")
-            Static matchSlider = OptionParent.FindSlider("Match count")
-            Static querySlider = OptionParent.FindSlider("Query count")
-            Static searchSlider = OptionParent.FindSlider("Search check count")
-            Static epsSlider = OptionParent.FindSlider("EPS X100")
-            reuseData = reuseCheck.checked
-            matchCount = matchSlider.value
-            queryCount = querySlider.Value
-            searchCheck = searchSlider.Value
-            eps = epsSlider.Value / 100
-            sorted = sortedCheck.checked
-        End Sub
-    End Class
+    'Public Class Options_FLANN : Inherits OptionParent
+    '    Public reuseData As Boolean = False
+    '    Public matchCount As Integer = 0
+    '    Public queryCount As Integer = 0
+    '    Public searchCheck As Integer = 0
+    '    Public eps As Double = 0
+    '    Public sorted As Boolean = False
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Query count", 1, 100, 1)
+    '            sliders.setupTrackBar("Match count", 1, 100, 1)
+    '            sliders.setupTrackBar("Search check count", 1, 1000, 5)
+    '            sliders.setupTrackBar("EPS X100", 0, 100, 0)
+    '        End If
+    '        If check.Setup(traceName) Then
+    '            check.addCheckBox("Search params sorted")
+    '            check.addCheckBox("Reuse the same feature list (test different search parameters)")
+    '            check.Box(1).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static reuseCheck = FindCheckBox("Reuse the same feature list (test different search parameters)")
+    '        Static sortedCheck = FindCheckBox("Search params sorted")
+    '        Static matchSlider = OptionParent.FindSlider("Match count")
+    '        Static querySlider = OptionParent.FindSlider("Query count")
+    '        Static searchSlider = OptionParent.FindSlider("Search check count")
+    '        Static epsSlider = OptionParent.FindSlider("EPS X100")
+    '        reuseData = reuseCheck.checked
+    '        matchCount = matchSlider.value
+    '        queryCount = querySlider.Value
+    '        searchCheck = searchSlider.Value
+    '        eps = epsSlider.Value / 100
+    '        sorted = sortedCheck.checked
+    '    End Sub
+    'End Class
 
 
 
@@ -4972,24 +4869,24 @@ Namespace VBClasses
 
 
 
-    Public Class Options_TrackerDepth : Inherits OptionParent
-        Public displayRect As Boolean = True
-        Public minRectSize As Integer = 10000
-        Public Sub New()
-            If check.Setup(traceName) Then
-                check.addCheckBox("Display centroid and rectangle for each region")
-                check.Box(0).Checked = True
-            End If
-            If sliders.Setup(traceName) Then sliders.setupTrackBar("Threshold for rectangle size", 50, 50000, minRectSize)
-        End Sub
-        Public Sub Run()
-            Static displayCheck = FindCheckBox("Display centroid and rectangle for each region")
-            Static minRectSizeSlider = OptionParent.FindSlider("Threshold for rectangle size")
+    'Public Class Options_TrackerDepth : Inherits OptionParent
+    '    Public displayRect As Boolean = True
+    '    Public minRectSize As Integer = 10000
+    '    Public Sub New()
+    '        If check.Setup(traceName) Then
+    '            check.addCheckBox("Display centroid and rectangle for each region")
+    '            check.Box(0).Checked = True
+    '        End If
+    '        If sliders.Setup(traceName) Then sliders.setupTrackBar("Threshold for rectangle size", 50, 50000, minRectSize)
+    '    End Sub
+    '    Public Sub Run()
+    '        Static displayCheck = FindCheckBox("Display centroid and rectangle for each region")
+    '        Static minRectSizeSlider = OptionParent.FindSlider("Threshold for rectangle size")
 
-            displayRect = displayCheck.checked
-            minRectSize = minRectSizeSlider.value
-        End Sub
-    End Class
+    '        displayRect = displayCheck.checked
+    '        minRectSize = minRectSizeSlider.value
+    '    End Sub
+    'End Class
 
 
 
@@ -5103,18 +5000,18 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Guess : Inherits OptionParent
-        Public MaxDistance As Integer = 50
-        Public Sub New()
-            If (sliders.Setup(traceName)) Then
-                sliders.setupTrackBar("Max Distance from edge (pixels)", 0, 100, MaxDistance)
-            End If
-        End Sub
-        Public Sub Run()
-            Static distSlider = OptionParent.FindSlider("Max Distance from edge (pixels)")
-            MaxDistance = distSlider.value
-        End Sub
-    End Class
+    'Public Class Options_Guess : Inherits OptionParent
+    '    Public MaxDistance As Integer = 50
+    '    Public Sub New()
+    '        If (sliders.Setup(traceName)) Then
+    '            sliders.setupTrackBar("Max Distance from edge (pixels)", 0, 100, MaxDistance)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static distSlider = OptionParent.FindSlider("Max Distance from edge (pixels)")
+    '        MaxDistance = distSlider.value
+    '    End Sub
+    'End Class
 
 
 
@@ -5201,18 +5098,18 @@ Namespace VBClasses
 
 
 
-    Public Class Options_VerticalVerify : Inherits OptionParent
-        Public angleThreshold As Integer = 80
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Minimum Arc-Y threshold angle (degrees)", 70, 90, angleThreshold)
-            End If
-        End Sub
-        Public Sub Run()
-            Static arcYslider = OptionParent.FindSlider("Minimum Arc-Y threshold angle (degrees)")
-            angleThreshold = arcYslider.Value
-        End Sub
-    End Class
+    'Public Class Options_VerticalVerify : Inherits OptionParent
+    '    Public angleThreshold As Integer = 80
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Minimum Arc-Y threshold angle (degrees)", 70, 90, angleThreshold)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static arcYslider = OptionParent.FindSlider("Minimum Arc-Y threshold angle (degrees)")
+    '        angleThreshold = arcYslider.Value
+    '    End Sub
+    'End Class
 
 
 
@@ -5426,22 +5323,22 @@ Namespace VBClasses
 
 
 
-    Public Class Options_LeftRight : Inherits OptionParent
-        Public sliceY As Integer = 25
-        Public sliceHeight As Integer = 20
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Slice Starting Y", 0, 300, sliceY)
-                sliders.setupTrackBar("Slice Height", 1, (task.rows - 10) / 2, sliceHeight)
-            End If
-        End Sub
-        Public Sub Run()
-            Static startYSlider = OptionParent.FindSlider("Slice Starting Y")
-            Static hSlider = OptionParent.FindSlider("Slice Height")
-            sliceY = startYSlider.Value
-            sliceHeight = hSlider.Value
-        End Sub
-    End Class
+    'Public Class Options_LeftRight : Inherits OptionParent
+    '    Public sliceY As Integer = 25
+    '    Public sliceHeight As Integer = 20
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Slice Starting Y", 0, 300, sliceY)
+    '            sliders.setupTrackBar("Slice Height", 1, (task.rows - 10) / 2, sliceHeight)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static startYSlider = OptionParent.FindSlider("Slice Starting Y")
+    '        Static hSlider = OptionParent.FindSlider("Slice Height")
+    '        sliceY = startYSlider.Value
+    '        sliceHeight = hSlider.Value
+    '    End Sub
+    'End Class
 
 
 
@@ -5540,16 +5437,16 @@ Namespace VBClasses
 
 
 
-    Public Class Options_MeanSubtraction : Inherits OptionParent
-        Public scaleVal As Double = 16
-        Public Sub New()
-            If sliders.Setup(traceName) Then sliders.setupTrackBar("Scaling Factor X100", 1, 255, scaleVal)
-        End Sub
-        Public Sub Run()
-            Static scaleSlider = OptionParent.FindSlider("Scaling Factor X100")
-            scaleVal = scaleSlider.Value
-        End Sub
-    End Class
+    'Public Class Options_MeanSubtraction : Inherits OptionParent
+    '    Public scaleVal As Double = 16
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then sliders.setupTrackBar("Scaling Factor X100", 1, 255, scaleVal)
+    '    End Sub
+    '    Public Sub Run()
+    '        Static scaleSlider = OptionParent.FindSlider("Scaling Factor X100")
+    '        scaleVal = scaleSlider.Value
+    '    End Sub
+    'End Class
 
 
 
@@ -5617,56 +5514,56 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Palette : Inherits OptionParent
-        Public transitions As Integer = 7
-        Public convertScale As Integer = 45
-        Public schemeName As String = "schemeRandom"
-        Public radius As Integer = 0
-        Public schemes() As FileInfo
-        Public Sub New()
-            radius = task.cols / 2
-            If (sliders.Setup(traceName)) Then
-                sliders.setupTrackBar("Color transitions", 1, 255, transitions)
-                sliders.setupTrackBar("Convert And Scale", 0, 100, convertScale)
-                sliders.setupTrackBar("LinearPolar radius", 0, task.cols, radius)
-            End If
-            Dim dirInfo = New DirectoryInfo(task.homeDir + "Data")
-            schemes = dirInfo.GetFiles("scheme*.jpg")
-            If FindFrm(traceName + " Radio Buttons") Is Nothing Then
-                radio.Setup(traceName)
-                For i = 0 To schemes.Length - 1
-                    radio.addRadio(schemes(i).Name.Substring(0, schemes(i).Name.Length - 4))
-                    If schemes(i).Name = "schemeRandom" Then radio.check(i).Checked = True
-                Next
-            End If
-        End Sub
-        Public Sub Run()
-            Static paletteSlider = OptionParent.FindSlider("Color transitions")
-            Static cvtScaleSlider = OptionParent.FindSlider("Convert And Scale")
-            Static radiusSlider = OptionParent.FindSlider("LinearPolar radius")
-            transitions = paletteSlider.value
-            Static frm = FindFrm(traceName + " Radio Buttons")
-            schemeName = schemes(findRadioIndex(frm.check)).FullName
-            convertScale = cvtScaleSlider.value
-            radius = radiusSlider.Value
-        End Sub
-    End Class
+    'Public Class Options_Palette : Inherits OptionParent
+    '    Public transitions As Integer = 7
+    '    Public convertScale As Integer = 45
+    '    Public schemeName As String = "schemeRandom"
+    '    Public radius As Integer = 0
+    '    Public schemes() As FileInfo
+    '    Public Sub New()
+    '        radius = task.cols / 2
+    '        If (sliders.Setup(traceName)) Then
+    '            sliders.setupTrackBar("Color transitions", 1, 255, transitions)
+    '            sliders.setupTrackBar("Convert And Scale", 0, 100, convertScale)
+    '            sliders.setupTrackBar("LinearPolar radius", 0, task.cols, radius)
+    '        End If
+    '        Dim dirInfo = New DirectoryInfo(task.homeDir + "Data")
+    '        schemes = dirInfo.GetFiles("scheme*.jpg")
+    '        If FindFrm(traceName + " Radio Buttons") Is Nothing Then
+    '            radio.Setup(traceName)
+    '            For i = 0 To schemes.Length - 1
+    '                radio.addRadio(schemes(i).Name.Substring(0, schemes(i).Name.Length - 4))
+    '                If schemes(i).Name = "schemeRandom" Then radio.check(i).Checked = True
+    '            Next
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static paletteSlider = OptionParent.FindSlider("Color transitions")
+    '        Static cvtScaleSlider = OptionParent.FindSlider("Convert And Scale")
+    '        Static radiusSlider = OptionParent.FindSlider("LinearPolar radius")
+    '        transitions = paletteSlider.value
+    '        Static frm = FindFrm(traceName + " Radio Buttons")
+    '        schemeName = schemes(findRadioIndex(frm.check)).FullName
+    '        convertScale = cvtScaleSlider.value
+    '        radius = radiusSlider.Value
+    '    End Sub
+    'End Class
 
 
 
 
 
 
-    Public Class Options_PCA : Inherits OptionParent
-        Public retainedVariance As Double = 0.95
-        Public Sub New()
-            If (sliders.Setup(traceName)) Then sliders.setupTrackBar("Retained Variance X100", 1, 100, retainedVariance * 100)
-        End Sub
-        Public Sub Run()
-            Static retainSlider = OptionParent.FindSlider("Retained Variance X100")
-            retainedVariance = retainSlider.value / 100
-        End Sub
-    End Class
+    'Public Class Options_PCA : Inherits OptionParent
+    '    Public retainedVariance As Double = 0.95
+    '    Public Sub New()
+    '        If (sliders.Setup(traceName)) Then sliders.setupTrackBar("Retained Variance X100", 1, 100, retainedVariance * 100)
+    '    End Sub
+    '    Public Sub Run()
+    '        Static retainSlider = OptionParent.FindSlider("Retained Variance X100")
+    '        retainedVariance = retainSlider.value / 100
+    '    End Sub
+    'End Class
 
 
 
@@ -5697,35 +5594,35 @@ Namespace VBClasses
 
 
 
-    Public Class Options_PhaseCorrelate : Inherits OptionParent
-        Public shiftThreshold As Integer = 30
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Threshold shift to cause reset of lastFrame", 0, 100, shiftThreshold)
-            End If
-        End Sub
-        Public Sub Run()
-            Static thresholdSlider = OptionParent.FindSlider("Threshold shift to cause reset of lastFrame")
-            shiftThreshold = thresholdSlider.value
-        End Sub
-    End Class
+    'Public Class Options_PhaseCorrelate : Inherits OptionParent
+    '    Public shiftThreshold As Integer = 30
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Threshold shift to cause reset of lastFrame", 0, 100, shiftThreshold)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static thresholdSlider = OptionParent.FindSlider("Threshold shift to cause reset of lastFrame")
+    '        shiftThreshold = thresholdSlider.value
+    '    End Sub
+    'End Class
 
 
 
 
 
-    Public Class Options_PlaneFloor : Inherits OptionParent
-        Public countThreshold As Integer = 10
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Pixel Count threshold that indicates floor", 1, 100, countThreshold)
-            End If
-        End Sub
-        Public Sub Run()
-            Static thresholdSlider = OptionParent.FindSlider("Pixel Count threshold that indicates floor")
-            countThreshold = thresholdSlider.value
-        End Sub
-    End Class
+    'Public Class Options_PlaneFloor : Inherits OptionParent
+    '    Public countThreshold As Integer = 10
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Pixel Count threshold that indicates floor", 1, 100, countThreshold)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static thresholdSlider = OptionParent.FindSlider("Pixel Count threshold that indicates floor")
+    '        countThreshold = thresholdSlider.value
+    '    End Sub
+    'End Class
 
 
 
@@ -6021,16 +5918,16 @@ Namespace VBClasses
 
 
 
-    Public Class Options_RBF : Inherits OptionParent
-        Public RBFCount As Integer = 2
-        Public Sub New()
-            If sliders.Setup(traceName) Then sliders.setupTrackBar("RBF Recursion count", 1, 20, RBFCount)
-        End Sub
-        Public Sub Run()
-            Static countSlider = OptionParent.FindSlider("RBF Recursion count")
-            RBFCount = countSlider.value
-        End Sub
-    End Class
+    'Public Class Options_RBF : Inherits OptionParent
+    '    Public RBFCount As Integer = 2
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then sliders.setupTrackBar("RBF Recursion count", 1, 20, RBFCount)
+    '    End Sub
+    '    Public Sub Run()
+    '        Static countSlider = OptionParent.FindSlider("RBF Recursion count")
+    '        RBFCount = countSlider.value
+    '    End Sub
+    'End Class
 
 
 
@@ -6038,75 +5935,75 @@ Namespace VBClasses
 
 
 
-    Public Class Options_RedCloudFeatures : Inherits OptionParent
-        Public selection As Integer = 3
-        Public labelName As String = "Correlation Y to Z"
-        Public Sub New()
-            If FindFrm(traceName + " Radio Buttons") Is Nothing Then
-                radio.Setup(traceName)
-                radio.addRadio("MaxDist Location")
-                radio.addRadio("Depth mean")
-                radio.addRadio("Correlation X to Z")
-                radio.addRadio("Correlation Y to Z")
-                radio.check(3).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Static frm = FindFrm(traceName + " Radio Buttons")
-            selection = 0
-            labelName = ""
-            For selection = 0 To frm.check.Count - 1
-                If frm.check(selection).Checked Then
-                    labelName = frm.check(selection).text
-                    Exit For
-                End If
-            Next
+    'Public Class Options_RedCloudFeatures : Inherits OptionParent
+    '    Public selection As Integer = 3
+    '    Public labelName As String = "Correlation Y to Z"
+    '    Public Sub New()
+    '        If FindFrm(traceName + " Radio Buttons") Is Nothing Then
+    '            radio.Setup(traceName)
+    '            radio.addRadio("MaxDist Location")
+    '            radio.addRadio("Depth mean")
+    '            radio.addRadio("Correlation X to Z")
+    '            radio.addRadio("Correlation Y to Z")
+    '            radio.check(3).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static frm = FindFrm(traceName + " Radio Buttons")
+    '        selection = 0
+    '        labelName = ""
+    '        For selection = 0 To frm.check.Count - 1
+    '            If frm.check(selection).Checked Then
+    '                labelName = frm.check(selection).text
+    '                Exit For
+    '            End If
+    '        Next
 
-        End Sub
-    End Class
-
-
-
-
-
-
-
-    Public Class Options_RedTrack : Inherits OptionParent
-        Public maxDistance As Integer = 10
-        Public Sub New()
-            If (sliders.Setup(traceName)) Then sliders.setupTrackBar("Max feature travel distance", 0, 100, maxDistance)
-        End Sub
-        Public Sub Run()
-            Static distSlider = OptionParent.FindSlider("Max feature travel distance")
-            maxDistance = distSlider.Value
-        End Sub
-    End Class
+    '    End Sub
+    'End Class
 
 
 
 
 
 
-    Public Class Options_Retina : Inherits OptionParent
-        Public useLogSampling As Boolean = False
-        Public sampleFactor As Integer = 2
-        Public xmlCheck As Boolean = False
-        Public Sub New()
-            If sliders.Setup(traceName) Then sliders.setupTrackBar("Retina Sample Factor", 1, 10, sampleFactor)
-            If check.Setup(traceName) Then
-                check.addCheckBox("Use log sampling")
-                check.addCheckBox("Open resulting xml file")
-            End If
-        End Sub
-        Public Sub Run()
-            Static sampleSlider = OptionParent.FindSlider("Retina Sample Factor")
-            Static logCheckbox = FindCheckBox("Use log sampling")
-            Static xmlCheckbox = FindCheckBox("Open resulting xml file")
-            useLogSampling = logCheckbox.Checked
-            xmlCheck = xmlCheckbox.checked
-            sampleFactor = sampleSlider.value
-        End Sub
-    End Class
+
+    'Public Class Options_RedTrack : Inherits OptionParent
+    '    Public maxDistance As Integer = 10
+    '    Public Sub New()
+    '        If (sliders.Setup(traceName)) Then sliders.setupTrackBar("Max feature travel distance", 0, 100, maxDistance)
+    '    End Sub
+    '    Public Sub Run()
+    '        Static distSlider = OptionParent.FindSlider("Max feature travel distance")
+    '        maxDistance = distSlider.Value
+    '    End Sub
+    'End Class
+
+
+
+
+
+
+    'Public Class Options_Retina : Inherits OptionParent
+    '    Public useLogSampling As Boolean = False
+    '    Public sampleFactor As Integer = 2
+    '    Public xmlCheck As Boolean = False
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then sliders.setupTrackBar("Retina Sample Factor", 1, 10, sampleFactor)
+    '        If check.Setup(traceName) Then
+    '            check.addCheckBox("Use log sampling")
+    '            check.addCheckBox("Open resulting xml file")
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static sampleSlider = OptionParent.FindSlider("Retina Sample Factor")
+    '        Static logCheckbox = FindCheckBox("Use log sampling")
+    '        Static xmlCheckbox = FindCheckBox("Open resulting xml file")
+    '        useLogSampling = logCheckbox.Checked
+    '        xmlCheck = xmlCheckbox.checked
+    '        sampleFactor = sampleSlider.value
+    '    End Sub
+    'End Class
 
 
 
@@ -6144,16 +6041,16 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Salience : Inherits OptionParent
-        Public numScales As Integer = 6
-        Public Sub New()
-            If sliders.Setup(traceName) Then sliders.setupTrackBar("Salience numScales", 1, 6, numScales)
-        End Sub
-        Public Sub Run()
-            Static scaleSlider = OptionParent.FindSlider("Salience numScales")
-            numScales = scaleSlider.Value
-        End Sub
-    End Class
+    'Public Class Options_Salience : Inherits OptionParent
+    '    Public numScales As Integer = 6
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then sliders.setupTrackBar("Salience numScales", 1, 6, numScales)
+    '    End Sub
+    '    Public Sub Run()
+    '        Static scaleSlider = OptionParent.FindSlider("Salience numScales")
+    '        numScales = scaleSlider.Value
+    '    End Sub
+    'End Class
 
 
 
@@ -6161,61 +6058,61 @@ Namespace VBClasses
 
 
 
-    Public Class Options_SLRImages : Inherits OptionParent
-        Public radioText As String = "Grayscale input"
-        Public Sub New()
-            If FindFrm(traceName + " Radio Buttons") Is Nothing Then
-                radio.Setup(traceName)
-                radio.addRadio("pcSplit(2) input")
-                radio.addRadio("Grayscale input")
-                radio.addRadio("Blue input")
-                radio.addRadio("Green input")
-                radio.addRadio("red input")
-                radio.check(1).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Static frm = FindFrm(traceName + " Radio Buttons")
-            For Each rad In frm.check
-                If rad.checked Then radioText = rad.text
-            Next
-        End Sub
-    End Class
+    'Public Class Options_SLRImages : Inherits OptionParent
+    '    Public radioText As String = "Grayscale input"
+    '    Public Sub New()
+    '        If FindFrm(traceName + " Radio Buttons") Is Nothing Then
+    '            radio.Setup(traceName)
+    '            radio.addRadio("pcSplit(2) input")
+    '            radio.addRadio("Grayscale input")
+    '            radio.addRadio("Blue input")
+    '            radio.addRadio("Green input")
+    '            radio.addRadio("red input")
+    '            radio.check(1).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static frm = FindFrm(traceName + " Radio Buttons")
+    '        For Each rad In frm.check
+    '            If rad.checked Then radioText = rad.text
+    '        Next
+    '    End Sub
+    'End Class
 
 
 
 
 
 
-    Public Class Options_Stabilizer : Inherits OptionParent
-        Public lostMax As Double = 0.1
-        Public width As Integer = 128
-        Public height As Integer = 96
-        Public minStdev As Double = 10
-        Public corrThreshold As Double = 0.95
-        Public pad As Integer = 20
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Max % of lost pixels before reseting image", 0, 100, lostMax * 100)
-                sliders.setupTrackBar("Width of input to matchtemplate", 10, task.cols - pad, width)
-                sliders.setupTrackBar("Height of input to matchtemplate", 10, task.rows - pad, height)
-                sliders.setupTrackBar("Min stdev in correlation rect", 1, 50, minStdev)
-                sliders.setupTrackBar("Stabilizer Correlation Threshold X1000", 0, 1000, corrThreshold * 1000)
-            End If
-        End Sub
-        Public Sub Run()
-            Static widthSlider = OptionParent.FindSlider("Width of input to matchtemplate")
-            Static heightSlider = OptionParent.FindSlider("Height of input to matchtemplate")
-            Static netSlider = OptionParent.FindSlider("Max % of lost pixels before reseting image")
-            Static stdevSlider = OptionParent.FindSlider("Min stdev in correlation rect")
-            Static thresholdSlider = OptionParent.FindSlider("Stabilizer Correlation Threshold X1000")
-            lostMax = netSlider.value / 100
-            minStdev = stdevSlider.value
-            corrThreshold = thresholdSlider.value / 1000
-            width = widthSlider.value
-            height = heightSlider.value
-        End Sub
-    End Class
+    'Public Class Options_Stabilizer : Inherits OptionParent
+    '    Public lostMax As Double = 0.1
+    '    Public width As Integer = 128
+    '    Public height As Integer = 96
+    '    Public minStdev As Double = 10
+    '    Public corrThreshold As Double = 0.95
+    '    Public pad As Integer = 20
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Max % of lost pixels before reseting image", 0, 100, lostMax * 100)
+    '            sliders.setupTrackBar("Width of input to matchtemplate", 10, task.cols - pad, width)
+    '            sliders.setupTrackBar("Height of input to matchtemplate", 10, task.rows - pad, height)
+    '            sliders.setupTrackBar("Min stdev in correlation rect", 1, 50, minStdev)
+    '            sliders.setupTrackBar("Stabilizer Correlation Threshold X1000", 0, 1000, corrThreshold * 1000)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static widthSlider = OptionParent.FindSlider("Width of input to matchtemplate")
+    '        Static heightSlider = OptionParent.FindSlider("Height of input to matchtemplate")
+    '        Static netSlider = OptionParent.FindSlider("Max % of lost pixels before reseting image")
+    '        Static stdevSlider = OptionParent.FindSlider("Min stdev in correlation rect")
+    '        Static thresholdSlider = OptionParent.FindSlider("Stabilizer Correlation Threshold X1000")
+    '        lostMax = netSlider.value / 100
+    '        minStdev = stdevSlider.value
+    '        corrThreshold = thresholdSlider.value / 1000
+    '        width = widthSlider.value
+    '        height = heightSlider.value
+    '    End Sub
+    'End Class
 
 
 
@@ -6251,27 +6148,27 @@ Namespace VBClasses
 
 
 
-    Public Class Options_StructuredFloor : Inherits OptionParent
-        Public xCheck As Boolean = False
-        Public yCheck As Boolean = True
-        Public zCheck As Boolean = False
-        Public Sub New()
-            If check.Setup(traceName) Then
-                check.addCheckBox("Smooth in X-direction")
-                check.addCheckBox("Smooth in Y-direction")
-                check.addCheckBox("Smooth in Z-direction")
-                check.Box(1).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Static xCheckbox = FindCheckBox("Smooth in X-direction")
-            Static yCheckbox = FindCheckBox("Smooth in Y-direction")
-            Static zCheckbox = FindCheckBox("Smooth in Z-direction")
-            xCheck = xCheckbox.checked
-            yCheck = yCheckbox.checked
-            zCheck = zCheckbox.checked
-        End Sub
-    End Class
+    'Public Class Options_StructuredFloor : Inherits OptionParent
+    '    Public xCheck As Boolean = False
+    '    Public yCheck As Boolean = True
+    '    Public zCheck As Boolean = False
+    '    Public Sub New()
+    '        If check.Setup(traceName) Then
+    '            check.addCheckBox("Smooth in X-direction")
+    '            check.addCheckBox("Smooth in Y-direction")
+    '            check.addCheckBox("Smooth in Z-direction")
+    '            check.Box(1).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static xCheckbox = FindCheckBox("Smooth in X-direction")
+    '        Static yCheckbox = FindCheckBox("Smooth in Y-direction")
+    '        Static zCheckbox = FindCheckBox("Smooth in Z-direction")
+    '        xCheck = xCheckbox.checked
+    '        yCheck = yCheckbox.checked
+    '        zCheck = zCheckbox.checked
+    '    End Sub
+    'End Class
 
 
 
@@ -6279,51 +6176,51 @@ Namespace VBClasses
 
 
 
-    Public Class Options_StructuredCloud : Inherits OptionParent
-        Public xLines As Integer = 50
-        Public yLines As Integer = 50
-        Public indexX As Integer = 50
-        Public indexY As Integer = 50
-        Public threshold As Integer = 10
-        Public xConstraint As Boolean = True
-        Public yConstraint As Boolean = True
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Lines in X-Direction", 0, 200, xLines)
-                sliders.setupTrackBar("Lines in Y-Direction", 0, 200, yLines)
-                sliders.setupTrackBar("Slice index X", 1, 200, indexX)
-                sliders.setupTrackBar("Slice index Y", 1, 200, indexY)
-                sliders.setupTrackBar("Continuity threshold in mm", 0, 100, threshold)
-            End If
+    'Public Class Options_StructuredCloud : Inherits OptionParent
+    '    Public xLines As Integer = 50
+    '    Public yLines As Integer = 50
+    '    Public indexX As Integer = 50
+    '    Public indexY As Integer = 50
+    '    Public threshold As Integer = 10
+    '    Public xConstraint As Boolean = True
+    '    Public yConstraint As Boolean = True
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Lines in X-Direction", 0, 200, xLines)
+    '            sliders.setupTrackBar("Lines in Y-Direction", 0, 200, yLines)
+    '            sliders.setupTrackBar("Slice index X", 1, 200, indexX)
+    '            sliders.setupTrackBar("Slice index Y", 1, 200, indexY)
+    '            sliders.setupTrackBar("Continuity threshold in mm", 0, 100, threshold)
+    '        End If
 
-            If check.Setup(traceName) Then
-                check.addCheckBox("Impose constraints on X")
-                check.addCheckBox("Impose constraints on Y")
-                check.Box(0).Checked = xConstraint
-                check.Box(1).Checked = yConstraint
-            End If
-        End Sub
-        Public Sub Run()
-            Static xLineSlider = OptionParent.FindSlider("Lines in X-Direction")
-            Static yLineSlider = OptionParent.FindSlider("Lines in Y-Direction")
-            Static thresholdSlider = OptionParent.FindSlider("Continuity threshold in mm")
-            Static xSlider = OptionParent.FindSlider("Slice index X")
-            Static ySlider = OptionParent.FindSlider("Slice index Y")
+    '        If check.Setup(traceName) Then
+    '            check.addCheckBox("Impose constraints on X")
+    '            check.addCheckBox("Impose constraints on Y")
+    '            check.Box(0).Checked = xConstraint
+    '            check.Box(1).Checked = yConstraint
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static xLineSlider = OptionParent.FindSlider("Lines in X-Direction")
+    '        Static yLineSlider = OptionParent.FindSlider("Lines in Y-Direction")
+    '        Static thresholdSlider = OptionParent.FindSlider("Continuity threshold in mm")
+    '        Static xSlider = OptionParent.FindSlider("Slice index X")
+    '        Static ySlider = OptionParent.FindSlider("Slice index Y")
 
-            Static xCheck = FindCheckBox("Impose constraints on X")
-            Static yCheck = FindCheckBox("Impose constraints on Y")
+    '        Static xCheck = FindCheckBox("Impose constraints on X")
+    '        Static yCheck = FindCheckBox("Impose constraints on Y")
 
-            xLines = xLineSlider.Value
-            yLines = yLineSlider.Value
-            threshold = thresholdSlider.Value
+    '        xLines = xLineSlider.Value
+    '        yLines = yLineSlider.Value
+    '        threshold = thresholdSlider.Value
 
-            xConstraint = xCheck.checked
-            yConstraint = yCheck.checked
+    '        xConstraint = xCheck.checked
+    '        yConstraint = yCheck.checked
 
-            indexX = xSlider.value
-            indexY = ySlider.value
-        End Sub
-    End Class
+    '        indexX = xSlider.value
+    '        indexY = ySlider.value
+    '    End Sub
+    'End Class
 
 
 
@@ -6378,26 +6275,26 @@ Namespace VBClasses
 
 
 
-    Public Class Options_SuperPixels : Inherits OptionParent
-        Public numSuperPixels As Integer = 400
-        Public numIterations As Integer = 4
-        Public prior As Integer = 2
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Number of SuperPixels", 1, 1000, numSuperPixels)
-                sliders.setupTrackBar("SuperPixel Iterations", 0, 10, numIterations)
-                sliders.setupTrackBar("Prior", 1, 10, prior)
-            End If
-        End Sub
-        Public Sub Run()
-            Static countSlider = OptionParent.FindSlider("Number of SuperPixels")
-            Static iterSlider = OptionParent.FindSlider("SuperPixel Iterations")
-            Static priorSlider = OptionParent.FindSlider("Prior")
-            numSuperPixels = countSlider.value
-            numIterations = iterSlider.value
-            prior = priorSlider.value
-        End Sub
-    End Class
+    'Public Class Options_SuperPixels : Inherits OptionParent
+    '    Public numSuperPixels As Integer = 400
+    '    Public numIterations As Integer = 4
+    '    Public prior As Integer = 2
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Number of SuperPixels", 1, 1000, numSuperPixels)
+    '            sliders.setupTrackBar("SuperPixel Iterations", 0, 10, numIterations)
+    '            sliders.setupTrackBar("Prior", 1, 10, prior)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static countSlider = OptionParent.FindSlider("Number of SuperPixels")
+    '        Static iterSlider = OptionParent.FindSlider("SuperPixel Iterations")
+    '        Static priorSlider = OptionParent.FindSlider("Prior")
+    '        numSuperPixels = countSlider.value
+    '        numIterations = iterSlider.value
+    '        prior = priorSlider.value
+    '    End Sub
+    'End Class
 
 
 
@@ -6424,16 +6321,16 @@ Namespace VBClasses
 
 
 
-    Public Class Options_SwarmPercent : Inherits OptionParent
-        Public percent As Double = 0.8
-        Public Sub New()
-            If sliders.Setup(traceName) Then sliders.setupTrackBar("Cells map X percent", 1, 100, percent * 100)
-        End Sub
-        Public Sub Run()
-            Static percentSlider = OptionParent.FindSlider("Cells map X percent")
-            percent = percentSlider.value / 100
-        End Sub
-    End Class
+    'Public Class Options_SwarmPercent : Inherits OptionParent
+    '    Public percent As Double = 0.8
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then sliders.setupTrackBar("Cells map X percent", 1, 100, percent * 100)
+    '    End Sub
+    '    Public Sub Run()
+    '        Static percentSlider = OptionParent.FindSlider("Cells map X percent")
+    '        percent = percentSlider.value / 100
+    '    End Sub
+    'End Class
 
 
 
@@ -6483,35 +6380,35 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Tracker : Inherits OptionParent
-        Public trackType As Integer = 1
-        Public label As String
-        Public Sub New()
-            If radio.Setup(traceName) Then
-                radio.addRadio("Boosting")
-                radio.addRadio("MIL")
-                radio.addRadio("KCF - appears to Not work...")
-                radio.addRadio("TLD")
-                radio.addRadio("MedianFlow")
-                radio.addRadio("GoTurn - appears to Not work...")
-                radio.addRadio("Mosse")
-                radio.addRadio("TrackerCSRT - Channel And Spatial Reliability Tracker")
-                radio.check(trackType).Checked = True
-                radio.check(2).Enabled = False
-                radio.check(5).Enabled = False
-            End If
-        End Sub
-        Public Sub Run()
-            Static frm = FindFrm(traceName + " Radio Buttons")
-            For i = 0 To frm.check.Count - 1
-                If frm.check(i).Checked = True Then
-                    label = "Method " + radio.check(i).Text
-                    trackType = i
-                    Exit For
-                End If
-            Next
-        End Sub
-    End Class
+    'Public Class Options_Tracker : Inherits OptionParent
+    '    Public trackType As Integer = 1
+    '    Public label As String
+    '    Public Sub New()
+    '        If radio.Setup(traceName) Then
+    '            radio.addRadio("Boosting")
+    '            radio.addRadio("MIL")
+    '            radio.addRadio("KCF - appears to Not work...")
+    '            radio.addRadio("TLD")
+    '            radio.addRadio("MedianFlow")
+    '            radio.addRadio("GoTurn - appears to Not work...")
+    '            radio.addRadio("Mosse")
+    '            radio.addRadio("TrackerCSRT - Channel And Spatial Reliability Tracker")
+    '            radio.check(trackType).Checked = True
+    '            radio.check(2).Enabled = False
+    '            radio.check(5).Enabled = False
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static frm = FindFrm(traceName + " Radio Buttons")
+    '        For i = 0 To frm.check.Count - 1
+    '            If frm.check(i).Checked = True Then
+    '                label = "Method " + radio.check(i).Text
+    '                trackType = i
+    '                Exit For
+    '            End If
+    '        Next
+    '    End Sub
+    'End Class
 
 
 
@@ -6563,16 +6460,16 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Vignetting : Inherits OptionParent
-        Public radius As Double = 80
-        Public Sub New()
-            If sliders.Setup(traceName) Then sliders.setupTrackBar("Vignette radius X100", 1, 300, radius)
-        End Sub
-        Public Sub Run()
-            Static radiusSlider = OptionParent.FindSlider("Vignette radius X100")
-            radius = radiusSlider.value / 100
-        End Sub
-    End Class
+    'Public Class Options_Vignetting : Inherits OptionParent
+    '    Public radius As Double = 80
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then sliders.setupTrackBar("Vignette radius X100", 1, 300, radius)
+    '    End Sub
+    '    Public Sub Run()
+    '        Static radiusSlider = OptionParent.FindSlider("Vignette radius X100")
+    '        radius = radiusSlider.value / 100
+    '    End Sub
+    'End Class
 
 
 
@@ -6707,16 +6604,16 @@ Namespace VBClasses
 
 
 
-    Public Class Options_BP_Regions : Inherits OptionParent
-        Public cellCount As Integer
-        Public Sub New()
-            If sliders.Setup(traceName) Then sliders.setupTrackBar("Number of cells to identify", 1, 100, 50)
-        End Sub
-        Public Sub Run()
-            Static countSlider = OptionParent.FindSlider("Number of cells to identify")
-            cellCount = countSlider.value
-        End Sub
-    End Class
+    'Public Class Options_BP_Regions : Inherits OptionParent
+    '    Public cellCount As Integer
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then sliders.setupTrackBar("Number of cells to identify", 1, 100, 50)
+    '    End Sub
+    '    Public Sub Run()
+    '        Static countSlider = OptionParent.FindSlider("Number of cells to identify")
+    '        cellCount = countSlider.value
+    '    End Sub
+    'End Class
 
 
 
@@ -6837,36 +6734,36 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Line : Inherits OptionParent
-        Public minLength As Integer = 1
-        Public maxIntersection As Integer
-        Public correlation As Single
-        Public topX As Integer
-        Public overlapPercent As Single
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Intersection Maximum Pixel Count", 1, 100, 15)
-                sliders.setupTrackBar("Min Correlation", 1, 100, 95)
-                sliders.setupTrackBar("Top X count", 1, 254, 3)
-                sliders.setupTrackBar("Same line overlap %", 1, 100, 50)
-                sliders.setupTrackBar("Distance to next center", 1, 100, 30)
-            End If
-        End Sub
-        Public Sub Run()
-            Static lenSlider = OptionParent.FindSlider("Min Line Length")
-            Static interSlider = OptionParent.FindSlider("Intersection Maximum Pixel Count")
-            Static correlSlider = OptionParent.FindSlider("Min Correlation")
-            Static topXSlider = OptionParent.FindSlider("Top X count")
-            Static overlapSlider = OptionParent.FindSlider("Same line overlap %")
-            Static distanceSlider = OptionParent.FindSlider("Distance to next center")
-            If lenSlider Is Nothing Then Exit Sub ' diagnostic...
-            minLength = lenSlider.value
-            maxIntersection = interSlider.value
-            correlation = correlSlider.value / 100
-            topX = topXSlider.value
-            overlapPercent = overlapSlider.value / 100
-        End Sub
-    End Class
+    'Public Class Options_Line : Inherits OptionParent
+    '    Public minLength As Integer = 1
+    '    Public maxIntersection As Integer
+    '    Public correlation As Single
+    '    Public topX As Integer
+    '    Public overlapPercent As Single
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Intersection Maximum Pixel Count", 1, 100, 15)
+    '            sliders.setupTrackBar("Min Correlation", 1, 100, 95)
+    '            sliders.setupTrackBar("Top X count", 1, 254, 3)
+    '            sliders.setupTrackBar("Same line overlap %", 1, 100, 50)
+    '            sliders.setupTrackBar("Distance to next center", 1, 100, 30)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static lenSlider = OptionParent.FindSlider("Min Line Length")
+    '        Static interSlider = OptionParent.FindSlider("Intersection Maximum Pixel Count")
+    '        Static correlSlider = OptionParent.FindSlider("Min Correlation")
+    '        Static topXSlider = OptionParent.FindSlider("Top X count")
+    '        Static overlapSlider = OptionParent.FindSlider("Same line overlap %")
+    '        Static distanceSlider = OptionParent.FindSlider("Distance to next center")
+    '        If lenSlider Is Nothing Then Exit Sub ' diagnostic...
+    '        minLength = lenSlider.value
+    '        maxIntersection = interSlider.value
+    '        correlation = correlSlider.value / 100
+    '        topX = topXSlider.value
+    '        overlapPercent = overlapSlider.value / 100
+    '    End Sub
+    'End Class
 
 
 
@@ -6992,47 +6889,47 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Grid : Inherits OptionParent
-        Public width As Integer = 32
-        Public height As Integer = 8
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("gRect Width", 1, task.cols, width)
-                sliders.setupTrackBar("gRect Height", 1, task.rows, height)
-            End If
-        End Sub
-        Public Sub Run()
-            Static widthSlider = OptionParent.FindSlider("gRect Width")
-            Static heightSlider = OptionParent.FindSlider("gRect Height")
-            width = widthSlider.value
-            height = heightSlider.value
-        End Sub
-    End Class
+    'Public Class Options_Grid : Inherits OptionParent
+    '    Public width As Integer = 32
+    '    Public height As Integer = 8
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("gRect Width", 1, task.cols, width)
+    '            sliders.setupTrackBar("gRect Height", 1, task.rows, height)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static widthSlider = OptionParent.FindSlider("gRect Width")
+    '        Static heightSlider = OptionParent.FindSlider("gRect Height")
+    '        width = widthSlider.value
+    '        height = heightSlider.value
+    '    End Sub
+    'End Class
 
 
 
 
 
 
-    Public Class Options_Regions : Inherits OptionParent
-        Public displayIndex As Integer
-        Public Sub New()
-            If FindFrm(traceName + " Radio Buttons") Is Nothing Then
-                radio.Setup(traceName)
-                radio.addRadio("Raw Pointcloud")
-                radio.addRadio("Flat bricks")
-                radio.addRadio("Connected bricks")
-                radio.addRadio("Vertical Cells")
-                radio.addRadio("Horizontal Cells")
-                radio.check(3).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            For i = 0 To radio.check.Count - 1
-                If radio.check(i).Checked Then displayIndex = i
-            Next
-        End Sub
-    End Class
+    'Public Class Options_Regions : Inherits OptionParent
+    '    Public displayIndex As Integer
+    '    Public Sub New()
+    '        If FindFrm(traceName + " Radio Buttons") Is Nothing Then
+    '            radio.Setup(traceName)
+    '            radio.addRadio("Raw Pointcloud")
+    '            radio.addRadio("Flat bricks")
+    '            radio.addRadio("Connected bricks")
+    '            radio.addRadio("Vertical Cells")
+    '            radio.addRadio("Horizontal Cells")
+    '            radio.check(3).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        For i = 0 To radio.check.Count - 1
+    '            If radio.check(i).Checked Then displayIndex = i
+    '        Next
+    '    End Sub
+    'End Class
 
 
 
@@ -7071,161 +6968,161 @@ Namespace VBClasses
 
 
 
-    Public Class Options_OpenGL1 : Inherits OptionParent
-        Public pcBufferCount As Integer = 10
-        Public yaw As Double = -3
-        Public pitch As Double = 3
-        Public roll As Double = 0
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("OpenCVB OpenGL buffer count", 1, 100, pcBufferCount)
-                sliders.setupTrackBar("OpenGL yaw (degrees)", -180, 180, yaw)
-                sliders.setupTrackBar("OpenGL pitch (degrees)", -180, 180, pitch)
-                sliders.setupTrackBar("OpenGL roll (degrees)", -180, 180, roll)
-                If task.Settings.cameraName = "Intel(R) RealSense(TM) Depth Camera 435i" Then
-                    OptionParent.FindSlider("OpenGL yaw (degrees)").Value = 135
-                End If
-            End If
-        End Sub
-        Public Sub Run()
-            Static pcBufferSlider = OptionParent.FindSlider("OpenCVB OpenGL buffer count")
-            Static yawSlider = OptionParent.FindSlider("OpenGL yaw (degrees)")
-            Static pitchSlider = OptionParent.FindSlider("OpenGL pitch (degrees)")
-            Static rollSlider = OptionParent.FindSlider("OpenGL roll (degrees)")
+    'Public Class Options_OpenGL1 : Inherits OptionParent
+    '    Public pcBufferCount As Integer = 10
+    '    Public yaw As Double = -3
+    '    Public pitch As Double = 3
+    '    Public roll As Double = 0
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("OpenCVB OpenGL buffer count", 1, 100, pcBufferCount)
+    '            sliders.setupTrackBar("OpenGL yaw (degrees)", -180, 180, yaw)
+    '            sliders.setupTrackBar("OpenGL pitch (degrees)", -180, 180, pitch)
+    '            sliders.setupTrackBar("OpenGL roll (degrees)", -180, 180, roll)
+    '            If task.Settings.cameraName = "Intel(R) RealSense(TM) Depth Camera 435i" Then
+    '                OptionParent.FindSlider("OpenGL yaw (degrees)").Value = 135
+    '            End If
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static pcBufferSlider = OptionParent.FindSlider("OpenCVB OpenGL buffer count")
+    '        Static yawSlider = OptionParent.FindSlider("OpenGL yaw (degrees)")
+    '        Static pitchSlider = OptionParent.FindSlider("OpenGL pitch (degrees)")
+    '        Static rollSlider = OptionParent.FindSlider("OpenGL roll (degrees)")
 
-            yaw = yawSlider.Value
-            pitch = pitchSlider.Value
-            roll = rollSlider.Value
-            pcBufferCount = pcBufferSlider.value
-        End Sub
-    End Class
-
-
-
-
-
-    Public Class Options_OpenGL2 : Inherits OptionParent
-        Public moveAmount As New Scalar(0, 0, 0)
-        Public FOV As Double = 80
-        Public zNear As Double = 0
-        Public zFar As Double = 20
-        Public eye As New Vec3f(4, 20, -2)
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("OpenGL Eye X X100", -180, 180, eye(1))
-                sliders.setupTrackBar("OpenGL Eye Y X100", -180, 180, eye(0))
-                sliders.setupTrackBar("OpenGL Eye Z X100", -180, 180, eye(2))
-                sliders.setupTrackBar("OpenGL FOV", 1, 180, FOV)
-            End If
-        End Sub
-        Public Sub Run()
-            Static eyeXSlider = OptionParent.FindSlider("OpenGL Eye X X100")
-            Static eyeYSlider = OptionParent.FindSlider("OpenGL Eye Y X100")
-            Static eyeZSlider = OptionParent.FindSlider("OpenGL Eye Z X100")
-            Static fovSlider = OptionParent.FindSlider("OpenGL FOV")
-
-            FOV = fovSlider.Value
-            eye = New Vec3f(eyeXSlider.Value, eyeYSlider.Value, eyeZSlider.Value)
-        End Sub
-    End Class
+    '        yaw = yawSlider.Value
+    '        pitch = pitchSlider.Value
+    '        roll = rollSlider.Value
+    '        pcBufferCount = pcBufferSlider.value
+    '    End Sub
+    'End Class
 
 
 
 
 
-    Public Class Options_OpenGL3 : Inherits OptionParent
-        Public zNear As Double = 0
-        Public zFar As Double = 20
-        Public zTrans As Double = 0.5
-        Public pointSize As Integer = 5
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("OpenGL zNear", 0, 100, zNear)
-                sliders.setupTrackBar("OpenGL zFar", -50, 200, zFar)
-                sliders.setupTrackBar("OpenGL cv.Point Size", 1, 20, pointSize)
-                sliders.setupTrackBar("zTrans (X100)", -1000, 1000, zTrans * 100)
-            End If
-        End Sub
-        Public Sub Run()
-            Static zNearSlider = OptionParent.FindSlider("OpenGL zNear")
-            Static zFarSlider = OptionParent.FindSlider("OpenGL zFar")
-            Static zTransSlider = OptionParent.FindSlider("zTrans (X100)")
-            Static PointSizeSlider = OptionParent.FindSlider("OpenGL cv.Point Size")
+    'Public Class Options_OpenGL2 : Inherits OptionParent
+    '    Public moveAmount As New Scalar(0, 0, 0)
+    '    Public FOV As Double = 80
+    '    Public zNear As Double = 0
+    '    Public zFar As Double = 20
+    '    Public eye As New Vec3f(4, 20, -2)
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("OpenGL Eye X X100", -180, 180, eye(1))
+    '            sliders.setupTrackBar("OpenGL Eye Y X100", -180, 180, eye(0))
+    '            sliders.setupTrackBar("OpenGL Eye Z X100", -180, 180, eye(2))
+    '            sliders.setupTrackBar("OpenGL FOV", 1, 180, FOV)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static eyeXSlider = OptionParent.FindSlider("OpenGL Eye X X100")
+    '        Static eyeYSlider = OptionParent.FindSlider("OpenGL Eye Y X100")
+    '        Static eyeZSlider = OptionParent.FindSlider("OpenGL Eye Z X100")
+    '        Static fovSlider = OptionParent.FindSlider("OpenGL FOV")
 
-            zNear = zNearSlider.Value
-            zFar = zFarSlider.Value
-            pointSize = PointSizeSlider.Value
-            zTrans = zTransSlider.Value / 100
-        End Sub
-    End Class
-
-
-
-
-
-    Public Class Options_OpenGL4 : Inherits OptionParent
-        Public moveAmount As New Scalar(0, 0, 0)
-        Public scaleXYZ As New Vec3f(15, 30, 1)
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("OpenGL shift left/right (X-axis) X100", -300, 300, 0)
-                sliders.setupTrackBar("OpenGL shift up/down (Y-axis) X100", -300, 300, 0)
-                sliders.setupTrackBar("OpenGL shift fwd/back (Z-axis) X100", -300, 300, 0)
-                sliders.setupTrackBar("OpenGL Scale X X10", 1, 100, scaleXYZ(0))
-                sliders.setupTrackBar("OpenGL Scale Y X10", 1, 100, scaleXYZ(1))
-                sliders.setupTrackBar("OpenGL Scale Z X10", 1, 100, scaleXYZ(2))
-            End If
-        End Sub
-        Public Sub Run()
-            Static XmoveSlider = OptionParent.FindSlider("OpenGL shift left/right (X-axis) X100")
-            Static YmoveSlider = OptionParent.FindSlider("OpenGL shift up/down (Y-axis) X100")
-            Static ZmoveSlider = OptionParent.FindSlider("OpenGL shift fwd/back (Z-axis) X100")
-            Static scaleXSlider = OptionParent.FindSlider("OpenGL Scale X X10")
-            Static scaleYSlider = OptionParent.FindSlider("OpenGL Scale Y X10")
-            Static scaleZSlider = OptionParent.FindSlider("OpenGL Scale Z X10")
-
-            moveAmount = New Point3f(XmoveSlider.Value / 100, YmoveSlider.Value / 100, ZmoveSlider.Value / 100)
-            scaleXYZ = New Vec3f(scaleXSlider.Value, scaleYSlider.Value, scaleZSlider.Value)
-        End Sub
-    End Class
-
-
-
-
-    Public Class Options_Stdev : Inherits OptionParent
-        Public stdevThreshold As Single
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Stdev Threshold ", 0, 20, 12)
-            End If
-        End Sub
-        Public Sub Run()
-            Static stdevSlider = OptionParent.FindSlider("Stdev Threshold")
-            stdevThreshold = stdevSlider.value
-        End Sub
-    End Class
+    '        FOV = fovSlider.Value
+    '        eye = New Vec3f(eyeXSlider.Value, eyeYSlider.Value, eyeZSlider.Value)
+    '    End Sub
+    'End Class
 
 
 
 
 
+    'Public Class Options_OpenGL3 : Inherits OptionParent
+    '    Public zNear As Double = 0
+    '    Public zFar As Double = 20
+    '    Public zTrans As Double = 0.5
+    '    Public pointSize As Integer = 5
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("OpenGL zNear", 0, 100, zNear)
+    '            sliders.setupTrackBar("OpenGL zFar", -50, 200, zFar)
+    '            sliders.setupTrackBar("OpenGL cv.Point Size", 1, 20, pointSize)
+    '            sliders.setupTrackBar("zTrans (X100)", -1000, 1000, zTrans * 100)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static zNearSlider = OptionParent.FindSlider("OpenGL zNear")
+    '        Static zFarSlider = OptionParent.FindSlider("OpenGL zFar")
+    '        Static zTransSlider = OptionParent.FindSlider("zTrans (X100)")
+    '        Static PointSizeSlider = OptionParent.FindSlider("OpenGL cv.Point Size")
 
-    Public Class Options_GridStdev : Inherits OptionParent
-        Public depthThreshold As Single
-        Public colorThreshold As Single
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Stdev Depth Threshold X100", 0, 100, 50)
-                sliders.setupTrackBar("Stdev Color Threshold", 0, 100, 20)
-            End If
-        End Sub
-        Public Sub Run()
-            Static depthSlider = OptionParent.FindSlider("Stdev Depth Threshold X100")
-            Static colorSlider = OptionParent.FindSlider("Stdev Color Threshold")
-            depthThreshold = depthSlider.value / 100
-            colorThreshold = colorSlider.value
-        End Sub
-    End Class
+    '        zNear = zNearSlider.Value
+    '        zFar = zFarSlider.Value
+    '        pointSize = PointSizeSlider.Value
+    '        zTrans = zTransSlider.Value / 100
+    '    End Sub
+    'End Class
+
+
+
+
+
+    'Public Class Options_OpenGL4 : Inherits OptionParent
+    '    Public moveAmount As New Scalar(0, 0, 0)
+    '    Public scaleXYZ As New Vec3f(15, 30, 1)
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("OpenGL shift left/right (X-axis) X100", -300, 300, 0)
+    '            sliders.setupTrackBar("OpenGL shift up/down (Y-axis) X100", -300, 300, 0)
+    '            sliders.setupTrackBar("OpenGL shift fwd/back (Z-axis) X100", -300, 300, 0)
+    '            sliders.setupTrackBar("OpenGL Scale X X10", 1, 100, scaleXYZ(0))
+    '            sliders.setupTrackBar("OpenGL Scale Y X10", 1, 100, scaleXYZ(1))
+    '            sliders.setupTrackBar("OpenGL Scale Z X10", 1, 100, scaleXYZ(2))
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static XmoveSlider = OptionParent.FindSlider("OpenGL shift left/right (X-axis) X100")
+    '        Static YmoveSlider = OptionParent.FindSlider("OpenGL shift up/down (Y-axis) X100")
+    '        Static ZmoveSlider = OptionParent.FindSlider("OpenGL shift fwd/back (Z-axis) X100")
+    '        Static scaleXSlider = OptionParent.FindSlider("OpenGL Scale X X10")
+    '        Static scaleYSlider = OptionParent.FindSlider("OpenGL Scale Y X10")
+    '        Static scaleZSlider = OptionParent.FindSlider("OpenGL Scale Z X10")
+
+    '        moveAmount = New Point3f(XmoveSlider.Value / 100, YmoveSlider.Value / 100, ZmoveSlider.Value / 100)
+    '        scaleXYZ = New Vec3f(scaleXSlider.Value, scaleYSlider.Value, scaleZSlider.Value)
+    '    End Sub
+    'End Class
+
+
+
+
+    'Public Class Options_Stdev : Inherits OptionParent
+    '    Public stdevThreshold As Single
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Stdev Threshold ", 0, 20, 12)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static stdevSlider = OptionParent.FindSlider("Stdev Threshold")
+    '        stdevThreshold = stdevSlider.value
+    '    End Sub
+    'End Class
+
+
+
+
+
+
+    'Public Class Options_GridStdev : Inherits OptionParent
+    '    Public depthThreshold As Single
+    '    Public colorThreshold As Single
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Stdev Depth Threshold X100", 0, 100, 50)
+    '            sliders.setupTrackBar("Stdev Color Threshold", 0, 100, 20)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static depthSlider = OptionParent.FindSlider("Stdev Depth Threshold X100")
+    '        Static colorSlider = OptionParent.FindSlider("Stdev Color Threshold")
+    '        depthThreshold = depthSlider.value / 100
+    '        colorThreshold = colorSlider.value
+    '    End Sub
+    'End Class
 
 
 
@@ -7277,18 +7174,18 @@ Namespace VBClasses
 
 
 
-    Public Class Options_FCSLine : Inherits OptionParent
-        Public proximity As Integer
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Proximity in pixels", 0, 100, 10)
-            End If
-        End Sub
-        Public Sub Run()
-            Static proximitySlider = OptionParent.FindSlider("Proximity in pixels")
-            proximity = proximitySlider.value
-        End Sub
-    End Class
+    'Public Class Options_FCSLine : Inherits OptionParent
+    '    Public proximity As Integer
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Proximity in pixels", 0, 100, 10)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static proximitySlider = OptionParent.FindSlider("Proximity in pixels")
+    '        proximity = proximitySlider.value
+    '    End Sub
+    'End Class
 
 
 
@@ -7325,18 +7222,18 @@ Namespace VBClasses
 
 
 
-    Public Class Options_GridCells : Inherits OptionParent
-        Public disparityThreshold As Integer
-        Public Sub New()
-            If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Disparity Threshold", 0, 20, 3)
-            End If
-        End Sub
-        Public Sub Run()
-            Static shiftSlider = OptionParent.FindSlider("Disparity Threshold")
-            disparityThreshold = shiftSlider.value
-        End Sub
-    End Class
+    'Public Class Options_GridCells : Inherits OptionParent
+    '    Public disparityThreshold As Integer
+    '    Public Sub New()
+    '        If sliders.Setup(traceName) Then
+    '            sliders.setupTrackBar("Disparity Threshold", 0, 20, 3)
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static shiftSlider = OptionParent.FindSlider("Disparity Threshold")
+    '        disparityThreshold = shiftSlider.value
+    '    End Sub
+    'End Class
 
 
 
@@ -7672,16 +7569,16 @@ Namespace VBClasses
 
 
 
-    Public Class Options_Cloud : Inherits OptionParent
-        Public deltaThreshold As Double = 5
-        Public Sub New()
-            If (sliders.Setup(traceName)) Then sliders.setupTrackBar("Delta Z threshold (cm)", 0, 100, deltaThreshold)
-        End Sub
-        Public Sub Run()
-            Static deltaSlider = OptionParent.FindSlider("Delta Z threshold (cm)")
-            deltaThreshold = deltaSlider.value / 100
-        End Sub
-    End Class
+    'Public Class Options_Cloud : Inherits OptionParent
+    '    Public deltaThreshold As Double = 5
+    '    Public Sub New()
+    '        If (sliders.Setup(traceName)) Then sliders.setupTrackBar("Delta Z threshold (cm)", 0, 100, deltaThreshold)
+    '    End Sub
+    '    Public Sub Run()
+    '        Static deltaSlider = OptionParent.FindSlider("Delta Z threshold (cm)")
+    '        deltaThreshold = deltaSlider.value / 100
+    '    End Sub
+    'End Class
 
 
 
@@ -7735,23 +7632,23 @@ Namespace VBClasses
 
 
 
-    Public Class Options_WGrid : Inherits OptionParent
-        Public clickName As String
-        Public Sub New()
-            If FindFrm(traceName + " Radio Buttons") Is Nothing Then
-                radio.Setup(traceName)
-                radio.addRadio("Identify Row")
-                radio.addRadio("Identify Col")
-                radio.addRadio("Identify Neighbors")
-                radio.addRadio("Identify Multi-Mask Cells")
-                radio.check(0).Checked = True
-            End If
-        End Sub
-        Public Sub Run()
-            Static frm = FindFrm(traceName + " Radio Buttons")
-            clickName = frm.check(findRadioIndex(frm.check)).Text
-        End Sub
-    End Class
+    'Public Class Options_WGrid : Inherits OptionParent
+    '    Public clickName As String
+    '    Public Sub New()
+    '        If FindFrm(traceName + " Radio Buttons") Is Nothing Then
+    '            radio.Setup(traceName)
+    '            radio.addRadio("Identify Row")
+    '            radio.addRadio("Identify Col")
+    '            radio.addRadio("Identify Neighbors")
+    '            radio.addRadio("Identify Multi-Mask Cells")
+    '            radio.check(0).Checked = True
+    '        End If
+    '    End Sub
+    '    Public Sub Run()
+    '        Static frm = FindFrm(traceName + " Radio Buttons")
+    '        clickName = frm.check(findRadioIndex(frm.check)).Text
+    '    End Sub
+    'End Class
 
 
 

@@ -7,8 +7,8 @@ Namespace VBClasses
 
         Public optionsChanged As Boolean
         Public allOptions As OptionsContainer
-        Public gOptions As OptionsGlobal
-        Public fOptions As OptionsFeatures
+        Public gOptions As OptionsG
+        Public fOptions As OptionsF
         Public treeView As TreeViewForm
         Public homeDir As String
 

@@ -12,6 +12,7 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
+            If src.Channels <> 1 Then src = task.gray
 
             classCount = options.gradations
 
@@ -24,7 +25,7 @@ Namespace VBClasses
 
             For i = 0 To classCount - 1
                 Dim tmp As New Mat
-                InRange(task.gray, binSplit(i), binSplit(i + 1), tmp)
+                InRange(src, binSplit(i), binSplit(i + 1), tmp)
                 Threshold(tmp, tmp, 0, 255, ThresholdTypes.Binary)
                 dst2.SetTo(i + 1, tmp)
             Next

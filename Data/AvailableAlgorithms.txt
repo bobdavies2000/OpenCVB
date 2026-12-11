@@ -54,8 +54,14 @@ Color8U_Bricks
 Color8U_Complementary
 Color8U_Edges
 Color8U_GrayHist
+Color8U_HSV
 Color8U_Hue
+Color8U_LAB
 Color8U_LeftRight
+Color8U_Lines
+Color8U_Ranges
+Color8U_RGB
+Color8U_Views
 Contour_Basics
 Contour_Core
 Contour_Depth
@@ -211,6 +217,7 @@ FeatureMatch_Tracker
 Filter_Basics
 Filter_Basics_Gray
 Filter_Equalize
+Filter_Gradient
 Filter_Laplacian
 FindMinRect_Basics
 FindNonZero_Basics
@@ -586,6 +593,8 @@ RedC_MovingEdges
 RedC_NoDepth
 RedC_Objects
 RedC_PrepEdges
+RedC_RGBLines
+RedC_RGBLines1
 RedC_ViewLeft
 RedC_ViewLR
 RedC_ViewRight

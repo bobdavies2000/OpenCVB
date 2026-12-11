@@ -1307,4 +1307,53 @@ Namespace VBClasses
             If standalone Then SetTrueText(RedC_Basics.indexClick(rcList, indexMap), 3)
         End Sub
     End Class
+
+
+
+
+
+    Public Class RedC_RGBLines1 : Inherits TaskParent
+        Dim rgbLines As New Color8U_Lines
+        Dim redC As New RedC_Basics
+        Dim edges As New Edge_Basics
+        Public Sub New()
+            task.fOptions.EdgeMethods.SelectedItem = "Bin4Way_Sobel"
+            desc = "Floodfill on the output of color8u_Lines"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            rgbLines.Run(src)
+
+            redC.Run(rgbLines.dst0)
+            dst2 = redC.dst2
+            labels(2) = redC.labels(2)
+
+            edges.Run(task.gray)
+            dst2.SetTo(0, edges.dst2)
+        End Sub
+    End Class
+
+
+
+
+    Public Class RedC_RGBLines : Inherits TaskParent
+        Dim rgbLines As New Color8U_Lines
+        Dim redC As New RedC_Basics
+        Dim edges As New Edge_Basics
+        Public Sub New()
+            task.fOptions.grayCheckbox(0).Checked = True
+            task.fOptions.EdgeMethods.SelectedItem = "Bin4Way_Sobel"
+            desc = "Floodfill on the output of color8u_Lines"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            rgbLines.Run(src)
+            edges.Run(task.gray)
+
+            rgbLines.dst0.SetTo(255, edges.dst2)
+            redC.Run(rgbLines.dst0)
+            dst2 = redC.dst2
+            labels(2) = redC.labels(2)
+
+            dst2.SetTo(0, edges.dst2)
+        End Sub
+    End Class
 End Namespace
