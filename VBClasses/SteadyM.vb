@@ -6,6 +6,7 @@ Namespace VBClasses
         Dim ptList As New List(Of cv.Point)
         Dim validList As New List(Of cv.Point)
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
             labels(3) = "steadyCam map of features."
@@ -62,6 +63,7 @@ Namespace VBClasses
         Dim indexList As New List(Of Integer)
         Public delaunay As New Delaunay_Basics
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             desc = "Use M in SteadyCam_Basics to track points."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -107,6 +109,7 @@ Namespace VBClasses
         Dim lp As lpData
         Dim validLine As lpData
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             labels(3) = "steadyCam map of longest line."
             desc = "Use M in SteadyCam_Basics to track the longest line."
@@ -157,6 +160,7 @@ Namespace VBClasses
         Dim longest As lpData
         Dim retained As New List(Of Integer)
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If task.lines Is Nothing Then task.lines = New Line_Basics
             labels(3) = "steadyCam map of longest line."
             desc = "Use M in SteadyCam_Basics to track the longest line."
@@ -205,6 +209,7 @@ Namespace VBClasses
         Dim match As New Match_Basics
         Dim retained As New List(Of Integer)
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If task.lines Is Nothing Then task.lines = New Line_Basics
             labels(3) = "steadyCam map of longest line."
             desc = "Cursor.ai: Keep the saved longest line when longest.rect still matches the stored template above MatchCorrSlider."
@@ -267,6 +272,7 @@ Namespace VBClasses
         Dim lpList As New List(Of lpData)
         Dim validList As New List(Of lpData)
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If task.lines Is Nothing Then task.lines = New Line_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels(3) = "steadyCam map of lines.  It is updated when < X lines are found."
@@ -314,6 +320,7 @@ Namespace VBClasses
         Dim validList As New List(Of cv.Point)
         Dim delaunay As New Delaunay_Basics
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
@@ -373,6 +380,7 @@ Namespace VBClasses
         Dim validList As New List(Of lpData)
         Dim delaunay As New Delaunay_Basics
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If task.lines Is Nothing Then task.lines = New Line_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
@@ -425,6 +433,7 @@ Namespace VBClasses
     Public Class XR_SteadyM_Cells : Inherits TaskParent
         Dim redCloud As New RedCC_Core
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_32F, 0)
             labels(3) = "steadyCam version of redc.IDMap."

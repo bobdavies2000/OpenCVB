@@ -295,6 +295,7 @@ Namespace VBClasses
         Dim fLess As New FeatureLess_Basics
         Dim delaunayFless As New Delaunay_FeatureLess
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If task.redC Is Nothing Then task.redC = New RedC_Basics
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
@@ -408,6 +409,10 @@ Namespace VBClasses
     End Class
 
 
+
+
+
+
     Public Class XR_RedCC_Basics1 : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
@@ -415,6 +420,7 @@ Namespace VBClasses
         Dim rcMapLast As cv.Mat
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If task.redC Is Nothing Then task.redC = New RedC_Basics
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)

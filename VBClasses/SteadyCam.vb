@@ -91,6 +91,7 @@ Namespace VBClasses
         Dim kalman As New Kalman_Basics
         Dim M As New cv.Mat(2, 3, cv.MatType.CV_64FC1)
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             M.Set(Of Double)(0, 0, 1) : M.Set(Of Double)(0, 1, 0) : M.Set(Of Double)(0, 2, 0)
             M.Set(Of Double)(1, 0, 0) : M.Set(Of Double)(1, 1, 1) : M.Set(Of Double)(1, 2, 0)
             desc = "Use Kalman to smooth the behavior of ShiftXY in SteadyCam_Basics"
@@ -191,6 +192,7 @@ Namespace VBClasses
 
     Public Class SteadyCam_WarpAffine : Inherits TaskParent
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             desc = "Cursor.ai: Use SteadyCam_Basics shift output as WarpAffine input, then rotate with verticalizeAngle."
             labels = {"", "", "SteadyCam_Basics match", "Original gray with rotation + shift"}
         End Sub
@@ -216,6 +218,7 @@ Namespace VBClasses
     Public Class SteadyCam_MapTest : Inherits TaskParent
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             labels(2) = "Testing the SteadyCam translation "
             desc = "Testing the steadyCam translation from the current frame to the heartbeat map."
         End Sub

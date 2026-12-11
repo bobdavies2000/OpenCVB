@@ -33,7 +33,6 @@ Namespace VBClasses
 
             task.filterBasics = New Filter_Basics
             task.leftRightBrightness = New LeftRight_Brightness
-            task.steadyCam = New SteadyCam_Basics
             task.dReference = New Grid_ReferenceMap
 
             HeartBeat_Basics.setHeartBeat()
@@ -62,7 +61,7 @@ Namespace VBClasses
             task.grayOriginal = task.gray.Clone
             task.originalPointCloud = task.pointCloud.Clone
             task.leftRightBrightness.Run(New cv.Mat)
-            task.steadyCam.Run(task.gray)
+            If task.steadyCam IsNot Nothing Then task.steadyCam.Run(task.gray)
             task.leftView = task.leftRightBrightness.dst2
             task.rightView = task.leftRightBrightness.dst3
 

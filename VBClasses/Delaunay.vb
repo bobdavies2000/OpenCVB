@@ -6,6 +6,7 @@ Namespace VBClasses
         Public ptList As New List(Of Point2f)
         Public facetList As New List(Of List(Of cv.Point))
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             dst3 = New Mat(dst2.Size(), MatType.CV_8U, 0)
             desc = "Subdivide an image based on ptList."
         End Sub
@@ -607,6 +608,7 @@ Namespace VBClasses
         Public facetList As New List(Of List(Of cv.Point))
         Public snapshotList As New List(Of rcData)
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             desc = "Use the featureless cells to build a map covering the entire image."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)

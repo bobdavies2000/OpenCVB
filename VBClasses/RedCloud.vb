@@ -434,6 +434,7 @@ Namespace VBClasses
         Public fLessBricks As New List(Of cv.Rect)
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If task.edges Is Nothing Then task.edges = New Edge_Basics
             desc = "Identify regions by depth."
         End Sub

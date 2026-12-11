@@ -1442,6 +1442,7 @@ Namespace VBClasses
         Dim hbColor As cv.Mat ' heartbeat color image...
         Public Const ptCountMax As Integer = 10
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels(1) = "The points in the lower left shown here where they originated."
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
@@ -1678,6 +1679,7 @@ Namespace VBClasses
         Public shiftXY As cv.Point2f
         Public lpList As New List(Of lpData)
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels(1) = "The points in the lower left shown here where they originated."
             dst0 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)

@@ -647,24 +647,20 @@ Namespace VBClasses
 
     Public Class Color8U_Ranges : Inherits TaskParent
         Dim edges As New Edge_Basics
-        Dim accum As New AddWeighted_Accumulate
-        Dim plothist As New PlotMouse_Basics
         Public Sub New()
             desc = "Use bricks to eliminate lines that are really just gradient noise."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             edges.Run(task.gray)
-            accum.Run(edges.dst2)
             dst2 = task.color8U.dst2.Clone
+            dst3 = task.color8U.dst3
 
             Dim sortList As New SortedList(Of Integer, cv.Rect)(New compareAllowIdenticalIntegerInverted)
             For Each r In task.gridRects
                 Dim mm = GetMinMax(dst2(r))
                 sortList.Add(mm.range, r)
-                If mm.range < 10 Then Rectangle(dst2, r, black, 0)
+                If mm.range <= 1 Then Rectangle(dst3, r, black, 0)
             Next
-
-
         End Sub
     End Class
 End Namespace

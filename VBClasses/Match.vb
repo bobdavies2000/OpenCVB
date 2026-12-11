@@ -633,6 +633,7 @@ Namespace VBClasses
     Public Class Match_Lines : Inherits TaskParent
         Dim accum As New AddWeighted_Accumulate
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If task.lines Is Nothing Then task.lines = New Line_Basics
             labels(3) = "The current set of lines after steadycam filter."
             dst2 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
@@ -655,6 +656,7 @@ Namespace VBClasses
         Public ptLast As New List(Of Point2f)
         Dim feat As New Feature_Basics
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             desc = "Cursor.ai: Use Match_CenterRect.M to translate a point from the last image to the current image."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -718,6 +720,7 @@ Namespace VBClasses
     Public Class XR_Match_ClickPoint : Inherits TaskParent
         Dim redC As New RedC_Basics
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels(3) = "Once a second, the SteadyCam M factor is updated and this image will match the current cells."
             desc = "Use the clickpoint to confirm the "
@@ -759,6 +762,7 @@ Namespace VBClasses
         Public ptList As New List(Of cv.Point2f)
         Dim knn As New KNN_Basics
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             desc = "Use SteadyCam.M to translate features from the current image to the steadyCam image."
         End Sub

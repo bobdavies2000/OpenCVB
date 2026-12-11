@@ -1,3 +1,20 @@
+**December 18, 2026 Options.vb, SteadyCam**
+
+-   There are over 1600 algorithms in various stages of development.
+    -   1607 classes will be visible in the user interface
+    -   Total source lines for visible classes: 60426
+    -   XR\_ Reference algorithm count: 887
+    -   Cursor.ai algorithms: 76
+    -   Average lines per visible algorithm: 37
+    -   Algorithm groups: 195
+-   Removing the C++ code prompted a review of Options.vb.
+    -   The review meant 2000 lines of code were commented out.
+    -   Number of lines per algorithm dropped.
+-   The SteadCam_Basics algorithm is now an optional task algorithm.
+    -   Only algorithms that need it should call the constructor.
+    -   It improves the frame rate and the M value can then be shared.
+-   Oak-3 and Oak-4 camera support is temporarily dropped as well.
+
 **December 9, 2026 – C++ Supprt, Oak-D**
 
 -   There are over 1500 algorithms in various stages of development.

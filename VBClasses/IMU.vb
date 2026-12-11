@@ -1304,6 +1304,7 @@ Namespace VBClasses
         Public inverseM As New cv.Mat(2, 3, cv.MatType.CV_64FC1)
         Public shiftXY As New cv.Point2f
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             desc = "Cursor.ai: Use the IMU angular velocity and gravity angles to measure camera motion and stabilize the image."
         End Sub
