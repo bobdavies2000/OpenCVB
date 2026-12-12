@@ -7,6 +7,7 @@ Namespace VBClasses
         Public indexMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public fLessMask As New cv.Mat
         Public fLessBricks As New List(Of Integer)
+        Public notFLessBricks As New List(Of Integer)
         Dim diff As New Diff_Basics
         Public Sub New()
             diff.diffLimit = 1
@@ -27,6 +28,8 @@ Namespace VBClasses
                 If CountNonZero(edges.dst2(r)) < task.gridWH Then
                     fLessBricks.Add(i)
                     IDMap(r).SetTo(0)
+                Else
+                    notFLessBricks.Add(i)
                 End If
             Next
 
@@ -88,7 +91,7 @@ Namespace VBClasses
                 End If
 
                 rcList.Add(rc)
-                SetTrueText(CStr(rc.Index), rc.maxDStable, 2)
+                SetTrueText(CStr(rc.ID), rc.maxDStable, 2)
             Next
             dst2 = ApplyPal(IDMap, 0)
 

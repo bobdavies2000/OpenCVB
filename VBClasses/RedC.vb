@@ -5,10 +5,9 @@ Namespace VBClasses
         Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public indexMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public classCount As Integer
+        Dim fLess As New FeatureLess_Basics
         Public Sub New()
             labels(1) = "Thin lines are real edges.  Thick lines are the result of gradient shading."
-            dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
-            If standalone Then task.gOptions.showMyDst1.Checked = True
             desc = "Cursor.ai: Build a RedColor cell for each connected region of a Color8U color class."
         End Sub
         Public Shared Function getRectPlus(rc As rcData) As cv.Rect
@@ -35,6 +34,8 @@ Namespace VBClasses
             Return task.rcD.displayCell()
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
+            fLess.Run(task.gray)
+
             If src.Channels <> 1 Then src = task.color8U.dst2
             classCount = task.color8U.classCount + 2
             Dim histogram As New Mat
@@ -90,28 +91,21 @@ Namespace VBClasses
             For i = 0 To sortList.Count - 1
                 Dim rc = sortList.Values(i)
                 rc.ID = task.color8U.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                rc.index = rcList.Count
+                rc.Index = rcList.Count
                 rcList.Add(rc)
                 IDMap(rc.rect).SetTo(rc.ID, rc.mask)
-                If rc.index < 5 Then SetTrueText(CStr(rc.index), rc.maxDist, 3)
             Next
 
             indexMap.SetTo(0)
             For i = sortList.Count - 1 To 0 Step -1
                 Dim rc = sortList.Values(i)
-                indexMap(rc.rect).SetTo(rc.index, rc.mask)
+                indexMap(rc.rect).SetTo(rc.Index, rc.mask)
             Next
 
             dst2 = ApplyPal(IDMap)
             dst2.SetTo(0, rcList(1).mask)
 
-            If standaloneTest() Then
-                dst1.SetTo(0)
-                For Each rc In rcList
-                    DrawTour(dst1(rc.rect), rc.contour, white, task.lineWidth)
-                Next
-                SetTrueText(RedC_Basics.indexClick(rcList, indexMap), 3)
-            End If
+            If standaloneTest() Then SetTrueText(RedC_Basics.indexClick(rcList, indexMap), 3)
 
             labels(2) = "Below Is the color8u output With " + CStr(task.color8U.classCount) + " colors resulting In " +
                          CStr(rcList.Count) + " cells."

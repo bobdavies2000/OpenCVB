@@ -506,4 +506,39 @@ Namespace VBClasses
             Next
         End Sub
     End Class
+
+
+
+
+
+    Public Class Distance_FLess : Inherits TaskParent
+        Dim fLess As New FeatureLess_Basics
+        Dim options As New Options_Distance
+        Public Sub New()
+            desc = "Find the distance to each featureless region "
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            options.Run()
+
+            fLess.Run(task.gray)
+            dst2 = fLess.dst2
+            labels(2) = fLess.labels(2)
+
+            dst1 = Not fLess.fLessMask
+
+            Dim dist32f As New cv.Mat
+            DistanceTransform(dst1, dist32f, options.distanceType, DistanceTransformMasks.Precise, MatType.CV_32F)
+            Normalize(dist32f, dist32f, 0, 255, cv.NormTypes.MinMax)
+            dist32f.ConvertTo(dst0, cv.MatType.CV_8U)
+            dst0.SetTo(0, fLess.fLessMask)
+
+            Dim dist8uC3 As New cv.Mat
+            CvtColor(dst0, dist8uC3, cv.ColorConversionCodes.GRAY2BGR)
+            dst3 = task.color8U.dst3
+            fLess.dst2.CopyTo(dst3, fLess.fLessMask)
+
+            dst3 = ShowAddweighted(dst3, dist8uC3, labels(3))
+        End Sub
+    End Class
+
 End Namespace

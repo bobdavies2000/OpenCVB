@@ -1,3 +1,4 @@
+Imports System.Threading.Tasks
 Imports OpenCvSharp
 Imports OpenCvSharp.Cv2
 Imports cv = OpenCvSharp
@@ -670,27 +671,43 @@ Namespace VBClasses
 
 
 
-    Public Class Color8U_RowByRow : Inherits TaskParent
-        Dim edges As New Edge_Basics
+    Public Class Color8U_FLess1 : Inherits TaskParent
+        Dim fLess As New FeatureLess_Basics
+        Public classCount As Integer
         Public Sub New()
-            If standalone Then task.gOptions.showMyDst1.Checked = True
-            desc = "Process each row of bricks and floodfill bricks before and after."
+            desc = "Use the featureLess regions to remove gradient edges and consolidate the color regions."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            edges.Run(task.gray)
-            dst2 = task.color8U.dst2.Clone
-            dst3 = task.color8U.dst3.Clone
-            dst1.SetTo(0)
+            If standaloneTest() Then
+                dst2 = task.color8U.dst2.Clone
+                dst3 = task.color8U.dst3.Clone
+            End If
 
-            For Each r In task.gridRects
-                Dim mm = GetMinMax(dst2(r))
-                If mm.range <= 1 Then
-                    Dim val = dst2.Get(Of Byte)(r.TopLeft.Y, r.TopLeft.X)
+            fLess.Run(task.gray)
 
-                    dst3(r).SetTo(0)
-                    src(r).CopyTo(dst1(r))
-                End If
+            classCount = task.color8U.classCount + 2
+            Dim histogram As New Mat
+            Dim ranges() As Rangef = {New Rangef(0, classCount)}
+            Dim histArray(histogram.Rows - 1) As Single
+            Dim mask As New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
+            Dim rect As cv.Rect
+            For Each rc In fLess.rcList
+                If rc.Index = 0 Then Continue For
+                CalcHist({dst2(rc.rect)}, {0}, New Mat, histogram, 1, {classCount}, ranges)
+                histogram.GetArray(Of Single)(histArray)
+                For i = 1 To histArray.Length - 1
+                    If histArray(i) > 0 Then
+                        Dim flags = FloodFillFlags.FixedRange Or (i << 8)
+                        Dim count = FloodFill(dst2, mask, rc.maxDist, 255, rect, 0, 0, flags)
+                    End If
+                Next
+                Exit For
             Next
+
+
+            If standaloneTest() Then
+                ' fLess.dst2.CopyTo(dst3, fLess.fLessMask)
+            End If
         End Sub
     End Class
 End Namespace

@@ -53,6 +53,7 @@ Color8U_Basics
 Color8U_Bricks
 Color8U_Complementary
 Color8U_Edges
+Color8U_FLess1
 Color8U_GrayHist
 Color8U_HSV
 Color8U_Hue
@@ -61,7 +62,6 @@ Color8U_LeftRight
 Color8U_Lines
 Color8U_Ranges
 Color8U_RGB
-Color8U_RowByRow
 Color8U_Views
 Contour_Basics
 Contour_Core
@@ -131,6 +131,7 @@ Dilate_MaskDepth
 Disparity_Basics
 Distance_Basics
 Distance_Depth
+Distance_FLess
 Distance_Foreground
 Distance_Instant
 Distance_Labels
