@@ -13,6 +13,8 @@
 -   The SteadCam_Basics algorithm is now an optional task algorithm.
     -   Only algorithms that need it should call the constructor.
     -   It improves the frame rate and the M value can then be shared.
+-   OpenCVB was upgraded to the latest OpenCVSharp [**5.1.0.20261212**](https://github.com/shimat/opencvsharp/releases/tag/5.1.0.20261212)
+    -   StereoLabs C\# interface was also upgraded.
 -   Oak-3 and Oak-4 camera support is temporarily dropped as well.
 
 **December 9, 2026 – C++ Supprt, Oak-D**

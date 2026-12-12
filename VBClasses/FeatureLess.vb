@@ -21,8 +21,7 @@ Namespace VBClasses
 
             For Each r In task.gridRects
                 If r.Height <> task.gridWH Or r.Width <> task.gridWH Then Continue For ' odd sizes.
-                If CountNonZero(edges.dst2(r)) > 0 Then Continue For
-                IDMap(r).SetTo(0)
+                If CountNonZero(edges.dst2(r)) < task.gridWH Then IDMap(r).SetTo(0)
             Next
 
             Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
@@ -78,11 +77,13 @@ Namespace VBClasses
                     End If
                 End If
 
+                'If CountNonZero(IDMap(rc.rect)) <> rc.rect.Width * rc.rect.Height Then
                 rc.Index = rcList.Count
                 IDMap(rc.rect).SetTo(rc.ID, rc.mask)
                 indexMap(rc.rect).SetTo(rc.Index, rc.mask)
                 rcList.Add(rc)
                 SetTrueText(CStr(rc.age), rc.maxDStable, 2)
+                'End If
             Next
             dst2 = ApplyPal(IDMap, 0)
 
