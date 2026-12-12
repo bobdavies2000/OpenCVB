@@ -3,6 +3,7 @@ Namespace VBClasses
     Public Class Diff_Basics : Inherits TaskParent
         Public changedPixels As Integer
         Public lastFrame As New Mat(dst2.Size, MatType.CV_8U, 0)
+        Public diffLimit As Integer = -1
         Public Sub New()
             labels = {"", "", "Highlighting the changed pixels ", "AbsDiff output"}
             dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)
@@ -13,7 +14,12 @@ Namespace VBClasses
 
             dst3.SetTo(0)
             Absdiff(src, lastFrame, dst3)
-            Threshold(dst3, dst2, task.colorDiffThreshold, 255, ThresholdTypes.Binary)
+
+            If diffLimit > 0 Then
+                Threshold(dst3, dst2, diffLimit, 255, ThresholdTypes.Binary)
+            Else
+                Threshold(dst3, dst2, task.colorDiffThreshold, 255, ThresholdTypes.Binary)
+            End If
             changedPixels = CountNonZero(dst2)
             lastFrame = src.Clone
             strOut = "Motion detected - " + CStr(changedPixels) + " pixels changed with threshold " +
@@ -21,7 +27,6 @@ Namespace VBClasses
             SetTrueText(strOut, 3)
         End Sub
     End Class
-
 
 
 

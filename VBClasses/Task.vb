@@ -77,7 +77,7 @@ Namespace VBClasses
             If task.minCellSize = 0 Then task.minCellSize = 1
 
             ' if not a task algorithm, then we need to run the algorithm.  
-            task.needtoRunAlgorithm = Not task.Algorithms.algTasks.Contains(task.Settings.algorithm)
+            task.needtoRunAlgorithm = True ' Not task.Algorithms.algTasks.Contains(task.Settings.algorithm)
         End Sub
         Public Sub RunAlgorithm()
             Dim displayObject = task.MainUI_Algorithm

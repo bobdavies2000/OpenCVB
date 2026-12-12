@@ -6,7 +6,9 @@ Namespace VBClasses
         Public IDMap As New cv.Mat(dst2.Size, MatType.CV_8U, 0)
         Public indexMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public fLessMask As New cv.Mat
+        Dim diff As New Diff_Basics
         Public Sub New()
+            diff.diffLimit = 1
             labels(2) = "Use color to determine if the cell is tracked."
             desc = "Use bricks to eliminate gradient lines and find the featureless regions."
         End Sub
@@ -19,8 +21,8 @@ Namespace VBClasses
 
             For Each r In task.gridRects
                 If r.Height <> task.gridWH Or r.Width <> task.gridWH Then Continue For ' odd sizes.
-                Dim mm = GetMinMax(IDMap(r))
-                If mm.range <= 1 Then IDMap(r).SetTo(0)
+                If CountNonZero(edges.dst2(r)) > 0 Then Continue For
+                IDMap(r).SetTo(0)
             Next
 
             Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
@@ -28,43 +30,69 @@ Namespace VBClasses
             Dim mask = New Mat(New Size(IDMap.Width + 2, IDMap.Height + 2), MatType.CV_8U, 0)
             Dim flags = FloodFillFlags.FixedRange Or (255 << 8)
             Dim singleBrick = task.gridWH * task.gridWH
-            Dim index As Integer = 255
+            Dim nextID As Integer = 255
             For Each r In task.gridRects
                 Dim val = IDMap.Get(Of Byte)(r.TopLeft.Y, r.TopLeft.X)
                 If val = 0 Then
-                    Dim count = FloodFill(IDMap, mask, r.TopLeft, index, rect, 0, 0, flags)
+                    Dim count = FloodFill(IDMap, mask, r.TopLeft, nextID, rect, 0, 0, flags)
                     If count <= singleBrick Then
                         IDMap(r).SetTo(0)
                         Continue For
                     End If
-                    Dim rc = New rcData(IDMap(rect), rect, index) With {.ID = index}
+                    Dim rc = New rcData(IDMap(rect), rect, nextID) With {.ID = 255 - nextID + 1}
                     sortList.Add(count, rc)
-                    index -= 1
+                    nextID -= 1
                 End If
             Next
 
-            Threshold(IDMap, fLessMask, index, 255, cv.ThresholdTypes.Binary)
+            Threshold(IDMap, fLessMask, nextID, 255, cv.ThresholdTypes.Binary)
             IDMap.SetTo(0, Not fLessMask)
 
+            diff.Run(indexMap)
+
+            indexMap.SetTo(0)
             rcList.Clear()
             rcList.Add(New rcData) ' placeholder for zero...
             For Each rc In sortList.Values
+                If heartbeatLTX() = False Then
+                    Dim val = diff.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                    Dim indexLast = lastIndex.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                    If rc.motionPixels = 0 And val = 0 Then
+                        If indexLast > 0 And indexLast < lastList.Count Then
+                            Dim rcLast = lastList(indexLast)
+                            rc = rcLast
+                            If rc.age < 99 Then rc.age += 1
+                            Dim val1 = indexMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                            Dim val2 = indexMap.Get(Of Byte)(rcLast.maxDStable.Y, rcLast.maxDStable.X)
+                            If val1 = val2 Then rc.maxDStable = rcLast.maxDStable Else rc.maxDStable = rc.maxDist
+                        End If
+                    Else
+                        If indexLast > 0 And indexLast < lastList.Count Then
+                            Dim rcLast = lastList(indexLast)
+                            rc.ID = rcLast.ID
+                            If rcLast.age < 99 Then rc.age = rcLast.age + 1 Else rc.age = 99
+                            Dim val1 = indexMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                            Dim val2 = indexMap.Get(Of Byte)(rcLast.maxDStable.Y, rcLast.maxDStable.X)
+                            If val1 = val2 Then rc.maxDStable = rcLast.maxDStable Else rc.maxDStable = rc.maxDist
+                        End If
+                    End If
+                End If
+
                 rc.Index = rcList.Count
                 IDMap(rc.rect).SetTo(rc.ID, rc.mask)
                 indexMap(rc.rect).SetTo(rc.Index, rc.mask)
                 rcList.Add(rc)
+                SetTrueText(CStr(rc.age), rc.maxDStable, 2)
             Next
             dst2 = ApplyPal(IDMap, 0)
 
-            If heartbeatX() Then
-                index = indexMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
-                If index > 0 Then
-                    Dim rc = rcList(index)
-                    SetTrueText(rc.displayCell(), 3)
-                End If
+            Dim mapIndex = indexMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
+            If mapIndex > 0 Then
+                task.rcD = rcList(mapIndex)
+                strOut = task.rcD.displayCell()
             End If
-
-            labels(3) = CStr(255 - index) + " featureLess cells found."
+            SetTrueText(strOut, 3)
+            labels(3) = CStr(rcList.Count - 1) + " featureLess cells found."
         End Sub
     End Class
 

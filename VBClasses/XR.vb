@@ -1388,6 +1388,7 @@ Namespace VBClasses
     Public Class XR_RedCC_SteadyCam : Inherits TaskParent
         Dim redCloud As New RedCC_Core
         Public Sub New()
+            If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             desc = "Build the RedC cells using the task.steadyCam output."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -1419,6 +1420,7 @@ Namespace VBClasses
 
             dst1.SetTo(0)
             For Each rc In redCloud.rcList
+                If rc.Index = 0 Then Continue For
                 If rc.pixels > 100 Then
                     Dim epsilon = 0.01 * Cv2.ArcLength(rc.contour, True)
                     Dim simplified() As Point = Cv2.ApproxPolyDP(rc.contour.ToArray, epsilon, True)
@@ -1584,7 +1586,7 @@ Namespace VBClasses
             Dim index As Integer
             If task.mouseClickFlag Then clickPoint = task.clickPoint
             index = dst0.Get(Of Integer)(clickPoint.Y, clickPoint.X)
-            If index = 0 Then Exit Sub
+            If index = 0 Or index >= redCloud.rcList.Count Then Exit Sub
 
             Dim rcD = redCloud.rcList(index - 1)
             SetTrueText(rcD.displayCell() + vbCrLf, 1)

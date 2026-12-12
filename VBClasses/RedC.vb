@@ -4,6 +4,7 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public indexMap As New Mat(dst2.Size, MatType.CV_8U, 0)
+        Public classCount As Integer
         Public Sub New()
             labels(1) = "Thin lines are real edges.  Thick lines are the result of gradient shading."
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
@@ -35,10 +36,10 @@ Namespace VBClasses
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
             If src.Channels <> 1 Then src = task.color8U.dst2
-
+            classCount = task.color8U.classCount + 2
             Dim histogram As New Mat
-            Dim ranges() As Rangef = {New Rangef(0, 256)}
-            CalcHist({src}, {0}, New Mat, histogram, 1, {256}, ranges)
+            Dim ranges() As Rangef = {New Rangef(0, classCount)}
+            CalcHist({src}, {0}, New Mat, histogram, 1, {classCount}, ranges)
             Dim histArray(histogram.Rows - 1) As Single
             histogram.GetArray(Of Single)(histArray)
 
@@ -1359,4 +1360,9 @@ Namespace VBClasses
             If standalone Then SetTrueText(RedC_Basics.indexClick(rcList, indexMap), 3)
         End Sub
     End Class
+
+
+
+
+
 End Namespace
