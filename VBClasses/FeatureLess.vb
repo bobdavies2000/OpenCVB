@@ -6,6 +6,7 @@ Namespace VBClasses
         Public IDMap As New cv.Mat(dst2.Size, MatType.CV_8U, 0)
         Public indexMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public fLessMask As New cv.Mat
+        Public fLessBricks As New List(Of Integer)
         Dim diff As New Diff_Basics
         Public Sub New()
             diff.diffLimit = 1
@@ -19,9 +20,14 @@ Namespace VBClasses
             Dim lastIndex = indexMap.Clone
             IDMap = task.color8U.dst2.Clone
 
-            For Each r In task.gridRects
+            fLessBricks.Clear()
+            For i = 0 To task.gridRects.Count - 1
+                Dim r = task.gridRects(i)
                 If r.Height <> task.gridWH Or r.Width <> task.gridWH Then Continue For ' odd sizes.
-                If CountNonZero(edges.dst2(r)) < task.gridWH Then IDMap(r).SetTo(0)
+                If CountNonZero(edges.dst2(r)) < task.gridWH Then
+                    fLessBricks.Add(i)
+                    IDMap(r).SetTo(0)
+                End If
             Next
 
             Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
@@ -30,7 +36,8 @@ Namespace VBClasses
             Dim flags = FloodFillFlags.FixedRange Or (255 << 8)
             Dim singleBrick = task.gridWH * task.gridWH
             Dim nextID As Integer = 255
-            For Each r In task.gridRects
+            For Each i In fLessBricks
+                Dim r = task.gridRects(i)
                 Dim val = IDMap.Get(Of Byte)(r.TopLeft.Y, r.TopLeft.X)
                 If val = 0 Then
                     Dim count = FloodFill(IDMap, mask, r.TopLeft, nextID, rect, 0, 0, flags)
@@ -45,45 +52,43 @@ Namespace VBClasses
             Next
 
             Threshold(IDMap, fLessMask, nextID, 255, cv.ThresholdTypes.Binary)
-            IDMap.SetTo(0, Not fLessMask)
 
             diff.Run(indexMap)
 
+            IDMap.SetTo(0)
             indexMap.SetTo(0)
             rcList.Clear()
             rcList.Add(New rcData) ' placeholder for zero...
+            Dim rcLast As New rcData
             For Each rc In sortList.Values
                 If heartbeatLTX() = False Then
-                    Dim val = diff.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                    Dim valDiff = diff.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                     Dim indexLast = lastIndex.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                    If rc.motionPixels = 0 And val = 0 Then
-                        If indexLast > 0 And indexLast < lastList.Count Then
-                            Dim rcLast = lastList(indexLast)
+                    rcLast = Nothing
+                    If indexLast > 0 And indexLast < lastList.Count Then rcLast = lastList(indexLast)
+                    If rcLast IsNot Nothing Then
+                        If rc.motionPixels = 0 And valDiff = 0 Then
                             rc = rcLast
+                            rc.motionPixels = 0
                             If rc.age < 99 Then rc.age += 1
-                            Dim val1 = indexMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                            Dim val2 = indexMap.Get(Of Byte)(rcLast.maxDStable.Y, rcLast.maxDStable.X)
-                            If val1 = val2 Then rc.maxDStable = rcLast.maxDStable Else rc.maxDStable = rc.maxDist
-                        End If
-                    Else
-                        If indexLast > 0 And indexLast < lastList.Count Then
-                            Dim rcLast = lastList(indexLast)
+                        Else
                             rc.ID = rcLast.ID
                             If rcLast.age < 99 Then rc.age = rcLast.age + 1 Else rc.age = 99
-                            Dim val1 = indexMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                            Dim val2 = indexMap.Get(Of Byte)(rcLast.maxDStable.Y, rcLast.maxDStable.X)
-                            If val1 = val2 Then rc.maxDStable = rcLast.maxDStable Else rc.maxDStable = rc.maxDist
                         End If
                     End If
                 End If
 
-                'If CountNonZero(IDMap(rc.rect)) <> rc.rect.Width * rc.rect.Height Then
                 rc.Index = rcList.Count
                 IDMap(rc.rect).SetTo(rc.ID, rc.mask)
                 indexMap(rc.rect).SetTo(rc.Index, rc.mask)
+
+                If rcLast IsNot Nothing Then
+                    Dim valD = indexMap.Get(Of Byte)(rcLast.maxDStable.Y, rcLast.maxDStable.X)
+                    If valD <> rc.Index Then rc.maxDStable = rc.maxDist Else rc.maxDStable = rcLast.maxDStable
+                End If
+
                 rcList.Add(rc)
-                SetTrueText(CStr(rc.age), rc.maxDStable, 2)
-                'End If
+                SetTrueText(CStr(rc.Index), rc.maxDStable, 2)
             Next
             dst2 = ApplyPal(IDMap, 0)
 
