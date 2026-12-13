@@ -31,7 +31,6 @@ Namespace VBClasses
         Public fLessMask As Mat
 
         Public firstPass As Boolean = True
-        Public needtoRunAlgorithm As Boolean = True ' Don't need to run the algorithm if it is a task algorithm.
         Public Algorithms As TaskAlgorithms
 
         ' treeview data

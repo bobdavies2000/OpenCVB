@@ -75,9 +75,6 @@ Namespace VBClasses
             task.quads(3) = New cv.Rect(w / 2, h / 2, w / 2, h / 2)
             task.minCellSize = w * h * 0.001
             If task.minCellSize = 0 Then task.minCellSize = 1
-
-            ' if not a task algorithm, then we need to run the algorithm.  
-            task.needtoRunAlgorithm = True ' Not task.Algorithms.algTasks.Contains(task.Settings.algorithm)
         End Sub
         Public Sub RunAlgorithm()
             Dim displayObject = task.MainUI_Algorithm
@@ -99,7 +96,7 @@ Namespace VBClasses
 
 
             If task.pauseOn = False Then
-                If task.needtoRunAlgorithm Or task.cpu.displayObjectIndex < 0 Then
+                If task.cpu.displayObjectIndex < 0 Then
                     displayObject.trueData.Clear()
                     task.MainUI_Algorithm.Run(src.Clone) ' <<<<<<<< This is where the VB algorithm runs...
                 Else

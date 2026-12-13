@@ -1,3 +1,5 @@
+Imports System.Windows.Documents
+
 Namespace VBClasses
     Public Class CPUTime
         ' TreeView and trace Data.
@@ -12,6 +14,23 @@ Namespace VBClasses
         Public displayObjectName As String
         Public displayObjectIndex As Integer
         Public activeObjects As New List(Of Object)
+        Public Sub startRun(algName As String)
+            algorithmNames.Clear()
+            algorithm_ms.Clear()
+            algorithmTimes.Clear()
+
+            algorithmNames.Add("Wait For Input")
+            algorithm_ms.Add(0)
+            algorithmTimes.Add(Now)
+
+            algorithmNames.Add(algName)
+            algorithm_ms.Add(0)
+            algorithmTimes.Add(Now)
+
+            algorithmStack = New Stack()
+            algorithmStack.Push(0)
+            algorithmStack.Push(1)
+        End Sub
         Public Sub measureStartRun(algName As String)
             Dim nextTime = Now
             If algorithmNames.Contains(algName) = False Then
@@ -46,23 +65,6 @@ Namespace VBClasses
             ' Resume timing the parent frame when one remains.
             If algorithmStack.Count > 1 Then algorithmTimes(CInt(algorithmStack.Peek)) = nextTime
         End Sub
-        Public Sub startRun(algName As String)
-            algorithmNames.Clear()
-            algorithm_ms.Clear()
-            algorithmTimes.Clear()
-
-            algorithmNames.Add("Wait For Input")
-            algorithm_ms.Add(0)
-            algorithmTimes.Add(Now)
-
-            algorithmNames.Add(algName)
-            algorithm_ms.Add(0)
-            algorithmTimes.Add(Now)
-
-            algorithmStack = New Stack()
-            algorithmStack.Push(0)
-            algorithmStack.Push(1)
-        End Sub
         Public Shared Function PrepareReport(treeData As List(Of String)) As String
             Static percentTime As String = ""
 
@@ -73,25 +75,21 @@ Namespace VBClasses
                 task.cpu.algorithm_ms(i) = 0
             Next
 
-            Dim saveWaitTime As String = ""
             Dim PercentTimes As New SortedList(Of Single, String)(New compareAllowIdenticalSingleInverted)
             Dim percentStr As String = ""
             For i = 0 To algorithm_ms.Count - 1
                 algorithm_ms(i) /= sumTime
                 If algorithm_ms(i) < 0 Then algorithm_ms(i) = 0
-                If i >= task.cpu.algorithmNames.Count Then Exit For
                 Dim str = algorithm_ms(i).ToString("00.0%") + " " + task.cpu.algorithmNames(i)
                 If task.cpu.displayObjectName IsNot Nothing Then
                     If task.cpu.displayObjectName.Length > 0 Then
                         If str.Contains(task.cpu.displayObjectName) Then percentStr = str
                     End If
                 End If
-                If task.cpu.algorithmNames(i).Contains("Wait For Input") Then
-                    saveWaitTime = str
-                Else
-                    PercentTimes.Add(algorithm_ms(i), str)
-                End If
+                PercentTimes.Add(algorithm_ms(i), str)
             Next
+
+
             Dim paintStr = task.cpu.paintTime.ToString(fmt1) + " ms paint time / second"
             task.cpu.paintTime = 0
 
@@ -112,7 +110,6 @@ Namespace VBClasses
             End If
 
             Dim timeDataTree As New List(Of String)(treeData)
-            percentTime += saveWaitTime + vbCrLf
             percentTime += paintStr + vbCrLf + vbCrLf
             For i = 0 To PercentTimes.Count - 1
                 If PercentTimes.ElementAt(i).Key > 0.01 Then
