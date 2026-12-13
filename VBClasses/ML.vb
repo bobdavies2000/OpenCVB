@@ -560,7 +560,7 @@ Namespace VBClasses
     Public Class ML_RandomForest : Inherits TaskParent
         Implements IDisposable
         Public trainMat As New Mat
-        Public trainResponse As Mat ' 32FC1 format
+        Public trainResponse As New Mat
         Public testMat As New Mat
         Public predictions As New Mat
         Dim rtrees As RTrees
@@ -573,8 +573,10 @@ Namespace VBClasses
                 SetTrueText("No output when run standalone...")
                 Exit Sub
             End If
+
             Dim nSamples = trainMat.Rows
             Dim varCount = trainMat.Cols
+            If nSamples = 0 Then Exit Sub
             If trainResponse.Rows <> nSamples Then
                 SetTrueText("ML_RandomForest: trainResponse must be " + CStr(nSamples) + "x1 (one label per row of trainMat).")
                 Exit Sub

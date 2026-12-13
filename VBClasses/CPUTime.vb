@@ -67,6 +67,15 @@ Namespace VBClasses
         End Sub
         Public Shared Function PrepareReport(treeData As List(Of String)) As String
             Static percentTime As String = ""
+            Static lastMeasureTime As DateTime = Now
+            Dim nextMeasureTime As DateTime = Now
+
+            Dim elapsedWaitTicks = nextMeasureTime.Ticks - lastMeasureTime.Ticks
+            Dim spanWait = New TimeSpan(elapsedWaitTicks)
+            lastMeasureTime = nextMeasureTime
+
+            ' measureSpan is the number of milliseconds since last call
+            Dim measureSpan = spanWait.Ticks / TimeSpan.TicksPerMillisecond
 
             Dim algorithm_ms = New List(Of Single)(task.cpu.algorithm_ms)
             Dim sumTime = algorithm_ms.Sum()
@@ -75,10 +84,11 @@ Namespace VBClasses
                 task.cpu.algorithm_ms(i) = 0
             Next
 
+            algorithm_ms(0) = measureSpan - sumTime
             Dim PercentTimes As New SortedList(Of Single, String)(New compareAllowIdenticalSingleInverted)
             Dim percentStr As String = ""
             For i = 0 To algorithm_ms.Count - 1
-                algorithm_ms(i) /= sumTime
+                algorithm_ms(i) /= measureSpan
                 If algorithm_ms(i) < 0 Then algorithm_ms(i) = 0
                 Dim str = algorithm_ms(i).ToString("00.0%") + " " + task.cpu.algorithmNames(i)
                 If task.cpu.displayObjectName IsNot Nothing Then

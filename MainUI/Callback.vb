@@ -61,12 +61,6 @@ Namespace MainApp
 
                                    vbc.task.cpu.algorithmTimes(1) = Now
 
-                                   Dim elapsedWaitTicks = vbc.task.cpu.algorithmTimes(1).Ticks - vbc.task.cpu.algorithmTimes(0).Ticks
-                                   Dim spanWait = New TimeSpan(elapsedWaitTicks)
-                                   vbc.task.cpu.algorithm_ms(0) += spanWait.Ticks / TimeSpan.TicksPerMillisecond
-
-                                   vbc.task.cpu.algorithmTimes(0) = vbc.task.cpu.algorithmTimes(1)  ' start time algorithm = end time wait.
-
                                    SyncLock camera.cameraMutex
                                        camera.color.CopyTo(vbc.task.color)
                                        camera.pointCloud.CopyTo(vbc.task.pointCloud)
@@ -81,14 +75,9 @@ Namespace MainApp
 
                                    vbc.task.RunAlgorithm()
 
-                                   vbc.task.cpu.algorithmTimes(1) = Now
-
-                                   elapsedWaitTicks = vbc.task.cpu.algorithmTimes(1).Ticks - vbc.task.cpu.algorithmTimes(0).Ticks
-
-                                   spanWait = New TimeSpan(elapsedWaitTicks)
+                                   Dim elapsedWaitTicks = Now.Ticks - vbc.task.cpu.algorithmTimes(1).Ticks
+                                   Dim spanWait = New TimeSpan(elapsedWaitTicks)
                                    vbc.task.cpu.algorithm_ms(1) += spanWait.Ticks / TimeSpan.TicksPerMillisecond
-
-                                   vbc.task.cpu.algorithmTimes(0) = vbc.task.cpu.algorithmTimes(1) ' start time wait = end time algorithm
 
                                    elapsedWaitTicks = vbc.task.cpu.algorithmTimes(1).Ticks - lastPaintTime.Ticks
                                    spanWait = New TimeSpan(elapsedWaitTicks)

@@ -1089,6 +1089,7 @@ Namespace VBClasses
             End If
 
             ml.Run(emptyMat)
+            If ml.predictions.Width = 0 Then Exit Sub
 
             dst3.SetTo(0)
             Dim maxClass As Integer
@@ -2471,8 +2472,8 @@ Namespace VBClasses
             desc = "Experiment intended to fill the zeros between edges and featureless cells."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            'fLess.Run(task.gray)
-            'dst2 = fLess.dst2
+            fLess.Run(task.gray)
+            dst2 = fLess.dst2
 
             'CvtColor(dst2, dst1, cv.ColorConversionCodes.BGR2GRAY)
             'InRange(dst1, 0, 0, dst0)
