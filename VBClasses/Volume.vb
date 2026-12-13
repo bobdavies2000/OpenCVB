@@ -22,6 +22,7 @@ Namespace VBClasses
             Dim yList As New List(Of Single)
             Dim zList As New List(Of Single)
             For Each pt In rc.contour
+                pt = validatePoint(pt)
                 Dim vec = task.pointCloud.Get(Of Vec3f)(pt.Y, pt.X)
                 If vec(0) <> 0 Then xList.Add(vec(0))
                 If vec(1) <> 0 Then yList.Add(vec(1))

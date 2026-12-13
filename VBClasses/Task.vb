@@ -86,8 +86,6 @@ Namespace VBClasses
                 task.allOptions.layoutOptions(normalRequest:=True)
             End If
 
-            If task.firstPass Then task.cpu.initialize(Settings.algorithm)
-
             Dim src = task.color
             If src.Width = 0 Or task.pointCloud.Width = 0 Then Exit Sub ' camera data is not ready.
 

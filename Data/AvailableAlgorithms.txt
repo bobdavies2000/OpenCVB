@@ -210,6 +210,7 @@ FeatureLess_Matching
 FeatureLess_Ordered
 FeatureLess_OrderKNN
 FeatureLess_SteadyCam
+FeatureLess_Test
 FeatureLess_Tracker
 FeatureMatch_Basics
 FeatureMatch_BRISK
@@ -692,8 +693,6 @@ Structured_SliceEither
 Structured_SliceH
 Structured_SliceV
 SuperPixel_Basics
-SuperRes_Basics
-SuperRes_Input
 SVM_Basics
 SVM_SampleData
 Swarm_Basics
@@ -1584,7 +1583,6 @@ XR_Structured_SurveyH
 XR_Structured_SurveyV
 XR_Structured_TransformH
 XR_Structured_TransformV
-XR_SuperRes_SubPixelZoom
 XR_SVD_Example
 XR_SVD_Example2
 XR_SVD_Gaussian

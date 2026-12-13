@@ -175,7 +175,6 @@ Stitch
 Stripes
 Structured
 SuperPixel
-SuperRes
 SVM
 Swarm
 Texture

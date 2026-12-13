@@ -479,8 +479,8 @@ Namespace VBClasses
                 strout += "depthMin/Avg/Max = " + depthMin.ToString(fmt2) + " "
                 strout += depthAvg.ToString(fmt2) + " " + depthMax.ToString(fmt2) + vbCrLf
                 strout += "Depth Tier = " + CStr(depthTier) + vbCrLf
-                strout += "grayMin/Avg/Max = " + grayMin.ToString(fmt2) + " "
-                strout += grayAvg.ToString(fmt2) + " " + grayMax.ToString(fmt2) + vbCrLf
+                strout += "grayMin/Avg/Max = " + grayMin.ToString(fmt0) + " "
+                strout += grayAvg.ToString(fmt0) + " " + grayMax.ToString(fmt0) + vbCrLf
                 strout += "Gray Tier = " + CStr(grayTier) + vbCrLf
                 strout += "MaxDist = " + CStr(maxDist.X) + ", " + CStr(maxDist.Y) + vbCrLf
                 strout += "MaxDStable = " + CStr(maxDStable.X) + ", " + CStr(maxDStable.Y) + vbCrLf

@@ -88,7 +88,6 @@ Namespace VBClasses
                 End If
                 task.cpu.callTrace(i) = td
             Next
-            If standalone Then task.cpu.initialize(traceName)
         End Sub
         Public Sub SetTrueText(text As String, pt As cv.Point, Optional picTag As Integer = 2)
             SetTrueTextBase(text, pt, picTag)
@@ -156,13 +155,13 @@ Namespace VBClasses
             task.cpu.measureStartRun(traceName)
 
             trueData.Clear()
-            'Try
-            RunAlg(src)
-            'Catch ex As Exception
-            '    Debug.WriteLine($"Exception in {traceName}: {ex.Message}")
-            '    Debug.WriteLine($"Stack trace: {ex.StackTrace}")
-            '    Debugger.Break()
-            'End Try
+            Try
+                RunAlg(src)
+            Catch ex As Exception
+                Debug.WriteLine($"Exception in {traceName}: {ex.Message}")
+                Debug.WriteLine($"Stack trace: {ex.StackTrace}")
+                Debugger.Break()
+            End Try
 
             task.cpu.measureEndRun()
         End Sub

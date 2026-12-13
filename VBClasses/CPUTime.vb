@@ -12,23 +12,6 @@ Namespace VBClasses
         Public displayObjectName As String
         Public displayObjectIndex As Integer
         Public activeObjects As New List(Of Object)
-
-        Public Sub initialize(algName As String)
-            algorithm_ms.Clear()
-            algorithmNames.Clear()
-
-            algorithmNames.Add("Wait For Input")
-            algorithm_ms.Add(0)
-            algorithmTimes.Add(Now)
-
-            algorithmNames.Add(algName)
-            algorithmTimes.Add(Now)
-            algorithm_ms.Add(0)
-
-            algorithmStack = New Stack()
-            algorithmStack.Push(0)
-            algorithmStack.Push(1)
-        End Sub
         Public Sub measureStartRun(algName As String)
             Dim nextTime = Now
             If algorithmNames.Contains(algName) = False Then
@@ -61,9 +44,7 @@ Namespace VBClasses
             algorithm_ms(index) += span.Ticks / TimeSpan.TicksPerMillisecond
 
             ' Resume timing the parent frame when one remains.
-            If algorithmStack.Count > 0 Then
-                algorithmTimes(CInt(algorithmStack.Peek)) = nextTime
-            End If
+            If algorithmStack.Count > 1 Then algorithmTimes(CInt(algorithmStack.Peek)) = nextTime
         End Sub
         Public Sub startRun(algName As String)
             algorithmNames.Clear()

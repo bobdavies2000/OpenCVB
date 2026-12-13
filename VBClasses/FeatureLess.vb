@@ -11,7 +11,7 @@ Namespace VBClasses
         Dim diff As New Diff_Basics
         Public Sub New()
             diff.diffLimit = 1
-            labels(2) = "Use color to determine if the cell is tracked."
+            labels(2) = "Each cell is tracked below and color will confirm when it is lost.  Value is ID."
             desc = "Use bricks to eliminate gradient lines and find the featureless regions."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -93,6 +93,7 @@ Namespace VBClasses
                 rcList.Add(rc)
                 SetTrueText(CStr(rc.ID), rc.maxDStable, 2)
             Next
+            IDMap.SetTo(255, edges.dst2)
             dst2 = ApplyPal(IDMap, 0)
 
             Dim mapIndex = indexMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
@@ -2456,6 +2457,42 @@ Namespace VBClasses
             dst1.SetTo(0)
             dst2.CopyTo(dst1, dst0)
             dst2 = ApplyPal(dst1, 0)
+        End Sub
+    End Class
+
+
+
+
+    Public Class FeatureLess_Test : Inherits TaskParent
+        Dim fLess As New FeatureLess_Basics
+        Public idMap As New cv.Mat
+        Public Sub New()
+            dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
+            desc = "Experiment intended to fill the zeros between edges and featureless cells."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            fLess.Run(task.gray)
+            dst2 = fLess.dst2
+
+            'CvtColor(dst2, dst1, cv.ColorConversionCodes.BGR2GRAY)
+            'InRange(dst1, 0, 0, dst0)
+
+            'For y = 0 To dst0.Height - 1 Step task.gridWH
+            '    For x = 0 To dst0.Width - 1 Step task.gridWH
+            '        Dim val = dst0.Get(Of Byte)(y, x)
+            '        If val = 255 Then
+            '            Dim lastCell = fLess.IDMap.Get(Of Byte)(y, x - 1)
+            '            If lastCell = 0 Then lastCell = fLess.IDMap.Get(Of Byte)(y, x + task.gridWH)
+            '            If lastCell <> 0 Then FloodFill(dst0, New cv.Point(x, y), lastCell)
+            '        End If
+            '    Next
+            'Next
+
+            'For Each rc In fLess.rcList
+            '    If rc.Index = 0 Then Continue For
+            '    dst0(rc.rect).SetTo(rc.ID, rc.mask)
+            'Next
+            'dst3 = ApplyPal(dst0)
         End Sub
     End Class
 End Namespace
