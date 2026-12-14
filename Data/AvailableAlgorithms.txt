@@ -203,6 +203,7 @@ Feature_WithRotation
 FeatureLess_Basics
 FeatureLess_BasicsTest
 FeatureLess_BasicsWithDelaunay
+FeatureLess_BoundaryFlood
 FeatureLess_Disection
 FeatureLess_DisectionOriginal
 FeatureLess_DisectionPlane
@@ -638,6 +639,7 @@ Remap_Flip
 Resize_Basics
 Resize_Proportional
 Resize_Smaller
+RF_Basics
 RF_TestData
 RF_TrainData
 ROI_Basics

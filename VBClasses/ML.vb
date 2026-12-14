@@ -563,7 +563,9 @@ Namespace VBClasses
         Public trainResponse As New Mat
         Public testMat As New Mat
         Public predictions As New Mat
+        Public alwaysTrainAndPredict As Boolean
         Dim rtrees As RTrees
+        Dim trained As Boolean
         Public Sub New()
             rtrees = ML.RTrees.Create()
             desc = "Run RandomForest on the provided inputs..."
@@ -582,19 +584,27 @@ Namespace VBClasses
                 Exit Sub
             End If
 
-            rtrees.MinSampleCount = 2
-            rtrees.MaxDepth = 4
-            rtrees.RegressionAccuracy = 0.0
-            rtrees.UseSurrogates = False
-            rtrees.MaxCategories = 16
-            rtrees.Priors = New Mat
-            rtrees.CalculateVarImportance = False
-            rtrees.ActiveVarCount = varCount
-            rtrees.TermCriteria = TermCriteria.Both(5, 0)
-
-            if heartbeatltx() then 
+            Dim doTrain = heartbeatLTX() OrElse (alwaysTrainAndPredict AndAlso trained = False)
+            If doTrain Then
+                rtrees.MinSampleCount = 2
+                rtrees.MaxDepth = 4
+                rtrees.RegressionAccuracy = 0.0
+                rtrees.UseSurrogates = False
+                rtrees.MaxCategories = 16
+                rtrees.Priors = New Mat
+                rtrees.CalculateVarImportance = False
+                rtrees.ActiveVarCount = varCount
+                rtrees.TermCriteria = TermCriteria.Both(5, 0)
                 rtrees.Train(trainMat, ML.SampleTypes.RowSample, trainResponse)
-            Else
+                trained = True
+            End If
+
+            If alwaysTrainAndPredict Then
+                If trained AndAlso testMat.Rows > 0 Then
+                    predictions = New Mat
+                    rtrees.Predict(testMat, predictions)
+                End If
+            ElseIf doTrain = False Then
                 predictions = New Mat
                 rtrees.Predict(testMat, predictions)
             End If

@@ -22,6 +22,7 @@ Namespace VBClasses
             Dim lastIndex = indexMap.Clone
             IDMap = task.color8U.dst2.Clone
 
+            notFLessBricks.Clear()
             fLessBricks.Clear()
             For i = 0 To task.gridRects.Count - 1
                 Dim r = task.gridRects(i)
@@ -2498,6 +2499,66 @@ Namespace VBClasses
 
             dst2 = ApplyPal(dst3, 0)
             labels(2) = CStr(maxClass) + " grid cell clusters found with prediction."
+        End Sub
+    End Class
+
+
+
+
+    Public Class FeatureLess_BoundaryFlood : Inherits TaskParent
+        Public idMap As New cv.Mat
+        Public Sub New()
+            If task.fLess Is Nothing Then task.fLess = New FeatureLess_Basics
+            dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
+            desc = "Floodfill each boundary of the featureless cells."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            dst2 = task.fLess.dst2
+            idMap = task.fLess.IDMap.Clone
+            If standaloneTest() Then
+                dst0 = task.fLess.unassigned.Clone
+                dst1 = task.fLess.unassigned
+            End If
+
+            Dim rcList As New List(Of rcData)
+            Dim rect As cv.Rect
+            Dim mask = New Mat(New Size(idMap.Width + 2, idMap.Height + 2), MatType.CV_8U, 0)
+            Dim flags = FloodFillFlags.FixedRange Or (255 << 8)
+            Dim singleBrick = task.gridWH * task.gridWH
+            Dim nextID As Integer = 1
+            Dim floodCount As Integer
+            Dim zeroCount As Integer
+            For Each index In task.fLess.notFLessBricks
+                Dim r = task.gridRects(index)
+                Dim mm = GetMinMax(task.fLess.IDMap(r))
+                If mm.maxVal <> 255 Then Continue For ' already filled this gridrect.
+                Dim floodpoint As cv.Point = Nothing
+                For y = r.TopLeft.Y To r.TopLeft.Y + task.gridWH - 1
+                    For x = r.TopLeft.X To r.TopLeft.X + task.gridWH - 1
+                        Dim val = task.fLess.unassigned.Get(Of Byte)(y, x)
+                        If val = 255 Then
+                            floodpoint = New cv.Point(x, y)
+                            Exit For
+                        End If
+                    Next
+                    If floodpoint <> Nothing Then Exit For
+                Next
+                floodCount += 1
+                Dim count = FloodFill(task.fLess.unassigned, mask, floodpoint, nextID, rect, 0, 0, flags)
+                If count Then
+                    Dim rc = New rcData(idMap(rect), rect, nextID) With {.ID = nextID}
+                    rcList.Add(rc)
+                    nextID += 1
+                    If nextID >= 255 Then nextID = 1
+                Else
+                    zeroCount += 1
+                End If
+            Next
+
+            dst3 = ApplyPal(task.fLess.unassigned, 0)
+            dst3.SetTo(0, task.fLess.fLessMask)
+
+            labels(2) = CStr(rcList.Count) + " cells were found in the boundary areas of the featureless cells."
         End Sub
     End Class
 End Namespace

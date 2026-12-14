@@ -117,6 +117,7 @@ Namespace VBClasses
             If task.edges IsNot Nothing Then task.edges.Run(task.gray.Clone)
             If task.redC IsNot Nothing Then task.redC.Run(task.color.Clone)
             If task.redCloud IsNot Nothing Then task.redCloud.Run(task.color.Clone)
+            If task.fLess IsNot Nothing Then task.fLess.Run(task.gray)
         End Sub
     End Class
 End Namespace
