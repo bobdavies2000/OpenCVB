@@ -210,7 +210,6 @@ FeatureLess_Gravity
 FeatureLess_Matching
 FeatureLess_Ordered
 FeatureLess_OrderKNN
-FeatureLess_Predict
 FeatureLess_SteadyCam
 FeatureLess_Test
 FeatureLess_Tracker
@@ -639,6 +638,8 @@ Remap_Flip
 Resize_Basics
 Resize_Proportional
 Resize_Smaller
+RF_TestData
+RF_TrainData
 ROI_Basics
 Rotate_Basics
 Rotate_BasicsQT

@@ -8,6 +8,7 @@ Namespace VBClasses
         Public fLessMask As New cv.Mat
         Public fLessBricks As New List(Of Integer)
         Public notFLessBricks As New List(Of Integer)
+        Public unassigned As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim diff As New Diff_BasicsAbs
         Public Sub New()
             labels(2) = "Each cell is tracked below and color will confirm when it is lost.  Value is ID."
@@ -95,6 +96,9 @@ Namespace VBClasses
             Next
             IDMap.SetTo(255, dst0)
             dst2 = ApplyPal(IDMap, 0)
+
+            CvtColor(dst2, unassigned, cv.ColorConversionCodes.BGR2GRAY)
+            InRange(unassigned, 0, 0, unassigned)
 
             Dim mapIndex = indexMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
             If mapIndex > 0 Then
@@ -2496,17 +2500,4 @@ Namespace VBClasses
             labels(2) = CStr(maxClass) + " grid cell clusters found with prediction."
         End Sub
     End Class
-
-
-
-
-    Public Class FeatureLess_Predict : Inherits TaskParent
-        Dim ml As New ML_RandomForest
-        Public Sub New()
-            desc = "Predict the borders of the featureless cells."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-        End Sub
-    End Class
-
 End Namespace
