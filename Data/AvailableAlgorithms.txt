@@ -117,6 +117,7 @@ Deterministic_MotionMask
 DFT_Basics
 DFT_ButterworthFilter_MT
 Diff_Basics
+Diff_BasicsAbs
 Diff_Color
 Diff_Depth32f
 Diff_DepthGrid

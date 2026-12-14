@@ -15,6 +15,9 @@
     -   It improves the frame rate and the M value can then be shared.
 -   OpenCVB was upgraded to the latest OpenCVSharp [**5.1.0.20261212**](https://github.com/shimat/opencvsharp/releases/tag/5.1.0.20261212)
     -   StereoLabs C\# interface was also upgraded.
+-   The performance statistics presented in TreeView were corrected.
+    -   The previous values were relatively correct but are now precise.
+    -   “Wait for Input” values are now sorted in with other percentages.
 -   Oak-3 and Oak-4 camera support is temporarily dropped as well.
 
 **December 9, 2026 – C++ Supprt, Oak-D**

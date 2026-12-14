@@ -1,16 +1,15 @@
 Imports OpenCvSharp : Imports OpenCvSharp.Cv2 : Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class FeatureLess_Basics : Inherits TaskParent
-        Dim edges As New Edge_Basics
+        Dim edges As New Edge_Sobel
         Public rcList As New List(Of rcData)
         Public IDMap As New cv.Mat(dst2.Size, MatType.CV_8U, 0)
         Public indexMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Public fLessMask As New cv.Mat
         Public fLessBricks As New List(Of Integer)
         Public notFLessBricks As New List(Of Integer)
-        Dim diff As New Diff_Basics
+        Dim diff As New Diff_BasicsAbs
         Public Sub New()
-            diff.diffLimit = 1
             labels(2) = "Each cell is tracked below and color will confirm when it is lost.  Value is ID."
             desc = "Use bricks to eliminate gradient lines and find the featureless regions."
         End Sub
@@ -56,7 +55,7 @@ Namespace VBClasses
 
             Threshold(IDMap, fLessMask, nextID, 255, cv.ThresholdTypes.Binary)
 
-            diff.Run(indexMap)
+            diff.Run(IDMap)
 
             IDMap.SetTo(0)
             indexMap.SetTo(0)
@@ -2475,25 +2474,25 @@ Namespace VBClasses
             fLess.Run(task.gray)
             dst2 = fLess.dst2
 
-            'CvtColor(dst2, dst1, cv.ColorConversionCodes.BGR2GRAY)
-            'InRange(dst1, 0, 0, dst0)
+            CvtColor(dst2, dst1, cv.ColorConversionCodes.BGR2GRAY)
+            InRange(dst1, 0, 0, dst0)
 
-            'For y = 0 To dst0.Height - 1 Step task.gridWH
-            '    For x = 0 To dst0.Width - 1 Step task.gridWH
-            '        Dim val = dst0.Get(Of Byte)(y, x)
-            '        If val = 255 Then
-            '            Dim lastCell = fLess.IDMap.Get(Of Byte)(y, x - 1)
-            '            If lastCell = 0 Then lastCell = fLess.IDMap.Get(Of Byte)(y, x + task.gridWH)
-            '            If lastCell <> 0 Then FloodFill(dst0, New cv.Point(x, y), lastCell)
-            '        End If
-            '    Next
-            'Next
+            For y = 0 To dst0.Height - 1 Step task.gridWH
+                For x = 0 To dst0.Width - 1 Step task.gridWH
+                    Dim val = dst0.Get(Of Byte)(y, x)
+                    If val = 255 Then
+                        Dim lastCell = fLess.IDMap.Get(Of Byte)(y, x - 1)
+                        If lastCell = 0 Then lastCell = fLess.IDMap.Get(Of Byte)(y, x + task.gridWH)
+                        If lastCell <> 0 Then FloodFill(dst0, New cv.Point(x, y), lastCell)
+                    End If
+                Next
+            Next
 
-            'For Each rc In fLess.rcList
-            '    If rc.Index = 0 Then Continue For
-            '    dst0(rc.rect).SetTo(rc.ID, rc.mask)
-            'Next
-            'dst3 = ApplyPal(dst0)
+            For Each rc In fLess.rcList
+                If rc.Index = 0 Then Continue For
+                dst0(rc.rect).SetTo(rc.ID, rc.mask)
+            Next
+            dst3 = ApplyPal(dst0)
         End Sub
     End Class
 End Namespace

@@ -3,7 +3,32 @@ Namespace VBClasses
     Public Class Diff_Basics : Inherits TaskParent
         Public changedPixels As Integer
         Public lastFrame As New Mat(dst2.Size, MatType.CV_8U, 0)
-        Public diffLimit As Integer = -1
+        Public Sub New()
+            labels(3) = "AbsDiff output"
+            dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)
+            desc = "Capture an image and compare it to previous frame using absDiff and threshold"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If src.Channels() <> 1 Then src = task.gray
+
+            Absdiff(src, lastFrame, dst1)
+
+            Threshold(dst1, dst2, task.colorDiffThreshold, 255, ThresholdTypes.Binary)
+
+            changedPixels = CountNonZero(dst2)
+            lastFrame = src.Clone
+
+            labels(2) = CStr(changedPixels) + " pixels changed with threshold " + CStr(task.colorDiffThreshold)
+        End Sub
+    End Class
+
+
+
+
+    Public Class Diff_BasicsAbs : Inherits TaskParent
+        Public changedPixels As Integer
+        Public lastFrame As New Mat(dst2.Size, MatType.CV_8U, 0)
+        Public diffLimit As Integer = 1
         Public Sub New()
             labels = {"", "", "Highlighting the changed pixels ", "AbsDiff output"}
             dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)
@@ -12,19 +37,14 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             If src.Channels() <> 1 Then src = task.gray
 
-            dst3.SetTo(0)
-            Absdiff(src, lastFrame, dst3)
+            Absdiff(src, lastFrame, dst1)
+            Threshold(dst1, dst2, diffLimit, 255, ThresholdTypes.Binary)
 
-            If diffLimit > 0 Then
-                Threshold(dst3, dst2, diffLimit, 255, ThresholdTypes.Binary)
-            Else
-                Threshold(dst3, dst2, task.colorDiffThreshold, 255, ThresholdTypes.Binary)
-            End If
             changedPixels = CountNonZero(dst2)
             lastFrame = src.Clone
-            strOut = "Motion detected - " + CStr(changedPixels) + " pixels changed with threshold " +
-                             CStr(task.colorDiffThreshold)
-            SetTrueText(strOut, 3)
+
+            labels(2) = CStr(changedPixels) + " pixels changed with threshold " + CStr(task.colorDiffThreshold)
+            dst3 = ApplyPal(dst1, 0)
         End Sub
     End Class
 

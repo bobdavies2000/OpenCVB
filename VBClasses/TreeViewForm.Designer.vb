@@ -39,7 +39,7 @@ Partial Class TreeViewForm
         ' Timer2
         ' 
         Timer2.Enabled = True
-        Timer2.Interval = 3000
+        Timer2.Interval = 1000
         ' 
         ' PercentTime
         ' 

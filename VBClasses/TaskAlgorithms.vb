@@ -1,20 +1,6 @@
 ﻿Imports System.IO : Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class TaskAlgorithms
-        ' Steps to add a new task algorithm:
-        ' 1) add name to algTasks below.
-        ' 2) create an entry in taskdata.vb - i.e. task.colorizer
-        ' 3) add 'task.<new task algorithm name> = new <new task algorithm name> to the constructor below.
-        ' 4) add 'task.<new task algorithm name>.run(src) in 'RunTaskAlgorithm' below...
-        ' NOTE: task.redC is not a task algorithm at this time.
-        '       if task.redcolor is built, only then is it run in RunTaskAlgorithms.
-        Public algTasks As New List(Of String)({
-                                       "DepthColorizer_Basics", "IMU_GMatrix", "Gravity_Basics",
-                                       "IMU_Basics", "Motion_Basics", "HeartBeat_Basics",
-                                       "Edge_Basics", "Delaunay_FeatureLess", "FeatureLess_Basics",
-                                       "StableDepth_Basics", "StableGray_Basics", "Grid_Basics",
-                                       "Filter_Basics", "LeftRight_Brightness", "RedC_Basics",
-                                       "RedCloud_Basics", "SteadyCam_Basics"})
         Public Sub New()
             task.heartBeats = New HeartBeat_Basics
             task.colorizer = New DepthColorizer_Basics

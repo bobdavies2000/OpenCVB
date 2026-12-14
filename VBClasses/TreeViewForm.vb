@@ -64,7 +64,7 @@ Public Class TreeviewForm
             BuildTreeView(TreeView1, treeData)
         End If
 
-        PercentTime.Text = CPUTime.PrepareReport(treeData)
+        PercentTime.Text = task.cpu.PrepareReport(treeData)
 
         If PercentTime.Lines.Length = 0 Then Exit Sub
         Dim length As Integer = PercentTime.Lines(PercentTime.Lines.Length - 1).Length
@@ -73,6 +73,7 @@ Public Class TreeviewForm
         PercentTime.SelectionFont = New Font(PercentTime.Font, FontStyle.Bold)
 
         PercentTime.Refresh()
+        Timer2.Interval = 3000
     End Sub
     Private Sub TreeviewForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         TreeView1.Dock = DockStyle.Fill

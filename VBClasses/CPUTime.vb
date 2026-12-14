@@ -14,6 +14,7 @@ Namespace VBClasses
         Public displayObjectName As String
         Public displayObjectIndex As Integer
         Public activeObjects As New List(Of Object)
+        Dim lastMeasureTime As DateTime = Now
         Public Sub startRun(algName As String)
             algorithmNames.Clear()
             algorithm_ms.Clear()
@@ -65,9 +66,8 @@ Namespace VBClasses
             ' Resume timing the parent frame when one remains.
             If algorithmStack.Count > 1 Then algorithmTimes(CInt(algorithmStack.Peek)) = nextTime
         End Sub
-        Public Shared Function PrepareReport(treeData As List(Of String)) As String
+        Public Function PrepareReport(treeData As List(Of String)) As String
             Static percentTime As String = ""
-            Static lastMeasureTime As DateTime = Now
             Dim nextMeasureTime As DateTime = Now
 
             Dim elapsedWaitTicks = nextMeasureTime.Ticks - lastMeasureTime.Ticks
@@ -93,7 +93,8 @@ Namespace VBClasses
                 Dim str = algorithm_ms(i).ToString("00.0%") + " " + task.cpu.algorithmNames(i)
                 If task.cpu.displayObjectName IsNot Nothing Then
                     If task.cpu.displayObjectName.Length > 0 Then
-                        If str.Contains(task.cpu.displayObjectName) Then percentStr = str
+                        Dim algName = str.Split(" "c)
+                        If task.cpu.displayObjectName.Contains(algName(1)) Then percentStr = str
                     End If
                 End If
                 PercentTimes.Add(algorithm_ms(i), str)
