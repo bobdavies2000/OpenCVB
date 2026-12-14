@@ -2383,6 +2383,7 @@ Namespace VBClasses
                 dst0(rc.rect).SetTo(rc.ID, rc.mask)
             Next
             dst3 = ApplyPal(dst0)
+            If standaloneTest() Then labels(0) = "The featureless region boundaries are highlighted."
         End Sub
     End Class
 
