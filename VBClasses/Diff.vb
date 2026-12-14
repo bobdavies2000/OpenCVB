@@ -44,7 +44,7 @@ Namespace VBClasses
             lastFrame = src.Clone
 
             labels(2) = CStr(changedPixels) + " pixels changed with threshold " + CStr(task.colorDiffThreshold)
-            dst3 = ApplyPal(dst1, 0)
+            If standaloneTest() Then dst3 = ApplyPal(dst1, 0)
         End Sub
     End Class
 

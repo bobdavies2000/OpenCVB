@@ -15,6 +15,7 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             edges.Run(task.gray)
+            edges.dst2.CopyTo(dst0, task.motion.motionMask)
 
             Dim lastList = New List(Of rcData)(rcList)
             Dim lastIndex = indexMap.Clone
@@ -24,7 +25,7 @@ Namespace VBClasses
             For i = 0 To task.gridRects.Count - 1
                 Dim r = task.gridRects(i)
                 If r.Height <> task.gridWH Or r.Width <> task.gridWH Then Continue For ' odd sizes.
-                If CountNonZero(edges.dst2(r)) < task.gridWH Then
+                If CountNonZero(dst0(r)) < task.gridWH Then
                     fLessBricks.Add(i)
                     IDMap(r).SetTo(0)
                 Else
@@ -92,7 +93,7 @@ Namespace VBClasses
                 rcList.Add(rc)
                 SetTrueText(CStr(rc.ID), rc.maxDStable, 2)
             Next
-            IDMap.SetTo(255, edges.dst2)
+            IDMap.SetTo(255, dst0)
             dst2 = ApplyPal(IDMap, 0)
 
             Dim mapIndex = indexMap.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X)
