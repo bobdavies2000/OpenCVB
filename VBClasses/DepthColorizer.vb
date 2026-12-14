@@ -85,7 +85,7 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             If task.optionsChanged Then initializeTaskStructures()
             If task.gOptions.showMyDst1.Checked = False Or standaloneTest() Then
-                If task.gOptions.stableDepthRGB.Checked = False Then
+                If task.gOptions.stableDepthRGB.Checked = False And task.frameCount Mod 2 = 1 Then
                     colorizer.Run(task.pcSplit(2))
                     task.depthRGB = colorizer.dst2
                 End If

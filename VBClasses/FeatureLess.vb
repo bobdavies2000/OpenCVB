@@ -998,117 +998,6 @@ Namespace VBClasses
 
 
 
-
-    Public Class XR_FeatureLess_Predict : Inherits TaskParent
-        Dim ml As New ML_RandomForest
-        Public clusters() As Single
-        Dim ranges() As Rangef
-        Public bpArray() As Single
-        Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
-            If standalone Then task.gOptions.showMyDst1.Checked = True
-            dst3 = New Mat(dst3.Size, MatType.CV_8U, 0)
-            desc = "Use edges, depth, color, and location to predict featureless regions."
-        End Sub
-        Public Function backProjectHist(histogram As Mat, histInput As Mat, edgeCounts As List(Of Integer)) As Single()
-            Dim backP As New Mat
-            CalcBackProject({histInput}, {0, 1}, histogram, backP, ranges)
-            ReDim bpArray(histogram.Rows * histogram.Cols - 1)
-            backP.GetArray(Of Single)(bpArray)
-
-            Dim gridList(task.gridRects.Count - 1) As Single
-            Dim bpIndex As Integer
-            For i = 0 To task.gridRects.Count - 1
-                If edgeCounts(i) = 0 Then
-                    gridList(i) = bpArray(bpIndex)
-                    bpIndex += 1
-                End If
-            Next
-
-            Return gridList
-        End Function
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            Dim rectCount = task.gridRects.Count
-            Dim inputVariableCount As Integer = 3
-            Dim flat(rectCount * inputVariableCount - 1) As Single
-            Dim colorDepth As New List(Of Single)
-            Dim edgeCounts As New List(Of Integer)
-            Dim index As Integer
-            For Each r In task.gridRects
-                Dim edgeCount = CountNonZero(task.edges.dst2(r))
-                edgeCounts.Add(edgeCount)
-
-                flat(index) = Mean(src(r))(0)
-                flat(index + 1) = Mean(task.pcSplit(2)(r), task.depthmask(r))(0)
-                If edgeCount = 0 Then
-                    colorDepth.Add(flat(index))
-                    colorDepth.Add(flat(index + 1))
-                End If
-                flat(index + 2) = edgeCount
-                'flat(index + 3) = CSng(r.X)
-                'flat(index + 4) = CSng(r.Y)
-                index += inputVariableCount
-            Next
-
-            ml.testMat = Mat.FromPixelData(rectCount, inputVariableCount, MatType.CV_32F, flat)
-            Dim mmX = GetMinMax(task.gray)
-            ranges = {New Rangef(mmX.minVal - 0.01, 255.01), New Rangef(0, task.MaxZmeters)}
-
-            Dim trainLabels(rectCount - 1) As Single
-            If heartbeatLTX() Then
-                Dim histogram As New Mat
-                Dim histInput = Mat.FromPixelData(colorDepth.Count \ 2, 1, MatType.CV_32FC2, colorDepth.ToArray())
-                CalcHist({histInput}, {0, 1}, New Mat(), histogram, 2, {task.histogramBins, task.histogramBins}, ranges)
-
-                Threshold(histogram, histogram, 0, 255, ThresholdTypes.Binary)
-
-                Dim floodIndex As Integer = 1
-                For y = 0 To histogram.Height - 1
-                    For x = 0 To histogram.Width - 1
-                        Dim pt = New cv.Point(x, y)
-                        Dim val = histogram.Get(Of Single)(y, x)
-                        If val = 255 Then
-                            FloodFill(histogram, pt, floodIndex)
-                            floodIndex += 1
-                            If floodIndex >= 254 Then Exit For
-                        End If
-                    Next
-                Next
-
-                Dim gridList = backProjectHist(histogram, histInput, edgeCounts)
-                ml.trainResponse = Mat.FromPixelData(rectCount, 1, MatType.CV_32F, gridList)
-                ml.trainMat = ml.testMat.Clone
-                ml.predictions = ml.trainResponse.Clone
-
-                dst0.SetTo(0)
-                For j = 0 To rectCount - 1
-                    Dim nextVal = CInt(ml.predictions.Get(Of Single)(j, 0))
-                    If nextVal > 0 Then dst0(task.gridRects(j)).SetTo(nextVal)
-                Next
-                dst1 = ApplyPal(dst0, 0)
-            End If
-
-            ml.Run(emptyMat)
-            If ml.predictions.Width = 0 Then Exit Sub
-
-            dst3.SetTo(0)
-            Dim maxClass As Integer
-            For j = 0 To rectCount - 1
-                Dim nextVal = CInt(ml.predictions.Get(Of Single)(j, 0))
-                If nextVal > maxClass Then maxClass = nextVal
-                If nextVal > 0 Then dst3(task.gridRects(j)).SetTo(nextVal)
-            Next
-
-            dst2 = ApplyPal(dst3, 0)
-            labels(2) = CStr(maxClass) + " grid cell clusters found with prediction."
-        End Sub
-    End Class
-
-
-
-
-
-
     Public Class XR_FeatureLess_Features : Inherits TaskParent
         Dim fLess As New XR_FeatureLess_DepthFull
         Public featureList As New List(Of Single)
@@ -2496,4 +2385,127 @@ Namespace VBClasses
             dst3 = ApplyPal(dst0)
         End Sub
     End Class
+
+
+
+
+
+
+    Public Class XR_FeatureLess_Predict : Inherits TaskParent
+        Dim ml As New ML_RandomForest
+        Public clusters() As Single
+        Dim ranges() As Rangef
+        Public bpArray() As Single
+        Public Sub New()
+            If task.edges Is Nothing Then task.edges = New Edge_Basics
+            If standalone Then task.gOptions.showMyDst1.Checked = True
+            dst3 = New Mat(dst3.Size, MatType.CV_8U, 0)
+            desc = "Use edges, depth, color, and location to predict featureless regions."
+        End Sub
+        Public Function backProjectHist(histogram As Mat, histInput As Mat, edgeCounts As List(Of Integer)) As Single()
+            Dim backP As New Mat
+            CalcBackProject({histInput}, {0, 1}, histogram, backP, ranges)
+            ReDim bpArray(histogram.Rows * histogram.Cols - 1)
+            backP.GetArray(Of Single)(bpArray)
+
+            Dim gridList(task.gridRects.Count - 1) As Single
+            Dim bpIndex As Integer
+            For i = 0 To task.gridRects.Count - 1
+                If edgeCounts(i) = 0 Then
+                    gridList(i) = bpArray(bpIndex)
+                    bpIndex += 1
+                End If
+            Next
+
+            Return gridList
+        End Function
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            Dim rectCount = task.gridRects.Count
+            Dim inputVariableCount As Integer = 3
+            Dim flat(rectCount * inputVariableCount - 1) As Single
+            Dim colorDepth As New List(Of Single)
+            Dim edgeCounts As New List(Of Integer)
+            Dim index As Integer
+            For Each r In task.gridRects
+                Dim edgeCount = CountNonZero(task.edges.dst2(r))
+                edgeCounts.Add(edgeCount)
+
+                flat(index) = Mean(src(r))(0)
+                flat(index + 1) = Mean(task.pcSplit(2)(r), task.depthmask(r))(0)
+                If edgeCount = 0 Then
+                    colorDepth.Add(flat(index))
+                    colorDepth.Add(flat(index + 1))
+                End If
+                flat(index + 2) = edgeCount
+                'flat(index + 3) = CSng(r.X)
+                'flat(index + 4) = CSng(r.Y)
+                index += inputVariableCount
+            Next
+
+            ml.testMat = Mat.FromPixelData(rectCount, inputVariableCount, MatType.CV_32F, flat)
+            Dim mmX = GetMinMax(task.gray)
+            ranges = {New Rangef(mmX.minVal - 0.01, 255.01), New Rangef(0, task.MaxZmeters)}
+
+            Dim trainLabels(rectCount - 1) As Single
+            If heartbeatLTX() Then
+                Dim histogram As New Mat
+                Dim histInput = Mat.FromPixelData(colorDepth.Count \ 2, 1, MatType.CV_32FC2, colorDepth.ToArray())
+                CalcHist({histInput}, {0, 1}, New Mat(), histogram, 2, {task.histogramBins, task.histogramBins}, ranges)
+
+                Threshold(histogram, histogram, 0, 255, ThresholdTypes.Binary)
+
+                Dim floodIndex As Integer = 1
+                For y = 0 To histogram.Height - 1
+                    For x = 0 To histogram.Width - 1
+                        Dim pt = New cv.Point(x, y)
+                        Dim val = histogram.Get(Of Single)(y, x)
+                        If val = 255 Then
+                            FloodFill(histogram, pt, floodIndex)
+                            floodIndex += 1
+                            If floodIndex >= 254 Then Exit For
+                        End If
+                    Next
+                Next
+
+                Dim gridList = backProjectHist(histogram, histInput, edgeCounts)
+                ml.trainResponse = Mat.FromPixelData(rectCount, 1, MatType.CV_32F, gridList)
+                ml.trainMat = ml.testMat.Clone
+                ml.predictions = ml.trainResponse.Clone
+
+                dst0.SetTo(0)
+                For j = 0 To rectCount - 1
+                    Dim nextVal = CInt(ml.predictions.Get(Of Single)(j, 0))
+                    If nextVal > 0 Then dst0(task.gridRects(j)).SetTo(nextVal)
+                Next
+                dst1 = ApplyPal(dst0, 0)
+            End If
+
+            ml.Run(emptyMat)
+            If ml.predictions.Width = 0 Then Exit Sub
+
+            dst3.SetTo(0)
+            Dim maxClass As Integer
+            For j = 0 To rectCount - 1
+                Dim nextVal = CInt(ml.predictions.Get(Of Single)(j, 0))
+                If nextVal > maxClass Then maxClass = nextVal
+                If nextVal > 0 Then dst3(task.gridRects(j)).SetTo(nextVal)
+            Next
+
+            dst2 = ApplyPal(dst3, 0)
+            labels(2) = CStr(maxClass) + " grid cell clusters found with prediction."
+        End Sub
+    End Class
+
+
+
+
+    Public Class FeatureLess_Predict : Inherits TaskParent
+        Dim ml As New ML_RandomForest
+        Public Sub New()
+            desc = "Predict the borders of the featureless cells."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+        End Sub
+    End Class
+
 End Namespace
