@@ -143,7 +143,7 @@ Namespace VBClasses
             Dim depthData(src.Total - 1) As Single
             src.GetArray(Of Single)(depthData)
 
-            ' Same blend as Depth_Colorizer: B = t * 255, G = R = (1 - t) * 255, invalid depth stays black.
+            ' Same blend as Depth_Colorizer: B = t * 255, G = R = (1 - t) * 255, missing depth is black.
             Dim rgb(depthData.Length * 3 - 1) As Byte
             For i = 0 To depthData.Length - 1
                 Dim t = depthData(i) / task.MaxZmeters
@@ -157,7 +157,6 @@ Namespace VBClasses
             Next
 
             Marshal.Copy(rgb, 0, dst2.Data, rgb.Length)
-            task.depthRGB = dst2
             labels(2) = "DepthRGB in VB.Net, 0 to " + task.MaxZmeters.ToString(fmt1) + "m"
         End Sub
     End Class

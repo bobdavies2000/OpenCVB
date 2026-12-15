@@ -1721,4 +1721,80 @@ Namespace VBClasses
             labels(2) = tiers.labels(3) + ".  " + CStr(contours.rcList.Count) + " cells found."
         End Sub
     End Class
+
+
+
+
+
+    Public Class Depth_StabilizerBrick : Inherits TaskParent
+        Public Sub New()
+            task.fOptions.FrameHistoryCount.Value = 30
+            desc = "Stabilize depth using bricks that have depth for X% of the brick."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            dst2.SetTo(0)
+            Dim maxPixels = task.gridWH * task.gridWH * 0.9
+            For Each r In task.gridRects
+                Dim count = CountNonZero(task.pcSplit(2)(r))
+                If count > maxPixels Then
+                    task.depthRGB(r).CopyTo(dst2(r))
+                Else
+                    dst2(r).SetTo(0)
+                End If
+            Next
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class Depth_Stabilizer : Inherits TaskParent
+        Dim maps As New List(Of cv.Mat)
+        Dim mapX As New List(Of cv.Mat)
+        Dim mapY As New List(Of cv.Mat)
+        Dim mapZ As New List(Of cv.Mat)
+        Dim X As New cv.Mat(dst2.Size, cv.MatType.CV_32F, 0)
+        Dim Y As New cv.Mat(dst2.Size, cv.MatType.CV_32F, 0)
+        Dim Z As New cv.Mat(dst2.Size, cv.MatType.CV_32F, 0)
+        Dim colorizer As New DepthColorizer_VB
+        Dim pointcloud As New cv.Mat
+        Public Sub New()
+            dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_32F, 0)
+            dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
+            task.fOptions.FrameHistoryCount.Value = 30
+            desc = "Stabilize depth by only keeping depth pixels that have been present for history count."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If task.frameCount Mod 2 = 0 Then Exit Sub
+            Threshold(task.pcSplit(2), dst1, 0, 255, cv.ThresholdTypes.Binary)
+            dst1.ConvertTo(dst3, cv.MatType.CV_8U)
+
+            For i = 0 To maps.Count - 1
+                dst3 = dst3 And maps(i)
+                X += mapX(i)
+                Y += mapY(i)
+                Z += mapZ(i)
+            Next
+
+            maps.Add(dst3)
+            If maps.Count >= task.fOptions.FrameHistoryCount.Value Then maps.RemoveAt(0)
+            mapX.Add(task.pcSplit(0).Clone)
+            If mapX.Count >= task.fOptions.FrameHistoryCount.Value Then mapX.RemoveAt(0)
+            mapY.Add(task.pcSplit(1).Clone)
+            If mapY.Count >= task.fOptions.FrameHistoryCount.Value Then mapY.RemoveAt(0)
+            mapZ.Add(task.pcSplit(2).Clone)
+            If mapZ.Count >= task.fOptions.FrameHistoryCount.Value Then mapZ.RemoveAt(0)
+            X *= 1 / maps.Count
+            Y *= 1 / maps.Count
+            Z *= 1 / maps.Count
+
+            cv.Cv2.Merge(New cv.Mat() {X, Y, Z}, pointcloud)
+
+            dst0.SetTo(0)
+            Z.CopyTo(dst0, dst3)
+            colorizer.Run(dst0)
+            dst2 = colorizer.dst2
+        End Sub
+    End Class
 End Namespace

@@ -102,6 +102,8 @@ Delaunay_ReferenceMap
 Depth_Basics
 Depth_GuidedFilter
 Depth_Outline
+Depth_Stabilizer
+Depth_StabilizerBrick
 Depth_WorldXYZ
 DepthColorizer_Basics
 DepthColorizer_Mean
@@ -640,6 +642,10 @@ Resize_Basics
 Resize_Proportional
 Resize_Smaller
 RF_Basics
+RF_DepthPredict
+RF_Example
+RF_Experiment
+RF_StableDepth
 RF_TestData
 RF_TrainData
 ROI_Basics
