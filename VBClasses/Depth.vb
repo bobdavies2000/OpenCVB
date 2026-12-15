@@ -1762,11 +1762,13 @@ Namespace VBClasses
         Public Sub New()
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_32F, 0)
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
-            task.fOptions.FrameHistoryCount.Value = 30
+            task.fOptions.FrameHistoryCount.Value = 100
             desc = "Stabilize depth by only keeping depth pixels that have been present for history count."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             If task.frameCount Mod 2 = 0 Then Exit Sub
+
+            Dim history = task.fOptions.FrameHistoryCount.Value
             Threshold(task.pcSplit(2), dst1, 0, 255, cv.ThresholdTypes.Binary)
             dst1.ConvertTo(dst3, cv.MatType.CV_8U)
 
@@ -1778,13 +1780,13 @@ Namespace VBClasses
             Next
 
             maps.Add(dst3)
-            If maps.Count >= task.fOptions.FrameHistoryCount.Value Then maps.RemoveAt(0)
+            If maps.Count >= history Then maps.RemoveAt(0)
             mapX.Add(task.pcSplit(0).Clone)
-            If mapX.Count >= task.fOptions.FrameHistoryCount.Value Then mapX.RemoveAt(0)
+            If mapX.Count >= history Then mapX.RemoveAt(0)
             mapY.Add(task.pcSplit(1).Clone)
-            If mapY.Count >= task.fOptions.FrameHistoryCount.Value Then mapY.RemoveAt(0)
+            If mapY.Count >= history Then mapY.RemoveAt(0)
             mapZ.Add(task.pcSplit(2).Clone)
-            If mapZ.Count >= task.fOptions.FrameHistoryCount.Value Then mapZ.RemoveAt(0)
+            If mapZ.Count >= history Then mapZ.RemoveAt(0)
             X *= 1 / maps.Count
             Y *= 1 / maps.Count
             Z *= 1 / maps.Count
@@ -1795,6 +1797,45 @@ Namespace VBClasses
             Z.CopyTo(dst0, dst3)
             colorizer.Run(dst0)
             dst2 = colorizer.dst2
+            labels(2) = "Depth which has been around for " + CStr(history) + " frames."
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class Depth_UnstableMask : Inherits TaskParent
+        Dim sDepth As New Depth_Stabilizer
+        Dim lastDepth As New cv.Mat(dst2.Size, cv.MatType.CV_32F, 0)
+        Public Sub New()
+            dst1 = New cv.Mat(dst3.Size, cv.MatType.CV_32F, 0)
+            dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_32F, 0)
+            desc = "Preserve the last depth value at pixels that are occasionally zero."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            sDepth.Run(src)
+            labels(2) = sDepth.labels(2)
+
+            If heartbeatLTX() Or task.optionsChanged Then dst3.SetTo(0)
+
+            Max(task.pcSplit(2), lastDepth, dst1)
+            dst1.SetTo(0, sDepth.dst3)
+            dst1.ConvertTo(dst0, cv.MatType.CV_8U)
+            dst1.CopyTo(dst3, dst0)
+            dst3.ConvertTo(dst2, cv.MatType.CV_8U)
+            Threshold(dst2, dst2, 0, 255, cv.ThresholdTypes.Binary)
+            dst2.SetTo(0, sDepth.dst3)
+
+            If task.toggleOn Then task.depthRGB = sDepth.dst2
+
+            Static savePoint As cv.Point
+            If heartbeatX() Or savePoint <> task.mouseMovePoint Then
+                savePoint = task.mouseMovePoint
+                strOut = DepthColorizer_Basics.displayGridRect()
+            End If
+            SetTrueText(strOut, task.mouseMovePoint, 3)
+            lastDepth = task.pcSplit(2).Clone
         End Sub
     End Class
 End Namespace

@@ -20,7 +20,7 @@ Namespace VBClasses
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
             Static lastDepth As Mat = task.pcSplit(2).Clone
-            if heartbeatx() then 
+            If heartbeatx() Then
                 pointcloud = task.pointCloud.Clone
             Else
                 task.pointCloud.CopyTo(pointcloud, task.motion.motionMask)
@@ -31,10 +31,8 @@ Namespace VBClasses
             Dim accumDepth As New Mat
             Min(pcSplit(2), lastDepth, accumDepth)
 
-            If heartbeatX() = False Then
-                dst3 = updateXY(lastDepth, accumDepth)
-                task.pointCloud.CopyTo(pointcloud, dst3)
-            End If
+            dst3 = updateXY(lastDepth, accumDepth)
+            task.pointCloud.CopyTo(pointcloud, dst3)
 
             colorize.Run(accumDepth)
             dst2 = colorize.dst2
@@ -55,18 +53,18 @@ Namespace VBClasses
 
 
 
-    Public Class StableDepth_Max : Inherits TaskParent
+    Public Class StableDepth_Max1 : Inherits TaskParent
         Dim colorize As New DepthColorizer_VB
         Public pointcloud As New Mat
         Public pcsplit() As Mat = Nothing
         Public Sub New()
-            labels(2) = "Accumulated minimum values at each depth pixel.  Updated using RGB motion."
+            labels(2) = "Accumulated maximum values at each depth pixel.  Updated using RGB motion."
             labels(3) = "Pixels that were updated on the current frame."
             desc = "Stabilize X, Y, and Z of the cv.Point cloud using the maximum depth encountered."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            Split(task.originalPointcloud, pcsplit)
-            Static lastDepth As Mat = pcSplit(2).Clone
+            Split(task.originalPointCloud, pcsplit)
+            Static lastDepth As Mat = pcsplit(2).Clone
 
             Dim myHeartbeat = task.heartBeat Or task.optionsChanged
             If myHeartbeat Then
@@ -77,15 +75,58 @@ Namespace VBClasses
             End If
 
             Dim accumDepth As New Mat
-            if heartbeatx() then 
-                pcSplit(2).CopyTo(lastDepth)
-                pcSplit(2).CopyTo(accumDepth)
+            If heartbeatX() Then
+                pcsplit(2).CopyTo(lastDepth)
+                pcsplit(2).CopyTo(accumDepth)
             Else
-                Max(pcSplit(2), lastDepth, accumDepth)
+                Max(pcsplit(2), lastDepth, accumDepth)
             End If
 
             If myHeartbeat = False Then
-                dst3 = StableDepth_Basics.updateXY(pcSplit(2), accumDepth)
+                dst3 = StableDepth_Basics.updateXY(pcsplit(2), accumDepth)
+            End If
+
+            colorize.Run(accumDepth)
+            dst2 = colorize.dst2
+        End Sub
+    End Class
+
+
+
+
+
+
+    Public Class StableDepth_Max : Inherits TaskParent
+        Dim colorize As New DepthColorizer_VB
+        Public pointcloud As New Mat
+        Public pcsplit() As Mat = Nothing
+        Public Sub New()
+            labels(2) = "Accumulated maximum values at each depth pixel.  Updated using RGB motion."
+            labels(3) = "Pixels that were updated on the current frame."
+            desc = "Stabilize X, Y, and Z of the cv.Point cloud using the maximum depth encountered."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            Split(task.originalPointCloud, pcsplit)
+            Static lastDepth As Mat = pcsplit(2).Clone
+
+            Dim myHeartbeat = task.heartBeat Or task.optionsChanged
+            If myHeartbeat Then
+                pointcloud = task.pointCloud.Clone
+            Else
+                task.pointCloud.CopyTo(pointcloud, task.motion.motionMask)
+                task.pointCloud.CopyTo(pointcloud, task.noDepthMask)
+            End If
+
+            Dim accumDepth As New Mat
+            If heartbeatX() Then
+                pcsplit(2).CopyTo(lastDepth)
+                pcsplit(2).CopyTo(accumDepth)
+            Else
+                Max(pcsplit(2), lastDepth, accumDepth)
+            End If
+
+            If myHeartbeat = False Then
+                dst3 = StableDepth_Basics.updateXY(pcsplit(2), accumDepth)
             End If
 
             colorize.Run(accumDepth)

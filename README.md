@@ -18,6 +18,11 @@
 -   The performance statistics presented in TreeView were corrected.
     -   The previous values were relatively correct but are now precise.
     -   “Wait for Input” values are now sorted in with other percentages.
+-   Depth_UnstableMask builds a mask for depth that is unstable.
+    -   Maximum depth value is saved for pixels that are later zero.
+    -   The algorithm suggests finding a way to get depth in depth shadow.
+    -   Companion Depth_Stabilizer finds where depth never goes to zero.
+    -   
 -   Oak-3 and Oak-4 camera support is temporarily dropped as well.
 
 **December 9, 2026 – C++ Supprt, Oak-D**

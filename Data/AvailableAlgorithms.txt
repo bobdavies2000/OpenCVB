@@ -104,6 +104,7 @@ Depth_GuidedFilter
 Depth_Outline
 Depth_Stabilizer
 Depth_StabilizerBrick
+Depth_UnstableMask
 Depth_WorldXYZ
 DepthColorizer_Basics
 DepthColorizer_Mean
@@ -664,6 +665,7 @@ Stabilizer_OrientationPRY
 Stabilizer_PRYaw
 StableDepth_Basics
 StableDepth_Max
+StableDepth_Max1
 StableGray_Basics
 StableGray_BasicsMax
 StableGray_BasicsMin
