@@ -2507,6 +2507,7 @@ Namespace VBClasses
 
     Public Class FeatureLess_BoundaryFlood : Inherits TaskParent
         Public idMap As New cv.Mat
+        Public rcList As New List(Of rcData)
         Public Sub New()
             If task.fLess Is Nothing Then task.fLess = New FeatureLess_Basics
             dst1 = New cv.Mat(dst1.Size, cv.MatType.CV_8U, 0)
@@ -2515,19 +2516,14 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             dst2 = task.fLess.dst2
             idMap = task.fLess.IDMap.Clone
-            If standaloneTest() Then
-                dst0 = task.fLess.unassigned.Clone
-                dst1 = task.fLess.unassigned
-            End If
 
-            Dim rcList As New List(Of rcData)
+            rcList.Clear()
+            rcList.Add(New rcData)
             Dim rect As cv.Rect
             Dim mask = New Mat(New Size(idMap.Width + 2, idMap.Height + 2), MatType.CV_8U, 0)
             Dim flags = FloodFillFlags.FixedRange Or (255 << 8)
             Dim singleBrick = task.gridWH * task.gridWH
             Dim nextID As Integer = 1
-            Dim floodCount As Integer
-            Dim zeroCount As Integer
             For Each index In task.fLess.notFLessBricks
                 Dim r = task.gridRects(index)
                 Dim mm = GetMinMax(task.fLess.IDMap(r))
@@ -2543,15 +2539,12 @@ Namespace VBClasses
                     Next
                     If floodpoint <> Nothing Then Exit For
                 Next
-                floodCount += 1
                 Dim count = FloodFill(task.fLess.unassigned, mask, floodpoint, nextID, rect, 0, 0, flags)
-                If count Then
-                    Dim rc = New rcData(idMap(rect), rect, nextID) With {.ID = nextID}
+                If count > 1 Then
+                    Dim rc = New rcData(mask(rect), rect, 255) With {.ID = nextID, .Index = rcList.Count}
                     rcList.Add(rc)
                     nextID += 1
                     If nextID >= 255 Then nextID = 1
-                Else
-                    zeroCount += 1
                 End If
             Next
 

@@ -6,12 +6,14 @@ Namespace VBClasses
         Dim ml As New ML_RandomForest
         Public Sub New()
             ml.alwaysTrainAndPredict = True
+            If standalone Then task.gOptions.showMyDst1.Checked = True
+            dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
             desc = "Cursor.ai:Train a random forest on featureless-cell pixels and predict a cell ID for each unassigned pixel."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             train.Run(src)
             test.Run(src)
-            dst3 = test.dst2
+            dst1 = task.fLess.dst2
 
             ml.trainMat = train.trainData
             ml.trainResponse = train.response
@@ -19,19 +21,22 @@ Namespace VBClasses
             ml.predictions = New cv.Mat
             ml.Run(emptyMat)
 
-            Dim idMap = task.fLess.IDMap
-            For i = 0 To test.pts.Cols - 1
-                Dim pt = test.pts.Get(Of cv.Point)(0, i)
-                Dim id = CInt(Math.Round(ml.predictions.Get(Of Single)(i, 0)))
-                idMap.Set(Of Byte)(pt.Y, pt.X, CByte(id))
+            Dim idMap = task.fLess.IDMap.Clone
+            dst3.SetTo(0)
+            For Each rc In test.boundary.rcList
+                If rc.Index = 0 Then Continue For
+                rc.ID = CInt(Math.Round(ml.predictions.Get(Of Single)(rc.Index, 0)))
+                ' idMap(rc.rect).SetTo(rc.ID, rc.mask)
+                dst3(rc.rect).SetTo(rc.ID, rc.mask)
             Next
 
-            dst2 = ApplyPal(idMap, 0)
-            labels(2) = "RandomForest predicted " + CStr(test.pts.Cols) + " unassigned pixels from " +
-                        CStr(train.trainData.Rows) + " training pixels."
+            If task.toggleOn Then task.fLess.IDMap.CopyTo(dst3, task.fLess.fLessMask)
+            dst2 = ApplyPal(dst3, 0)
+            labels(2) = "RandomForest predicted " + CStr(test.boundary.rcList.Count) + " unassigned cells from " +
+                        CStr(train.trainData.Rows) + " training cells."
             labels(3) = "trainData " + CStr(train.trainData.Rows) + " x " + CStr(train.trainData.Cols) +
                         " testData " + CStr(test.testData.Rows) + " x " + CStr(test.testData.Cols) +
-                        " Predicted cell ID is painted on each unassigned pixel."
+                        " Predicted cell ID is painted on each unassigned cell."
         End Sub
     End Class
 
@@ -40,11 +45,15 @@ Namespace VBClasses
 
 
     Friend Class RF_Features
-        Public Shared Sub AddPixel(samples As List(Of Single), x As Integer, y As Integer)
-            samples.Add(CSng(task.gray.Get(Of Byte)(y, x)))
-            samples.Add(task.pcSplit(2).Get(Of Single)(y, x))
-            samples.Add(CSng(x))
-            samples.Add(CSng(y))
+        Public Shared Sub AddPixel(samples As List(Of Single), rc As rcData)
+            samples.Add(CSng(rc.grayMin))
+            samples.Add(CSng(rc.grayAvg))
+            samples.Add(CSng(rc.grayMax))
+            samples.Add(rc.depthMin)
+            samples.Add(rc.depthAvg)
+            samples.Add(rc.depthMax)
+            samples.Add(CSng(rc.maxDist.X))
+            samples.Add(CSng(rc.maxDist.Y))
         End Sub
     End Class
 
@@ -65,24 +74,13 @@ Namespace VBClasses
             For Each rc In task.fLess.rcList
                 If rc.ID = 0 Then Continue For
                 Dim pts As New cv.Mat
-                FindNonZero(rc.mask, pts)
-                For i = 0 To pts.Cols - 1
-                    Dim pt = pts.Get(Of cv.Point)(i, 0)
-                    Dim x = rc.rect.X + pt.X
-                    Dim y = rc.rect.Y + pt.Y
-                    RF_Features.AddPixel(samples, x, y)
-                    responseList.Add(CSng(rc.ID))
-                Next
+                RF_Features.AddPixel(samples, rc)
+                responseList.Add(CSng(rc.ID))
             Next
 
-            Dim rows = responseList.Count
-            If rows = 0 Then
-                trainData = New cv.Mat(0, 4, MatType.CV_32F)
-                response = New cv.Mat(0, 1, MatType.CV_32F)
-            Else
-                trainData = Mat.FromPixelData(rows, 4, MatType.CV_32F, samples.ToArray).Clone
-                response = Mat.FromPixelData(rows, 1, MatType.CV_32F, responseList.ToArray).Clone
-            End If
+            Dim rows = task.fLess.rcList.Count
+            trainData = Mat.FromPixelData(rows, 8, MatType.CV_32F, samples.ToArray).Clone
+            response = Mat.FromPixelData(rows, 1, MatType.CV_32F, responseList.ToArray).Clone
 
             dst2 = task.fLess.dst2.Clone
             labels(2) = CStr(rows) + " pixels from " + CStr(Math.Max(0, task.fLess.rcList.Count - 1)) +
@@ -102,25 +100,20 @@ Namespace VBClasses
 
     Public Class RF_TestData : Inherits TaskParent
         Public testData As New cv.Mat
-        Public pts As New cv.Mat
+        Public boundary As New FeatureLess_BoundaryFlood
         Public Sub New()
             If task.fLess Is Nothing Then task.fLess = New FeatureLess_Basics
             desc = "Cursor.ai: Build a float testData row for every pixel in task.fLess.unassigned that is 255, using the same features as trainData."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
+            boundary.Run(emptyMat)
+
             Dim samples As New List(Of Single)
-            FindNonZero(task.fLess.unassigned, pts)
-            For i = 0 To pts.Cols - 1
-                Dim pt = pts.Get(Of cv.Point)(0, i)
-                If task.fLess.unassigned.Get(Of Byte)(pt.Y, pt.X) <> 255 Then Continue For
-                RF_Features.AddPixel(samples, pt.X, pt.Y)
+            For Each rc In boundary.rcList
+                RF_Features.AddPixel(samples, rc)
             Next
 
-            If samples.Count = 0 Then
-                testData = New cv.Mat(0, 4, MatType.CV_32F)
-            Else
-                testData = Mat.FromPixelData(samples.Count \ 4, 4, MatType.CV_32F, samples.ToArray).Clone
-            End If
+            testData = Mat.FromPixelData(samples.Count \ 8, 8, MatType.CV_32F, samples.ToArray).Clone
             CvtColor(task.fLess.unassigned, dst2, ColorConversionCodes.GRAY2BGR)
             labels(2) = CStr(testData.Rows) + " unassigned pixels. testData is " + CStr(testData.Cols) +
                         " floats: gray, depth, x, y."
