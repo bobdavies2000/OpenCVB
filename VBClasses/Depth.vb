@@ -6,6 +6,20 @@ Namespace VBClasses
         Public Sub New()
             desc = "Colorize the depth data into task.depthRGB"
         End Sub
+        Public Shared Function displayGridRect() As String
+            Dim gridIndex = task.gridMap.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
+            Dim r = task.gridRects(gridIndex)
+            Dim depthGrid = task.pcSplit(2)(r)
+            Dim brickDepth = Mean(depthGrid, task.depthmask(r))(0)
+            Dim mm = GetMinMax(depthGrid, task.depthmask(r))
+            Dim estError = ErrorEstimate(brickDepth)
+            Return CStr(gridIndex) + "    Brick Depth/Range/EstError" + vbCrLf + "    " + brickDepth.ToString(fmt3) + "m / " +
+                    (mm.range).ToString(fmt3) + "m / " + estError.ToString(fmt3) + "m"
+        End Function
+        Public Shared Function ErrorEstimate(depth As Single) As Single
+            Dim depthError = 0.02 * depth / 2
+            Return depthError
+        End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
             dst2 = task.pcSplit(2)
 
@@ -967,38 +981,6 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Depth_ErrorEstimate : Inherits TaskParent
-        Dim bricks As New Brick_Basics
-        Public Sub New()
-            dst1 = New Mat(dst2.Size, MatType.CV_32F)
-            labels(2) = "Colorized depth error estimate for the current image"
-            desc = "Provide an estimate of the error based on the depth - a linear estimate based on the '2% at 2 meters' statement."
-        End Sub
-        Public Shared Function ErrorEstimate(depth As Single) As Single
-            Dim depthError = 0.02 * depth / 2
-            Return depthError
-        End Function
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            bricks.Run(src)
-            dst1.SetTo(0)
-            For Each brick In bricks.brickList
-                Dim testError = ErrorEstimate(brick.depth)
-                dst1(brick.rect).SetTo(testError)
-            Next
-
-            Dim mm = GetMinMax(dst1)
-            dst2 = ApplyPal(dst1)
-            ' dst2.SetTo(0, task.noDepthMask)
-            labels(3) = "Error estimates vary from " + mm.minVal.ToString(fmt3) + " to " + mm.maxVal.ToString(fmt3)
-            If task.brickD Is Nothing Then Exit Sub
-            SetTrueText(ErrorEstimate(task.brickD.depth).ToString(fmt3) + " estimated error" + vbCrLf + task.brickD.depth.ToString(fmt3) + "m",
-                        task.mouseMovePoint, 3)
-        End Sub
-    End Class
-
-
-
-
     Public Class XR_Depth_MinMaxToVoronoi : Inherits TaskParent
         Dim bricks As New Brick_Basics
         Dim kalman As New Kalman_Basics
@@ -1832,10 +1814,81 @@ Namespace VBClasses
             Static savePoint As cv.Point
             If heartbeatX() Or savePoint <> task.mouseMovePoint Then
                 savePoint = task.mouseMovePoint
-                strOut = DepthColorizer_Basics.displayGridRect()
+                strOut = Depth_Basics.displayGridRect()
+                labels(3) = Trim(strOut.Replace(vbCrLf, ""))
             End If
             SetTrueText(strOut, task.mouseMovePoint, 3)
             lastDepth = task.pcSplit(2).Clone
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class XR_Depth_ErrorEstimate : Inherits TaskParent
+        Dim bricks As New Brick_Basics
+        Public Sub New()
+            dst1 = New Mat(dst2.Size, MatType.CV_32F)
+            labels(2) = "Colorized depth error estimate for the current image"
+            desc = "Provide an estimate of the error based on the depth - a linear estimate based on the '2% at 2 meters' statement."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            bricks.Run(src)
+            dst1.SetTo(0)
+            For Each brick In bricks.brickList
+                Dim testError = Depth_Basics.ErrorEstimate(brick.depth)
+                dst1(brick.rect).SetTo(testError)
+            Next
+
+            Dim mm = GetMinMax(dst1)
+            dst2 = ApplyPal(dst1)
+            ' dst2.SetTo(0, task.noDepthMask)
+            labels(3) = "Error estimates vary from " + mm.minVal.ToString(fmt3) + " to " + mm.maxVal.ToString(fmt3)
+            If task.brickD Is Nothing Then Exit Sub
+            SetTrueText(Depth_Basics.ErrorEstimate(task.brickD.depth).ToString(fmt3) + " estimated error" + vbCrLf + task.brickD.depth.ToString(fmt3) + "m",
+                        task.mouseMovePoint, 3)
+        End Sub
+    End Class
+
+
+
+
+    Public Class Depth_ErrorEstimate : Inherits TaskParent
+        Public estimates As New List(Of Single)
+        Public Sub New()
+            dst1 = New Mat(dst2.Size, MatType.CV_32F, 0)
+            desc = "Cursor.ai: Estimate the depth error in each grid rect from its mean depth. Error is 2% at 2 meters."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            dst1.SetTo(0)
+            estimates.Clear()
+            For Each r In task.gridRects
+                If CountNonZero(task.depthmask(r)) = 0 Then Continue For
+                Dim estError = Depth_Basics.ErrorEstimate(Mean(task.pcSplit(2)(r), task.depthmask(r))(0))
+                estimates.Add(estError)
+                dst1(r).SetTo(estError, task.depthmask(r))
+            Next
+
+            Normalize(dst1, dst2, 0, 255, NormTypes.MinMax, MatType.CV_8U)
+            dst2.SetTo(0, task.noDepthMask)
+
+            Dim mm = GetMinMax(dst1, task.depthmask)
+
+            If task.gridRects.Count = 0 OrElse task.gridMap.Empty Then Exit Sub
+            Dim pt = task.mouseMovePoint
+            If pt.X < 0 OrElse pt.Y < 0 OrElse pt.X >= task.gridMap.Width OrElse pt.Y >= task.gridMap.Height Then Exit Sub
+            Dim gridIndex = task.gridMap.Get(Of Integer)(pt.Y, pt.X)
+            If gridIndex < 0 OrElse gridIndex >= task.gridRects.Count Then Exit Sub
+            Dim gr = task.gridRects(gridIndex)
+            Dim brickDepth As Single = 0
+            If CountNonZero(task.depthmask(gr)) > 0 Then
+                brickDepth = CSng(Mean(task.pcSplit(2)(gr), task.depthmask(gr))(0))
+            End If
+            Dim err = Depth_Basics.ErrorEstimate(brickDepth)
+            SetTrueText(err.ToString(fmt3) + "m error" + vbCrLf + brickDepth.ToString(fmt3) + "m depth", pt, 3)
+            labels(2) = "Depth error per grid rect, " + mm.minVal.ToString(fmt3) + "m to " +
+                        mm.maxVal.ToString(fmt3) + "m.  Brighter means larger error."
         End Sub
     End Class
 End Namespace

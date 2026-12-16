@@ -24,6 +24,7 @@ Blur_Bilateral
 Blur_Motion
 Boundary_Basics
 Brick_Basics
+Brick_DepthGap
 Brick_LeftRight
 Brick_Ranges
 Brick_Variability
@@ -100,6 +101,7 @@ Delaunay_Generations
 Delaunay_LineSelect
 Delaunay_ReferenceMap
 Depth_Basics
+Depth_ErrorEstimate
 Depth_GuidedFilter
 Depth_Outline
 Depth_Stabilizer

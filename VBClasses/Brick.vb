@@ -1121,4 +1121,35 @@ Namespace VBClasses
             lastImage = task.gray.Clone
         End Sub
     End Class
+
+
+
+
+    Public Class Brick_DepthGap : Inherits TaskParent
+        Public Sub New()
+            desc = "Find all the bricks with a gap in depth or an edge.  This could combine edges in RGB with depth Edges."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            dst2 = src.Clone
+            Dim StDevList As New List(Of Single)
+            Dim meanDepth As Scalar, stdev As Scalar
+            For Each r In task.gridRects
+                MeanStdDev(task.pcSplit(2)(r), meanDepth, stdev, task.depthmask(r))
+                StDevList.Add(stdev(0))
+                If meanDepth(0) < task.MaxZmeters Then
+                    Dim estError = Depth_Basics.ErrorEstimate(meanDepth(0))
+                    If stdev(0) > 0.1 And meanDepth(0) > 0 Then Rectangle(dst2, r, task.highlight, task.lineWidth)
+                End If
+            Next
+
+            Static savePoint As cv.Point
+            If heartbeatX() Or savePoint <> task.mouseMovePoint Then
+                savePoint = task.mouseMovePoint
+                strOut = Depth_Basics.displayGridRect()
+                labels(3) = Trim(strOut.Replace(vbCrLf, ""))
+            End If
+            SetTrueText(strOut, task.mouseMovePoint, 3)
+        End Sub
+    End Class
+
 End Namespace

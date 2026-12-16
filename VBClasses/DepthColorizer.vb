@@ -82,14 +82,6 @@ Namespace VBClasses
         Public Sub New()
             initializeTaskStructures()
         End Sub
-        Public Shared Function displayGridRect() As String
-            Dim gridIndex = task.gridMap.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
-            Dim r = task.gridRects(gridIndex)
-            Dim depthGrid = task.pcSplit(2)(r)
-            Dim brickDepth = Mean(depthGrid, task.depthmask(r))(0)
-            Dim mm = GetMinMax(depthGrid, task.depthmask(r))
-            Return "Brick Depth/Range " + brickDepth.ToString(fmt3) + "/" + (mm.maxVal - mm.minVal).ToString(fmt3) + "m"
-        End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
             If task.optionsChanged Then initializeTaskStructures()
             If task.gOptions.showMyDst1.Checked = False Or standaloneTest() Then
@@ -98,7 +90,7 @@ Namespace VBClasses
                     task.depthRGB = colorizer.dst2
                 End If
 
-                task.depthAndDepthRange = displayGridRect()
+                task.depthAndDepthRange = Depth_Basics.displayGridRect()
             Else
                 task.depthAndDepthRange = ""
             End If
