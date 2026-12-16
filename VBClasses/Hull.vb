@@ -35,7 +35,6 @@ Namespace VBClasses
 
     Public Class Hull_Edges : Inherits TaskParent
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             If task.redC Is Nothing Then task.redC = New RedC_Basics
             labels(3) = "Edges found for the RedColor cells."
             desc = "Match hull edges that are also real edges."

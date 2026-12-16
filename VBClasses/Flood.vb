@@ -123,7 +123,6 @@ Namespace VBClasses
     'Public Class Flood_OriginalDemo : Inherits TaskParent
     '    Dim flood As New XR_Flood_Original
     '    Public Sub New()
-    '        If task.edges Is Nothing Then task.edges = New Edge_Basics
     '        labels(3) = "Edge_Canny output"
     '        desc = "Use color to connect FCS cells - visualize the data mostly."
     '    End Sub
@@ -214,7 +213,6 @@ Namespace VBClasses
 
     'Public Class Flood_Edges : Inherits TaskParent
     '    Public Sub New()
-    '        If task.edges Is Nothing Then task.edges = New Edge_Basics
     '        If standalone Then task.gOptions.showMyDst1.Checked = True
     '        desc = "Floodfill the selected segment of the RedPrep image."
     '    End Sub

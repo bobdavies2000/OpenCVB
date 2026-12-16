@@ -6,7 +6,6 @@ Namespace VBClasses
         Public segments() As LineSegmentPolar
         Public options As New Options_Hough
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             desc = "Use Houghlines to find lines in the image."
         End Sub
         Public Shared Sub houghShowLines(dst As Mat, segments() As LineSegmentPolar, desiredCount As Integer)
@@ -107,7 +106,6 @@ Namespace VBClasses
     Public Class Hough_Lines_MT : Inherits TaskParent
         Dim options As New Options_Hough
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             labels(2) = "Output of the Canny Edge algorithm (no Hough lines)"
             labels(3) = "Hough Lines for each threaded cell or if no lines, the featureless cell depth data."
             desc = "Multithread Houghlines to find lines in image fragments."
@@ -146,7 +144,6 @@ Namespace VBClasses
         Public options As New Options_Hough
         Public roiColor() As Vec3b
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             task.gOptions.GridSlider.Value = 10
             labels(2) = "Featureless mask"
             desc = "Multithread Houghlines to find featureless regions in an image."
@@ -187,7 +184,6 @@ Namespace VBClasses
         Public maskFeat As Mat
         Public maskPredict As Mat
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             task.gOptions.GridSlider.Value = 10
             maskFless = New Mat(dst2.Size(), MatType.CV_8U)
@@ -287,7 +283,6 @@ Namespace VBClasses
     Public Class Hough_Lines : Inherits TaskParent
         Dim options As New Options_Hough
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             task.gOptions.GridSlider.Value = 30
             labels(2) = "Output of the Canny Edge algorithm (no Hough lines)"
             labels(3) = "Hough Lines for each cell"
@@ -315,7 +310,6 @@ Namespace VBClasses
         Public segments() As LineSegmentPolar
         Public options As New Options_Hough
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             desc = "Use Houghlines to find lines in the image."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -344,7 +338,6 @@ Namespace VBClasses
         Public segments() As LineSegmentPolar
         Public options As New Options_Hough
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             task.gOptions.GridSlider.Value = 30
             desc = "Use Houghlines to find lines in the image."
         End Sub
@@ -370,7 +363,6 @@ Namespace VBClasses
     Public Class XR_Hough_Structural : Inherits TaskParent
         Public options As New Options_Hough
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             desc = "Gemini generated: find the structural lines (stable, long lines) in the image using Hough"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)

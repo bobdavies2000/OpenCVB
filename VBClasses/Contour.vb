@@ -735,7 +735,6 @@ Namespace VBClasses
         Dim findRect As New FindMinRect_Basics
         Dim options As New Options_MinArea
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)
             dst1 = New Mat(dst2.Size, MatType.CV_8U, 0)
             desc = "Use minRectArea to isolate busy areas in an image."

@@ -435,7 +435,6 @@ Namespace VBClasses
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
             If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             desc = "Identify regions by depth."
         End Sub
         Public Shared Function MyFinder(myList As List(Of rcData), id As Integer) As rcData
@@ -532,7 +531,6 @@ Namespace VBClasses
         Dim facetList As New List(Of List(Of cv.Point))
         Dim fLess As New FeatureLess_Basics
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             task.MaxZmeters = 20
             task.gOptions.stableDepthRGB.Checked = True
             If task.redC Is Nothing Then task.redC = New RedC_Basics

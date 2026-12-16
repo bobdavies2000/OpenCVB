@@ -224,7 +224,6 @@ Namespace VBClasses
     Public Class XR_FeatureLess_Core : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
             desc = "Identify featureless gridrects that also have depth."
         End Sub
@@ -323,7 +322,6 @@ Namespace VBClasses
         Dim rect As cv.Rect
         Public mask As New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
             dst3 = New Mat(dst3.Size, MatType.CV_8U, 0)
             labels(3) = "CV_8U representation of the regions"
@@ -396,7 +394,6 @@ Namespace VBClasses
     Public Class XR_FeatureLess_BasicsCore : Inherits TaskParent
         Public brickList As New List(Of cv.Rect)
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
             desc = "Identify featureless grid rects."
         End Sub
@@ -443,7 +440,6 @@ Namespace VBClasses
         Public brickList As New List(Of cv.Rect)
         Public regionList As New List(Of List(Of cv.Rect))
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
             desc = "Identify featureless grid rects using the gray scale range."
         End Sub
@@ -1304,7 +1300,6 @@ Namespace VBClasses
     Public Class XR_FeatureLess_BasicsOldTest2 : Inherits TaskParent
         Public brickList As New List(Of cv.Rect)
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
             desc = "Identify featureless grid rects."
         End Sub
@@ -1358,7 +1353,6 @@ Namespace VBClasses
         Public brickList As New List(Of cv.Rect)
         Dim index As Integer
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
             desc = "Identify featureless grid rects."
         End Sub
@@ -1405,7 +1399,6 @@ Namespace VBClasses
     Public Class XR_FeatureLess_DepthFull : Inherits TaskParent
         Public brickList As New List(Of cv.Rect)
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
             desc = "Identify featureless gridrects that also have depth."
         End Sub
@@ -2403,7 +2396,6 @@ Namespace VBClasses
         Dim ranges() As Rangef
         Public bpArray() As Single
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             dst3 = New Mat(dst3.Size, MatType.CV_8U, 0)
             desc = "Use edges, depth, color, and location to predict featureless regions."

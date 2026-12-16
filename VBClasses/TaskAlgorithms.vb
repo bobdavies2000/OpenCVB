@@ -9,6 +9,7 @@ Namespace VBClasses
             task.imuBasics = New IMU_Basics
             task.motion = New Motion_Basics With {.standalone = False}
             task.color8U = New Color8U_Basics
+            task.edges = New Edge_Basics
 
             If task.gOptions.stableDepthRGB.Checked Then
                 task.stableDepth = New StableDepth_Basics
@@ -44,6 +45,7 @@ Namespace VBClasses
             task.filterBasics.Run(task.color.Clone)
             task.gray = task.filterBasics.dst3.Clone
             task.color8U.Run(task.gray)
+            task.edges.Run(task.gray)
             task.grayOriginal = task.gray.Clone
             task.originalPointCloud = task.pointCloud.Clone
             task.leftRightBrightness.Run(New cv.Mat)

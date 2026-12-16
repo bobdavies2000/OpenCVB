@@ -398,7 +398,6 @@ Namespace VBClasses
     Public Class EdgeLine_Compare : Inherits TaskParent
         Dim edges As New Edge_Basics
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels(1) = "The output of EdgeLine_basics after using task.edges.dst2 to zero out overlap."
             desc = "Compare EdgeLine with Edge_Basics - edgeline is cleaner with more straight lines."

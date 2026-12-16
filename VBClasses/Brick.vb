@@ -509,7 +509,6 @@ Namespace VBClasses
         Dim ml As New ML_Basics
         Dim bounds As New XR_Brick_FeaturesAndEdges
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             ml.buildEveryPass = True
             dst1 = New Mat(dst2.Size, MatType.CV_8U)
@@ -676,7 +675,6 @@ Namespace VBClasses
         Public fLessMask As New Mat
         Public fLessRects As New List(Of cv.Rect)
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             featureMask = New Mat(dst3.Size, MatType.CV_8U)
             fLessMask = New Mat(dst3.Size, MatType.CV_8U)
             task.fOptions.EdgeMethods.SelectedItem() = "Laplacian"
@@ -750,7 +748,6 @@ Namespace VBClasses
         Dim bricks As New Brick_Basics
         Dim options As New Options_LeftRightCorrelation
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             dst3 = New Mat(dst2.Size, MatType.CV_8U, 0)
             desc = "Add edges to features"
         End Sub
@@ -890,7 +887,6 @@ Namespace VBClasses
         Public depthJumpers As New List(Of Integer)
         Dim redC As New RedC_Basics
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             OptionParent.FindSlider("Depth varies more than X mm's").Value = 30
             dst3 = New Mat(dst3.Size, MatType.CV_8U, 0)
             desc = "Visualize where bricks have highly variable depth."
@@ -942,7 +938,6 @@ Namespace VBClasses
         Public rangeJumpers As New List(Of Integer)
         Dim redC As New RedC_Basics
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             OptionParent.FindSlider("Depth varies more than X mm's").Value = 300
             dst3 = New Mat(dst3.Size, MatType.CV_8U, 0)
             desc = "Visualize where bricks have highly variable depth range."
@@ -1151,5 +1146,4 @@ Namespace VBClasses
             SetTrueText(strOut, task.mouseMovePoint, 3)
         End Sub
     End Class
-
 End Namespace

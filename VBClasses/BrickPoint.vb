@@ -1,7 +1,6 @@
 Imports OpenCvSharp.Cv2 : Imports OpenCvSharp : Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class BrickPoint_Basics : Inherits TaskParent
-        Public sobel As New Edge_Sobel
         Public bpCore As New BrickPoint_Core
         Public ptList As New List(Of cv.Point)
         Public Sub New()
@@ -11,8 +10,7 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             dst2 = src
 
-            sobel.Run(src)
-            dst3 = sobel.dst2
+            dst3 = task.edges.dst2
 
             bpCore.Run(dst3)
             dst2 = bpCore.dst2
@@ -252,10 +250,12 @@ Namespace VBClasses
             For Each pt In bPoint.ptList
                 Dim index = task.gridMap.Get(Of Integer)(pt.Y, pt.X)
                 Dim brick = bricks.brickList(index)
-                If brick.correlation > 0.9 And brick.depth < task.MaxZmeters Then sortedBricks.Add(CountNonZero(bPoint.sobel.dst2(brick.rect)), brick.rect)
+                If brick.correlation > 0.9 And brick.depth < task.MaxZmeters Then
+                    sortedBricks.Add(CountNonZero(task.edges.dst2(brick.rect)), brick.rect)
+                End If
             Next
 
-            dst3 = bPoint.sobel.dst2
+            dst3 = task.edges.dst2
             For Each r In sortedBricks.Values
                 Rectangle(dst2, r, task.highlight, task.lineWidth)
                 Rectangle(dst3, r, Scalar.All(255), task.lineWidth)

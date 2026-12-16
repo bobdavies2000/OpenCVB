@@ -432,7 +432,6 @@ Namespace VBClasses
     Public Class Color8U_Edges : Inherits TaskParent
         Dim edges As New Edge_Basics
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             desc = "find fake edges between shades of the same color."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)

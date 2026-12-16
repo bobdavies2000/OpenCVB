@@ -95,7 +95,6 @@ Namespace VBClasses
         Dim shadow As New XR_Depth_Holes
         Dim dilate As New Dilate_Basics
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             OptionParent.findRadio("Dilate shape: Rect").Checked = True
 
             desc = "Find all the edges in an image include Canny from the grayscale image and edges of depth shadow."
@@ -256,7 +255,6 @@ Namespace VBClasses
         Dim edges As New Edge_Basics
         Dim dct As New DCT_FeatureLess
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             labels(2) = "Canny edges produced from original grayscale image"
             labels(3) = "Edges produced with featureless regions cleared"
             desc = "Use the featureless regions to enhance the edge detection"
@@ -282,7 +280,6 @@ Namespace VBClasses
     Public Class XR_Edge_Consistent : Inherits TaskParent
         Dim saveFrames As New List(Of Mat)
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             desc = "Edges that are consistent for x number of frames"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -333,7 +330,6 @@ Namespace VBClasses
         Dim edges As New Edge_Basics
         Dim bright As New Brightness_Basics
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             labels(2) = "Edges for the same image before brightness."
             desc = "Visualize the impact of brightness on Edge Detection"
         End Sub
@@ -590,7 +586,6 @@ Namespace VBClasses
     Public Class XR_Edge_Reduction : Inherits TaskParent
         Dim reduction As New Reduction_Basics
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             task.fOptions.ReductionColor.Value = 1
             desc = "Find edges in the reduction image."
         End Sub
@@ -819,7 +814,6 @@ Namespace VBClasses
         Dim valley As New HistValley_OptionsAuto
         Dim edges As New Edge_Basics
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             labels(3) = "Canny edges (red) and edges in back projection (blue)"
             desc = "Find the edges in the HistValley_FromPeaks backprojection"
         End Sub
@@ -850,7 +844,6 @@ Namespace VBClasses
         Dim edges As New Edge_Basics
         Public mats As New Mat_4Click
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             If task.redC Is Nothing Then task.redC = New RedC_Basics
             labels(2) = "Canny Edges (0), RedCloud output (1), RedCloud Edges(2), 0 And'd with 2"
             labels(3) = "Cell boundaries that are also real edges."
@@ -885,7 +878,6 @@ Namespace VBClasses
     Public Class Edge_CannyAccum : Inherits TaskParent
         Dim accum As New AddWeighted_Accumulate
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             labels(2) = "Accumulated canny edges."
             dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)
             desc = "Accumulate Canny edges to highlight all real edges better."
@@ -1084,7 +1076,6 @@ Namespace VBClasses
 
     Public Class XR_Edge_Sweep : Inherits TaskParent
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             desc = "Sweep through the various edge algorithms"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -1166,7 +1157,6 @@ Namespace VBClasses
         Dim canny As New Edge_Canny
         Dim LRMeanSub As New MeanSubtraction_Basics
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             desc = "Use canny on the left image of the meanSubtraction task algorithm."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -1260,7 +1250,6 @@ Namespace VBClasses
     Public Class XR_Edge_Stability : Inherits TaskParent
         Dim gEdges As New XR_Brick_EdgeFlips
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             desc = "Measure the stability of edges in each grid Rect"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -1468,7 +1457,6 @@ Namespace VBClasses
         Dim frames As New History_Basics
         Dim diff As New Diff_Basics
         Public Sub New()
-            If task.edges Is Nothing Then task.edges = New Edge_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
             labels(1) = "The Edge_Canny output for the current frame"
             labels(3) = "The difference from the current edges and the accumulated edges"
