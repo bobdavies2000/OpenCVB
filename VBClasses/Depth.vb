@@ -1,4 +1,7 @@
-Imports OpenCvSharp.Cv2 : Imports OpenCvSharp : Imports cv = OpenCvSharp
+Imports System.Threading.Tasks
+Imports OpenCvSharp
+Imports OpenCvSharp.Cv2
+Imports cv = OpenCvSharp
 Namespace VBClasses
     ' https://stackoverflow.com/questions/19093728/rotate-image-around-x-y-z-axis-in-opencv
     ' https://stackoverflow.com/questions/7019407/translating-and-rotating-an-image-in-3d-using-opencv
@@ -1731,7 +1734,7 @@ Namespace VBClasses
 
 
 
-    Public Class Depth_Stabilizer : Inherits TaskParent
+    Public Class Depth_MaskStable : Inherits TaskParent
         Dim maps As New List(Of cv.Mat)
         Dim mapX As New List(Of cv.Mat)
         Dim mapY As New List(Of cv.Mat)
@@ -1748,7 +1751,7 @@ Namespace VBClasses
             desc = "Stabilize depth by only keeping depth pixels that have been present for history count."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            If task.frameCount Mod 2 = 0 Then Exit Sub
+            ' If task.frameCount Mod 2 = 0 Then Exit Sub
 
             Dim history = task.fOptions.FrameHistoryCount.Value
             Threshold(task.pcSplit(2), dst1, 0, 255, cv.ThresholdTypes.Binary)
@@ -1787,8 +1790,8 @@ Namespace VBClasses
 
 
 
-    Public Class Depth_UnstableMask : Inherits TaskParent
-        Dim sDepth As New Depth_Stabilizer
+    Public Class Depth_MaskUnstable : Inherits TaskParent
+        Dim sDepth As New Depth_MaskStable
         Dim lastDepth As New cv.Mat(dst2.Size, cv.MatType.CV_32F, 0)
         Public Sub New()
             dst1 = New cv.Mat(dst3.Size, cv.MatType.CV_32F, 0)
@@ -1891,4 +1894,41 @@ Namespace VBClasses
                         mm.maxVal.ToString(fmt3) + "m.  Brighter means larger error."
         End Sub
     End Class
+
+
+
+
+
+    Public Class Depth_Edges : Inherits TaskParent
+        Dim grid As New Grid_Private
+        Dim depthStable As New Depth_MaskStable
+        Public Sub New()
+            dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
+            task.gOptions.DebugSlider.Value = 90
+            desc = "Run RandomForest for each gridrect training on min/max depth values."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            grid.Run(task.gray)
+            depthStable.Run(emptyMat)
+
+            dst3 = task.depthmask.Clone
+            Dim allContours As cv.Point()() = Nothing
+            FindContours(dst3, allContours, Nothing, RetrievalModes.External, cv.ContourApproximationModes.ApproxNone)
+            dst3.SetTo(0)
+            DrawContours(dst3, allContours, 0, cv.Scalar.All(255), -1, cv.LineTypes.Link4)
+
+            dst2 = depthStable.dst2
+            For Each r In grid.rects
+                Dim mm = GetMinMax(task.pcSplit(2)(r), dst3)
+                If mm.maxVal > 0 Then
+                    Line(dst2(r), mm.minLoc, mm.maxLoc, grayColor, task.lineWidth)
+                    Circle(dst2(r), mm.maxLoc, task.DotSize * 3, task.highlight, -1)
+                    Circle(dst2(r), mm.minLoc, task.DotSize * 3, white, -1)
+                End If
+            Next
+
+            dst2.SetTo(white, grid.mask)
+        End Sub
+    End Class
+
 End Namespace

@@ -67,6 +67,7 @@ Color8U_Views
 Contour_Basics
 Contour_Core
 Contour_Depth
+Contour_DepthMask
 Contour_Finder
 Contour_Irregular
 Contour_Largest
@@ -101,12 +102,13 @@ Delaunay_Generations
 Delaunay_LineSelect
 Delaunay_ReferenceMap
 Depth_Basics
+Depth_Edges
 Depth_ErrorEstimate
 Depth_GuidedFilter
+Depth_MaskStable
+Depth_MaskUnstable
 Depth_Outline
-Depth_Stabilizer
 Depth_StabilizerBrick
-Depth_UnstableMask
 Depth_WorldXYZ
 DepthColorizer_Basics
 DepthColorizer_Mean
@@ -281,6 +283,7 @@ GravityRGB_SteadyCam
 GravityRGB_Vertical
 Grid_Basics
 Grid_FPS
+Grid_Private
 Grid_Rectangles
 Grid_Reference
 Grid_ReferenceMap

@@ -112,12 +112,7 @@ Namespace VBClasses
             If task.drawRect.Width > 0 And task.drawRect.Height > 0 Then mat = mat(task.drawRect)
             Return GetMinMax(mat)
         End Function
-        ' alternative optional parameter: ApproxTC89L1 or ApproxNone
-        Public Function ContourBuild(mask As cv.Mat, Optional approxMode As cv.ContourApproximationModes =
-                                     cv.ContourApproximationModes.ApproxNone) As List(Of cv.Point)
-            Dim allContours As cv.Point()() = Nothing
-            FindContours(mask, allContours, Nothing, RetrievalModes.External, approxMode)
-
+        Public Function findMaxContour(allContours As cv.Point()()) As List(Of cv.Point)
             Dim maxIndex As Integer = -1
             Dim maxLen As Integer
             For i = 0 To allContours.Length - 1
@@ -130,6 +125,13 @@ Namespace VBClasses
                 Return New List(Of cv.Point)(allContours(maxIndex).ToList)
             End If
             Return New List(Of cv.Point)
+        End Function
+        ' alternative optional parameter: ApproxTC89L1 or ApproxNone
+        Public Function ContourBuild(mask As cv.Mat, Optional approxMode As cv.ContourApproximationModes =
+                                     cv.ContourApproximationModes.ApproxNone) As List(Of cv.Point)
+            Dim allContours As cv.Point()() = Nothing
+            FindContours(mask, allContours, Nothing, RetrievalModes.External, approxMode)
+            Return findMaxContour(allContours)
         End Function
         Public Function ContourBuild(allContours As cv.Point()()) As List(Of cv.Point)
             Dim maxIndex As Integer = -1

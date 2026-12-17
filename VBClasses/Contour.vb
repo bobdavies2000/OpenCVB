@@ -1562,4 +1562,35 @@ Namespace VBClasses
         End Sub
     End Class
 
+
+
+
+    Public Class Contour_DepthMask : Inherits TaskParent
+        Public Sub New()
+            dst2 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+            labels(3) = "The contents of dst2 after applyPal."
+            desc = "Find contours in the depth mask and draw them filled."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If src.Type <> MatType.CV_8U Then src = task.depthmask
+
+            Dim allContours As cv.Point()() = Nothing
+            FindContours(src, allContours, Nothing, RetrievalModes.External, ContourApproximationModes.ApproxSimple)
+
+            Dim contourlist As New List(Of List(Of cv.Point))
+            For i = 0 To allContours.Length - 1
+                If allContours(i).Length > 20 Then contourlist.Add(allContours(i).ToList)
+            Next
+
+            dst2.SetTo(0)
+            For i = 0 To contourlist.Count - 1
+                DrawContours(dst2, contourlist, i, New Scalar((i Mod 255) + 1), -1)
+            Next
+            dst2.SetTo(0, Not task.depthmask) ' restore the holes but now mask contains only connected depth...
+
+            If standaloneTest() Then dst3 = ApplyPal(dst2, 0)
+            If heartbeatX() Then labels(2) = CStr(contourlist.Count) + " filled depth-mask contours."
+        End Sub
+    End Class
+
 End Namespace

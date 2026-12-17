@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <RootNamespace></RootNamespace>
@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <Compile Remove="BlockMatching.vb" />
+    <Compile Remove="Externs.vb" />
     <Compile Remove="XO.vb" />
   </ItemGroup>
 

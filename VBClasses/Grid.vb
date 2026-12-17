@@ -402,42 +402,6 @@ Namespace VBClasses
 
 
 
-    Public Class Grid_SquaresOnly : Inherits TaskParent
-        Public gridRects As New List(Of cv.Rect)
-        Public Sub New()
-            desc = "Create the brickList for a smallRes resolution."
-        End Sub
-        Public Shared Function smallValidateRect(ByVal r As cv.Rect, Optional ratio As Integer = 1) As cv.Rect
-            If r.X < 0 Then r.X = 0
-            If r.Y < 0 Then r.Y = 0
-            If r.X + r.Width >= task.smallRes.Width * ratio Then r.Width = task.smallRes.Width * ratio - r.X - 1
-            If r.Y + r.Height >= task.smallRes.Height * ratio Then r.Height = task.smallRes.Height * ratio - r.Y - 1
-            If r.X >= task.smallRes.Width * ratio Then r.X = task.smallRes.Width - 1
-            If r.Y >= task.smallRes.Height * ratio Then r.Y = task.smallRes.Height - 1
-            If r.Width <= 0 Then r.Width = 1
-            If r.Height <= 0 Then r.Height = 1
-            Return r
-        End Function
-
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            gridRects.Clear()
-            Dim input As New Mat(task.smallRes, MatType.CV_8U, 0)
-            For y = 0 To input.Height - 1 Step task.smallBrick
-                For x = 0 To input.Width - 1 Step task.smallBrick
-                    Dim roi = smallValidateRect(New cv.Rect(x, y, task.smallBrick, task.smallBrick))
-
-                    'If roi.Bottom = input.Height - 1 Then roi.Height += 1
-                    'If roi.BottomRight.X = input.Width - 1 Then roi.Width += 1
-
-                    If roi.Width > 0 And roi.Height > 0 Then gridRects.Add(roi)
-                Next
-            Next
-        End Sub
-    End Class
-
-
-
-
     Public Class Grid_ReferenceMap : Inherits TaskParent
         Dim rectList(16 - 1) As cv.Rect
         Public Sub New()
@@ -513,6 +477,75 @@ Namespace VBClasses
                 strOut = CStr(val)
             End If
             SetTrueText(strOut, task.clickPoint, 3)
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class Grid_SquaresOnly : Inherits TaskParent
+        Public gridRects As New List(Of cv.Rect)
+        Public Sub New()
+            desc = "Create the brickList for a smallRes resolution."
+        End Sub
+        Public Shared Function smallValidateRect(ByVal r As cv.Rect, Optional ratio As Integer = 1) As cv.Rect
+            If r.X < 0 Then r.X = 0
+            If r.Y < 0 Then r.Y = 0
+            If r.X + r.Width >= task.smallRes.Width * ratio Then r.Width = task.smallRes.Width * ratio - r.X - 1
+            If r.Y + r.Height >= task.smallRes.Height * ratio Then r.Height = task.smallRes.Height * ratio - r.Y - 1
+            If r.X >= task.smallRes.Width * ratio Then r.X = task.smallRes.Width - 1
+            If r.Y >= task.smallRes.Height * ratio Then r.Y = task.smallRes.Height - 1
+            If r.Width <= 0 Then r.Width = 1
+            If r.Height <= 0 Then r.Height = 1
+            Return r
+        End Function
+
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            gridRects.Clear()
+            Dim input As New Mat(task.smallRes, MatType.CV_8U, 0)
+            For y = 0 To input.Height - 1 Step task.smallBrick
+                For x = 0 To input.Width - 1 Step task.smallBrick
+                    Dim roi = smallValidateRect(New cv.Rect(x, y, task.smallBrick, task.smallBrick))
+
+                    'If roi.Bottom = input.Height - 1 Then roi.Height += 1
+                    'If roi.BottomRight.X = input.Width - 1 Then roi.Width += 1
+
+                    If roi.Width > 0 And roi.Height > 0 Then gridRects.Add(roi)
+                Next
+            Next
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class Grid_Private : Inherits TaskParent
+        Public rects As New List(Of cv.Rect)
+        Public mask As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+        Public gridWH As Integer = 30
+        Public Sub New()
+            dst2 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
+            desc = "Create a private grid for just the calling algorithm"
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If task.optionsChanged Then
+                gridWH = If(task.gOptions.DebugSlider.Value = 0, gridWH, task.gOptions.DebugSlider.Value)
+                rects.Clear()
+                For y = 0 To src.Height - 1 Step gridWH
+                    For x = 0 To src.Width - 1 Step gridWH
+                        Dim r = New cv.Rect(x, y, gridWH, gridWH)
+                        r = ValidateRect(r)
+                        If r.Width = gridWH And r.Height = gridWH Then rects.Add(r)
+                    Next
+                Next
+
+                mask.SetTo(0)
+                For Each r In rects
+                    Rectangle(mask, r, white, task.lineWidth)
+                Next
+            End If
         End Sub
     End Class
 End Namespace

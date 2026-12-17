@@ -412,14 +412,15 @@ Namespace VBClasses
             Public Sub New(_mask As cv.Mat, _rect As cv.Rect, floodVal As Integer)
                 rect = _rect
                 InRange(_mask, floodVal, floodVal, mask)
-                Dim contoursTmp As cv.Point()() = Nothing
-                FindContours(mask, contoursTmp, Nothing, cv.RetrievalModes.External,
+                Dim allContours As cv.Point()() = Nothing
+                FindContours(mask, allContours, Nothing, cv.RetrievalModes.External,
                              cv.ContourApproximationModes.ApproxSimple)
-                For i = 0 To contoursTmp.Length - 1
-                    If contoursTmp(i).Length > 1 Then contoursEx.Add(contoursTmp(i).ToList)
+                contoursEx.Clear()
+                For i = 0 To allContours.Length - 1
+                    If allContours(i).Length > 1 Then contoursEx.Add(allContours(i).ToList)
                 Next
 
-                contour = ContourBuild(mask, cv.ContourApproximationModes.ApproxSimple)
+                contour = findMaxContour(allContours)
                 DrawContours(mask, contoursEx, -1, cv.Scalar.All(255), -1, cv.LineTypes.Link4)
                 pixels = CountNonZero(mask)
                 maxDist = buildMaxDist(mask, rect)
