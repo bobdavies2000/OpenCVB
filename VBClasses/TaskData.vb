@@ -83,6 +83,8 @@ Namespace VBClasses
         Public gravityBasics As Gravity_Basics
         Public gravityMatrix As IMU_GMatrix
         Public grid As Grid_Basics
+        Public gridWH As Integer ' grid width and height.
+        Public gridROIclicked As Integer
         Public imuBasics As IMU_Basics
         Public leftRightBrightness As LeftRight_Brightness
         Public lines As Line_Basics
@@ -120,8 +122,6 @@ Namespace VBClasses
         Public bricksPerCol As Integer
         Public bricksPerRow As Integer
 
-        Public gridWH As Integer ' grid width and height.
-        Public gridROIclicked As Integer
         Public depthDiffMeters As Single ' bricks > than this value are depth edges - in meters
         Public quads(3) As cv.Rect
 
