@@ -28,8 +28,8 @@ Namespace VBClasses
             diff.Run(src)
 
             motionSort.Clear()
-            For i = 0 To task.gridRects.Count - 1
-                Dim diffCount = CountNonZero(diff.dst2(task.gridRects(i)))
+            For i = 0 To task.grid.rects.Count - 1
+                Dim diffCount = CountNonZero(diff.dst2(task.grid.rects(i)))
                 If diffCount >= task.motionThreshold Then motionSort.Add(i)
             Next
 
@@ -37,17 +37,17 @@ Namespace VBClasses
             ' The following loop adds the neighbors - it is a just a way to reduce artifacts.
             Dim nabeList As New HashSet(Of Integer)
             For Each index In motionSort
-                For Each nabeIndex In task.gridNabes(index)
+                For Each nabeIndex In task.grid.Nabes(index)
                     If nabeList.Contains(nabeIndex) = False Then
                         nabeList.Add(nabeIndex)
-                        Dim rect = task.gridRects(nabeIndex)
+                        Dim rect = task.grid.rects(nabeIndex)
                         src(rect).CopyTo(dst2(rect))
                         motionMask(rect).SetTo(255)
                     End If
                 Next
             Next
 
-            If motionSort.Count / task.gridRects.Count > 0.5 Then
+            If motionSort.Count / task.grid.rects.Count > 0.5 Then
                 motionMask.SetTo(255)
                 src.CopyTo(dst2)
                 labels(2) = "Image below is accumulated using motion mask.  Grid rects with motion: all of them."
@@ -65,9 +65,9 @@ Namespace VBClasses
             'motionRight.SetTo(0)
             'nabeList.Clear()
             'For Each index In motionSort
-            '    For Each nabeIndex In task.gridNabes(index)
+            '    For Each nabeIndex In task.grid.Nabes(index)
             '        If nabeList.Contains(nabeIndex) = False Then
-            '            Dim rect = task.gridRects(nabeIndex)
+            '            Dim rect = task.grid.rects(nabeIndex)
             '            Dim depth = task.pcSplit(2)(rect).Mean(task.depthmask(rect))(0)
             '            If depth = 0 Then
             '                ' must handle the case where there is no depth data...
@@ -137,11 +137,11 @@ Namespace VBClasses
 
             Dim gridList As New SortedList(Of Integer, Integer)
             task.motionThreshold = task.fOptions.MotionPixelSlider.Value
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 Dim diffCount = CountNonZero(diff.dst2(r))
                 If diffCount >= task.motionThreshold Then
-                    For Each index In task.gridNabes(i)
+                    For Each index In task.grid.Nabes(i)
                         If gridList.ContainsKey(index) = False Then gridList.Add(index, index)
                     Next
                 End If
@@ -150,7 +150,7 @@ Namespace VBClasses
             motionSort = New List(Of Integer)(gridList.Keys)
             motionMask.SetTo(0)
             For Each index In motionSort
-                Dim rect = task.gridRects(index)
+                Dim rect = task.grid.rects(index)
                 src(rect).CopyTo(dst2(rect))
                 motionMask(rect).SetTo(255)
             Next
@@ -208,7 +208,7 @@ Namespace VBClasses
                         " pixels different: " + CStr(motionRight.motion.motionSort.Count), 3)
 
             For Each index In motionRight.motion.motionSort
-                Rectangle(dst1, task.gridRects(index), Scalar.All(255), task.lineWidth)
+                Rectangle(dst1, task.grid.rects(index), Scalar.All(255), task.lineWidth)
             Next
         End Sub
     End Class
@@ -276,7 +276,7 @@ Namespace VBClasses
             dst3 = src.Clone
             cList.Clear()
             For Each index In task.motion.motionSort
-                Dim r = task.gridRects(index)
+                Dim r = task.grid.rects(index)
                 MatchTemplate(dst2(r), lastFrame(r), correlationMat, TemplateMatchModes.CCoeffNormed)
 
                 Dim corr = correlationMat.Get(Of Single)(0, 0)
@@ -332,7 +332,7 @@ Namespace VBClasses
             Dim correlationMat As New Mat
             dst3 = src.Clone
             cList.Clear()
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 MatchTemplate(dst2(r), lastFrame(r), correlationMat, TemplateMatchModes.CCoeffNormed)
 
                 Dim corr = correlationMat.Get(Of Single)(0, 0)
@@ -383,7 +383,7 @@ Namespace VBClasses
                 dst3 = motionPlot.dst1
 
                 ' Only update the slider when there is a lot of motion - more than X% ...
-                If task.motion.motionSort.Count / task.gridRects.Count > 0.1 Then
+                If task.motion.motionSort.Count / task.grid.rects.Count > 0.1 Then
                     Dim currThreshold = task.fOptions.ColorDiffSlider.Value
                     Dim identicalRatio = identicals / task.motion.motionSort.Count
                     Dim increasing As Boolean
@@ -448,8 +448,8 @@ Namespace VBClasses
             Dim index As Integer
             Dim motionRGB As New List(Of Integer)(task.motion.motionSort)
             If motionRGB.Count = 0 Then motionRGB.Add(-1)
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 ' make sure the RGB motion is present as well
                 If i = motionRGB(index) Then
                     motionSort.Add(i)

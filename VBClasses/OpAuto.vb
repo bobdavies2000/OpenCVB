@@ -125,7 +125,7 @@ Namespace VBClasses
             End If
 
             Dim pointPop As New SortedList(Of Single, cv.Point)(New compareAllowIdenticalSingleInverted)
-            For Each roi In task.gridRects
+            For Each roi In task.grid.rects
                 Dim mm As mmData = GetMinMax(src(roi))
                 If mm.maxVal = 0 Then Continue For
                 pointPop.Add(mm.maxVal, roi.TopLeft + mm.maxLoc)
@@ -144,7 +144,7 @@ Namespace VBClasses
                 Circle(dst2, pt, task.DotSize * 3, white, -1, task.lineType)
             Next
 
-            dst2.SetTo(white, task.gridMask)
+            dst2.SetTo(white, task.grid.Mask)
             labels(3) = CStr(pointPop.Count) + " grid samples trimmed to " + CStr(clusterPoints.Count)
         End Sub
     End Class

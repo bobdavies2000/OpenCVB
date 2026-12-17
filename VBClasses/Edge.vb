@@ -395,10 +395,10 @@ Namespace VBClasses
             dst2 = task.leftView
             dst3 = task.rightView
 
-            Dim maxLocs(task.gridRects.Count - 1) As Integer
+            Dim maxLocs(task.grid.rects.Count - 1) As Integer
             Dim highlights As New List(Of Integer)
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 Dim width = If(r.X + r.Width + options.searchDepth < dst2.Width,
                                           r.Width + options.searchDepth, dst2.Width - r.X - 1)
                 Dim searchgr = New cv.Rect(r.X, r.Y, width, r.Height)
@@ -413,8 +413,8 @@ Namespace VBClasses
             Next
 
             If options.overlayChecked Then
-                dst2.SetTo(Scalar.All(255), task.gridMask)
-                dst3.SetTo(Scalar.All(255), task.gridMask)
+                dst2.SetTo(Scalar.All(255), task.grid.Mask)
+                dst3.SetTo(Scalar.All(255), task.grid.Mask)
             End If
 
             Dim _cvtInline As New Mat
@@ -425,7 +425,7 @@ Namespace VBClasses
             If options.highlightChecked Then
                 labels(2) = "Matched grid segments in dst3 with disparity"
                 For Each i In highlights
-                    Dim r = task.gridRects(i)
+                    Dim r = task.grid.rects(i)
                     Rectangle(dst3, r, Scalar.Red, 2)
                     r.X += maxLocs(i)
                     Rectangle(dst2, r, Scalar.Red, 2)
@@ -441,7 +441,7 @@ Namespace VBClasses
                 If task.gridROIclicked Then
                     If redRects.Contains(task.gridROIclicked) = False Then redRects.Add(task.gridROIclicked)
                     For Each i In redRects
-                        Dim r = task.gridRects(i)
+                        Dim r = task.grid.rects(i)
                         Rectangle(dst3, r, Scalar.Red, 2)
                         r.X += maxLocs(i)
                         Rectangle(dst2, r, Scalar.Red, 2)
@@ -1387,7 +1387,7 @@ Namespace VBClasses
             CvtColor(dst2, dst2, ColorConversionCodes.GRAY2BGR)
             CvtColor(dst3, dst3, ColorConversionCodes.GRAY2BGR)
 
-            Dim index = task.gridMap.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
+            Dim index = task.grid.map.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
             brick = bricks.brickList(index)
             SetTrueText(brick.displayCell, 1)
             Rectangle(dst2, brick.lRect, task.highlight, task.lineWidth + 1)

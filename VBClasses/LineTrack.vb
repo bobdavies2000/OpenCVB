@@ -195,8 +195,8 @@ Namespace VBClasses
 
             If standalone Then lpInput = task.lines.lpList(0)
 
-            Dim nabeRect1 = task.gridNabeRects(task.gridMap.Get(Of Integer)(lpInput.p1.Y, lpInput.p1.X))
-            Dim nabeRect2 = task.gridNabeRects(task.gridMap.Get(Of Integer)(lpInput.p2.Y, lpInput.p2.X))
+            Dim nabeRect1 = task.grid.NabeRects(task.grid.map.Get(Of Integer)(lpInput.p1.Y, lpInput.p1.X))
+            Dim nabeRect2 = task.grid.NabeRects(task.grid.map.Get(Of Integer)(lpInput.p2.Y, lpInput.p2.X))
             HConcat(src(nabeRect1), src(nabeRect2), match.template)
             Static templateLast = match.template.Clone
 
@@ -238,16 +238,16 @@ Namespace VBClasses
             If standalone And heartbeatX() Then lpInput = task.lines.lpList(0)
             Static lastImage = task.gray.Clone
 
-            Dim p1GridIndex = task.gridMap.Get(Of Integer)(lpInput.p1.Y, lpInput.p1.X)
-            Dim rect = task.gridRects(p1GridIndex)
-            Dim rectNabe = task.gridNabeRects(p1GridIndex)
+            Dim p1GridIndex = task.grid.map.Get(Of Integer)(lpInput.p1.Y, lpInput.p1.X)
+            Dim rect = task.grid.rects(p1GridIndex)
+            Dim rectNabe = task.grid.NabeRects(p1GridIndex)
             match.template = task.gray(rectNabe)
             match.Run(lastImage(rectNabe))
             p1Correlation = match.correlation
 
-            Dim p2GridIndex = task.gridMap.Get(Of Integer)(lpInput.p2.Y, lpInput.p2.X)
-            rect = task.gridRects(p2GridIndex)
-            rectNabe = task.gridNabeRects(p2GridIndex)
+            Dim p2GridIndex = task.grid.map.Get(Of Integer)(lpInput.p2.Y, lpInput.p2.X)
+            rect = task.grid.rects(p2GridIndex)
+            rectNabe = task.grid.NabeRects(p2GridIndex)
             match.template = task.gray(rectNabe)
             match.Run(lastImage(rectNabe))
             p2Correlation = match.correlation
@@ -432,8 +432,8 @@ Namespace VBClasses
             Dim depthLines As Integer, colorLines As Integer
             For Each lp In task.lines.lpList
                 Dim center = New cv.Point(CInt((lp.p1.X + lp.p2.X) \ 2), CInt((lp.p1.Y + lp.p2.Y) \ 2))
-                Dim index As Integer = task.gridMap.Get(Of Integer)(center.Y, center.X)
-                Dim nabeList = task.gridNabes(index)
+                Dim index As Integer = task.grid.map.Get(Of Integer)(center.Y, center.X)
+                Dim nabeList = task.grid.Nabes(index)
                 Dim foundObjectLine As Boolean = False
                 For i = 1 To nabeList.Count - 1
                     Dim brick1 = bricks.brickList(nabeList(i))
@@ -488,7 +488,7 @@ Namespace VBClasses
             Dim depthLines As Integer, colorLines As Integer
             For Each lp In task.lines.lpList
                 Dim center = New cv.Point(CInt((lp.p1.X + lp.p2.X) \ 2), CInt((lp.p1.Y + lp.p2.Y) \ 2))
-                Dim index As Integer = task.gridMap.Get(Of Integer)(center.Y, center.X)
+                Dim index As Integer = task.grid.map.Get(Of Integer)(center.Y, center.X)
                 Dim brick = bricks.brickList(index)
                 If brick.mm.maxVal - brick.mm.minVal > depthThreshold Then
                     Line(dst2, lp.p1, lp.p2, task.highlight, task.lineWidth, LineTypes.Link4)
@@ -683,10 +683,10 @@ Namespace VBClasses
                 Line(dst2, lp.p1, lp.p2, task.highlight, task.lineWidth + 2)
                 Line(dst2, lineT.lpInput.p1, lineT.lpInput.p2, black, task.lineWidth)
                 lineCount += 1
-                Dim p1GridIndex = task.gridMap.Get(Of Integer)(lp.p1.Y, lp.p1.X)
-                Rectangle(dst2, task.gridNabeRects(p1GridIndex), white, task.lineWidth)
-                Dim p2GridIndex = task.gridMap.Get(Of Integer)(lp.p2.Y, lp.p2.X)
-                Rectangle(dst2, task.gridNabeRects(p2GridIndex), white, task.lineWidth)
+                Dim p1GridIndex = task.grid.map.Get(Of Integer)(lp.p1.Y, lp.p1.X)
+                Rectangle(dst2, task.grid.NabeRects(p1GridIndex), white, task.lineWidth)
+                Dim p2GridIndex = task.grid.map.Get(Of Integer)(lp.p2.Y, lp.p2.X)
+                Rectangle(dst2, task.grid.NabeRects(p2GridIndex), white, task.lineWidth)
                 newList.Add(lineT.lpInput)
                 If lineCount > 0 Then Exit For
             Next
@@ -718,10 +718,10 @@ Namespace VBClasses
             If src.Channels <> 1 Then src = task.gray.Clone
             Static lastImage = src.Clone
 
-            Dim p1GridIndex = task.gridMap.Get(Of Integer)(lpInput.p1.Y, lpInput.p1.X)
-            Dim rect = task.gridRects(p1GridIndex)
+            Dim p1GridIndex = task.grid.map.Get(Of Integer)(lpInput.p1.Y, lpInput.p1.X)
+            Dim rect = task.grid.rects(p1GridIndex)
             match1.template = src(rect)
-            match1.Run(lastImage(task.gridNabeRects(p1GridIndex)))
+            match1.Run(lastImage(task.grid.NabeRects(p1GridIndex)))
             Dim p1Correlation = match1.correlation
 
             Dim deltaX1 = task.gridWH - match1.mm.maxLoc.X
@@ -730,10 +730,10 @@ Namespace VBClasses
 
             strOut = "P1.x moved " + CStr(deltaX1) + ", P1.y moved " + CStr(deltaY1) + " pixels" + vbCrLf
 
-            Dim p2GridIndex = task.gridMap.Get(Of Integer)(lpInput.p2.Y, lpInput.p2.X)
-            rect = task.gridRects(p2GridIndex)
+            Dim p2GridIndex = task.grid.map.Get(Of Integer)(lpInput.p2.Y, lpInput.p2.X)
+            rect = task.grid.rects(p2GridIndex)
             match2.template = src(rect)
-            match2.Run(lastImage(task.gridNabeRects(p2GridIndex)))
+            match2.Run(lastImage(task.grid.NabeRects(p2GridIndex)))
             Dim p2Correlation = match2.correlation
 
             Dim deltaX2 = task.gridWH - match2.mm.maxLoc.X

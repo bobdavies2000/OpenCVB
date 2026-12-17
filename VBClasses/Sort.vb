@@ -127,8 +127,8 @@ Namespace VBClasses
     '        dst3.SetTo(255)
     '        Dim inputCount = CountNonZero(dups.dst3)
     '        Dim testVals As New List(Of Integer)
-    '        For i = 0 To Math.Min(inputCount, task.gridRects.Count) - 1
-    '            Dim gRect = task.gridRects(i)
+    '        For i = 0 To Math.Min(inputCount, task.grid.rects.Count) - 1
+    '            Dim gRect = task.grid.rects(i)
     '            Dim val = CInt(dups.dst3.Get(Of Byte)(0, i))
     '            testVals.Add(val)
     '            dst3(gRect).SetTo(val)

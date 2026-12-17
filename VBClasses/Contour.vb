@@ -142,7 +142,7 @@ Namespace VBClasses
     '        For Each pt In feat.ptList
     '            Circle(dst2, pt, task.DotSize, task.highlight, -1, task.lineType)
     '            Circle(dst3, pt, task.DotSize, task.highlight, -1, task.lineType)
-    '            Dim rect = task.gridRects(task.gridMap.Get(Of Integer)(pt.Y, pt.X))
+    '            Dim rect = task.grid.rects(task.grid.map.Get(Of Integer)(pt.Y, pt.X))
     '            Dim correlation = getCorrelation(rect)
     '            SetTrueText(correlation.ToString(fmt1), pt, 3)
     '        Next

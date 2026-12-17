@@ -11,7 +11,7 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             dst2 = task.color.Clone
 
-            Dim index As Integer = task.gridMap.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
+            Dim index As Integer = task.grid.map.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
             Static saveIndex As Integer = index
             Static saveCorrelations As New List(Of Single)
             Static bestRect As cv.Rect
@@ -19,7 +19,7 @@ Namespace VBClasses
                 saveCorrelations.Clear()
                 saveIndex = index
             End If
-            rect = task.gridRects(index)
+            rect = task.grid.rects(index)
 
             match.template = task.leftView(rect)
             Dim maxDisparity As Integer = 128
@@ -178,8 +178,8 @@ Namespace VBClasses
             Rectangle(task.color, disparity.rect, Scalar.All(255), task.lineWidth)
             Rectangle(dst1, disparity.matchRect, Scalar.All(255), task.lineWidth)
 
-            Dim index As Integer = task.gridMap.Get(Of Integer)(task.clickPoint.Y, task.clickPoint.X)
-            Dim rect = task.gridRects(index)
+            Dim index As Integer = task.grid.map.Get(Of Integer)(task.clickPoint.Y, task.clickPoint.X)
+            Dim rect = task.grid.rects(index)
             Rectangle(dst2, rect, Scalar.All(255), task.lineWidth)
         End Sub
     End Class

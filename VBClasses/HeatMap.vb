@@ -60,7 +60,7 @@ Namespace VBClasses
             dst3.SetTo(0)
             Dim maxCount1 As Integer, maxCount2 As Integer
             Dim sync1 As New Object, sync2 As New Object
-            For Each roi In task.gridRects
+            For Each roi In task.grid.rects
                 Dim count1 = CountNonZero(heat.histogramTop(roi))
                 dst2(roi).SetTo(count1)
                 If count1 > maxCount1 Then maxCount1 = count1

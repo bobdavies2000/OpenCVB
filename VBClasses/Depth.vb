@@ -141,17 +141,17 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             If standaloneTest() Then
                 src.CopyTo(dst2)
-                dst2.SetTo(white, task.gridMask)
+                dst2.SetTo(white, task.grid.Mask)
             End If
 
-            If minPoint.Length <> task.gridRects.Count Then
-                ReDim minPoint(task.gridRects.Count - 1)
-                ReDim maxPoint(task.gridRects.Count - 1)
+            If minPoint.Length <> task.grid.rects.Count Then
+                ReDim minPoint(task.grid.rects.Count - 1)
+                ReDim maxPoint(task.grid.rects.Count - 1)
             End If
 
             If heartbeatX() Then dst3.SetTo(0)
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 Dim mm As mmData = GetMinMax(task.pcSplit(2)(r), task.depthmask(r))
                 If mm.minLoc.X < 0 Or mm.minLoc.Y < 0 Then mm.minLoc = New Point2f(0, 0)
                 minPoint(i) = mm.minLoc + r.TopLeft
@@ -1003,7 +1003,7 @@ Namespace VBClasses
         Dim bricks As New Brick_Basics
         Dim kalman As New Kalman_Basics
         Public Sub New()
-            ReDim kalman.kInput(task.gridRects.Count * 4 - 1)
+            ReDim kalman.kInput(task.grid.rects.Count * 4 - 1)
             labels = {"", "", "red is min distance, blue is max distance", "Voronoi representation of min cv.Point (only) for each cell."}
             desc = "Find min and max depth in each roi and create a voronoi representation using the min and max points."
         End Sub
@@ -1012,7 +1012,7 @@ Namespace VBClasses
             Dim subdiv As New Subdiv2D(New cv.Rect(0, 0, src.Width, src.Height))
 
             dst1 = src.Clone()
-            dst1.SetTo(white, task.gridMask)
+            dst1.SetTo(white, task.grid.Mask)
             For Each brick In bricks.brickList
                 Dim pt = brick.mm.minLoc
                 subdiv.Insert(pt + brick.rect.TopLeft)
@@ -1059,7 +1059,7 @@ Namespace VBClasses
             If depthUnitsMeters = False Then src = (src * 0.001).ToMat
             Dim multX = task.pointCloud.Width / src.Width
             Dim multY = task.pointCloud.Height / src.Height
-            For Each roi In task.gridRects
+            For Each roi In task.grid.rects
                 Dim xy As New Point3f
                 For y = roi.Y To roi.Y + roi.Height - 1
                     For x = roi.X To roi.X + roi.Width - 1
@@ -1297,8 +1297,8 @@ Namespace VBClasses
             Dim lastPoints As New List(Of cv.Point)(rightPoints)
             rightPoints.Clear()
             For Each lp In task.lines.lpList
-                Dim p1GridIndex = task.gridMap.Get(Of Integer)(lp.p1.Y, lp.p1.X)
-                Dim p2GridIndex = task.gridMap.Get(Of Integer)(lp.p2.Y, lp.p2.X)
+                Dim p1GridIndex = task.grid.map.Get(Of Integer)(lp.p1.Y, lp.p1.X)
+                Dim p2GridIndex = task.grid.map.Get(Of Integer)(lp.p2.Y, lp.p2.X)
                 Dim brick1 = bricks.brickList(p1GridIndex)
                 Dim brick2 = bricks.brickList(p2GridIndex)
                 Line(dst2, lp.p1, lp.p2, lp.color, task.lineWidth + 1, task.lineType)
@@ -1543,7 +1543,7 @@ Namespace VBClasses
                 End If
                 dst1(rc.rect).SetTo(rc.ID, rc.mask)
 
-                rc.index = rcList.Count
+                rc.Index = rcList.Count
                 rcList.Add(rc)
             Next
             dst3 = ApplyPal(dst1)
@@ -1555,7 +1555,7 @@ Namespace VBClasses
                 If rc.age > 1 Then matched += 1
                 Circle(dst3, rc.maxDist, task.DotSize, task.highlight, -1)
                 SetTrueText(CStr(rc.ID), rc.maxDStable, 3)
-                indexMap(rc.rect).SetTo(rc.index, rc.mask)
+                indexMap(rc.rect).SetTo(rc.Index, rc.mask)
                 IDMap(rc.rect).SetTo(rc.ID, rc.mask)
             Next
             dst2 = ApplyPal(IDMap)
@@ -1741,7 +1741,7 @@ Namespace VBClasses
             Dim keepMask As New cv.Mat
             Dim outliers As New cv.Mat
 
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 Dim tmp = depth(r)
                 Dim mask = task.depthmask(r)
                 If CountNonZero(mask) = 0 Then Continue For
@@ -1762,15 +1762,15 @@ Namespace VBClasses
             dst1 = depth
             dst2 = task.depthRGB.Clone
             dst2.SetTo(0, removeMask)
-            dst2.SetTo(white, task.gridMask)
+            dst2.SetTo(white, task.grid.Mask)
 
             dst3 = task.depthRGB.Clone
             dst3.SetTo(white, removeMask)
-            dst3.SetTo(white, task.gridMask)
+            dst3.SetTo(white, task.grid.Mask)
 
             Dim removed = CountNonZero(removeMask)
-            labels(2) = "Depth with outliers removed (sigmaLimit=" + CStr(options.sigmaLimit) + ")"
-            labels(3) = CStr(removed) + " depth pixels outside " + CStr(options.sigmaLimit) +
+            labels(2) = "Depth with outliers removed (sigmaLimit=" + options.sigmaLimit.ToString(fmt1) + ")"
+            labels(3) = CStr(removed) + " depth pixels outside " + options.sigmaLimit.ToString(fmt1) +
                         " sigma of the grid-rect mean"
         End Sub
     End Class

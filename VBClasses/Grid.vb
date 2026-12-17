@@ -3,24 +3,27 @@ Imports System.Threading
 Namespace VBClasses
     Public Class Grid_Basics : Inherits TaskParent
         Public nabeRectSide As Integer
+        Public map As New Mat(dst2.Size, MatType.CV_32S, 0)
+        Public nabeMap As New Mat(dst2.Size, MatType.CV_32S, 0)
+        Public mask As New Mat(dst2.Size(), MatType.CV_8U)
+        Public rects As New List(Of cv.Rect)
+        Public nabeRects As New List(Of cv.Rect)
+        Public nabes As New List(Of List(Of Integer))
         Public Sub New()
-            task.gridMap = New Mat(dst2.Size, MatType.CV_32S, 0)
-            task.gridNabeMap = New Mat(dst2.Size, MatType.CV_32S, 0)
-            task.gridMask = New Mat(dst2.Size(), MatType.CV_8U)
             desc = "Create a grid of squares covering the entire image."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             If task.mouseClickFlag And Not task.firstPass Then
-                task.gridROIclicked = task.gridMap.Get(Of Single)(task.clickPoint.Y, task.clickPoint.X)
+                task.gridROIclicked = map.Get(Of Single)(task.clickPoint.Y, task.clickPoint.X)
             End If
 
-            If task.optionsChanged Or task.gridRects.Count = 0 Then
+            If task.optionsChanged Or rects.Count = 0 Then
                 nabeRectSide = task.gridWH * 3
                 Dim bricksPerCol As Integer, bricksPerRow As Integer
-                task.gridNabeRects.Clear()
-                task.gridNabes.Clear()
+                nabeRects.Clear()
+                nabes.Clear()
 
-                task.gridRects.Clear()
+                rects.Clear()
                 For y = 0 To dst2.Height - 1 Step task.gridWH
                     For x = 0 To dst2.Width - 1 Step task.gridWH
                         Dim roi = ValidateRect(New cv.Rect(x, y, task.gridWH, task.gridWH))
@@ -31,23 +34,23 @@ Namespace VBClasses
                         If roi.Width > 0 And roi.Height > 0 Then
                             If x = 0 Then bricksPerCol += 1
                             If y = 0 Then bricksPerRow += 1
-                            task.gridRects.Add(roi)
+                            rects.Add(roi)
                         End If
                     Next
                 Next
 
-                task.gridMask.SetTo(0)
+                mask.SetTo(0)
                 For x = task.gridWH To dst2.Width - 1 Step task.gridWH
                     Dim p1 = New cv.Point(x, 0), p2 = New cv.Point(x, dst2.Height)
-                    Line(task.gridMask, p1, p2, 255, 1)
+                    Line(mask, p1, p2, 255, 1)
                 Next
                 For y = task.gridWH To dst2.Height - 1 Step task.gridWH
                     Dim p1 = New cv.Point(0, y), p2 = New cv.Point(dst2.Width, y)
-                    Line(task.gridMask, p1, p2, 255, 1)
+                    Line(mask, p1, p2, 255, 1)
                 Next
 
-                For i = 0 To task.gridRects.Count - 1
-                    Rectangle(task.gridMap, task.gridRects(i), Scalar.All(i), -1)
+                For i = 0 To rects.Count - 1
+                    Rectangle(map, rects(i), Scalar.All(i), -1)
                 Next
 
                 ' This determines which grid rects are replaced when motion is detected.
@@ -56,8 +59,8 @@ Namespace VBClasses
                 ' linkType = 8 means link8 gridRects and the original rect are copied (all entries)
                 ' After some testing, it appears that link4 is adequate.  More testing needed.
                 task.motionLinkType = 4
-                For i = 0 To task.gridRects.Count - 1
-                    Dim rect = task.gridRects(i)
+                For i = 0 To rects.Count - 1
+                    Dim rect = rects(i)
                     Dim p1 = rect.TopLeft
                     Dim p2 = rect.BottomRight
                     Dim nextList As New List(Of Integer)({i}) ' each neighbor list contains the rect.
@@ -74,16 +77,16 @@ Namespace VBClasses
                         If p1.Y > 0 And p2.X < dst2.Width Then nextList.Add(i - bricksPerRow + 1)
                         If p1.X > 0 And p2.Y < dst2.Height Then nextList.Add(i + bricksPerRow - 1)
                         If p2.X < dst2.Width And p2.Y < dst2.Height Then
-                            If i + bricksPerRow + 1 < task.gridRects.Count Then nextList.Add(i + bricksPerRow + 1)
+                            If i + bricksPerRow + 1 < rects.Count Then nextList.Add(i + bricksPerRow + 1)
                         End If
                     End If
-                    task.gridNabes.Add(nextList)
+                    nabes.Add(nextList)
                 Next
 
-                For Each nabeList In task.gridNabes
+                For Each nabeList In nabes
                     Dim xList As New List(Of Integer), yList As New List(Of Integer)
                     For Each index In nabeList
-                        Dim rect = task.gridRects(index)
+                        Dim rect = rects(index)
                         xList.Add(rect.X)
                         yList.Add(rect.Y)
                         xList.Add(rect.BottomRight.X)
@@ -100,8 +103,8 @@ Namespace VBClasses
                     End If
                     If r.Width <> nabeRectSide Then r.Width = nabeRectSide
                     If r.Height <> nabeRectSide Then r.Height = nabeRectSide
-                    task.gridNabeMap(task.gridRects(nabeList(0))).SetTo(task.gridNabeRects.Count)
-                    task.gridNabeRects.Add(r)
+                    nabeMap(rects(nabeList(0))).SetTo(nabeRects.Count)
+                    nabeRects.Add(r)
                 Next
 
                 task.bricksPerCol = bricksPerCol
@@ -110,8 +113,8 @@ Namespace VBClasses
             If standaloneTest() Then
                 dst2 = New Mat(dst2.Size(), MatType.CV_8U)
                 task.color.CopyTo(dst2)
-                dst2.SetTo(white, task.gridMask)
-                labels(2) = "Grid_Basics " + CStr(task.gridRects.Count) + " (" + CStr(task.bricksPerCol) + "X" + CStr(task.bricksPerRow) + ") " +
+                dst2.SetTo(white, mask)
+                labels(2) = "Grid_Basics " + CStr(rects.Count) + " (" + CStr(task.bricksPerCol) + "X" + CStr(task.bricksPerRow) + ") " +
                                                 CStr(task.gridWH) + "X" + CStr(task.gridWH) + " regions"
             End If
         End Sub
@@ -133,16 +136,16 @@ Namespace VBClasses
             Dim meanVal = Mean(src)
 
             dst2.SetTo(0)
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 Subtract(meanVal, src(r), dst2(r))
                 SetTrueText(CStr(i), New cv.Point(r.X, r.Y))
             Next
-            dst2.SetTo(white, task.gridMask)
+            dst2.SetTo(white, task.grid.mask)
 
             dst3.SetTo(0)
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 Subtract(meanVal, src(r), dst3(r))
                 Line(dst3(r), New cv.Point(0, 0), New cv.Point(r.Width, r.Height), white, task.lineWidth, task.lineType)
             Next
@@ -164,7 +167,7 @@ Namespace VBClasses
             If standalone Then desc = "List the active threads"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            For Each roi In task.gridRects
+            For Each roi In task.grid.rects
                 dst3(roi).SetTo(0)
             Next
             Dim CurrentProcess As Process = Process.GetCurrentProcess()
@@ -228,17 +231,17 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             dst2 = src
             labels(2) = "Clickpoint is at (X, Y): " + CStr(task.clickPoint.X) + ", " + CStr(task.clickPoint.Y) + "  Click any grid entry to see its neighbors"
-            dst2.SetTo(white, task.gridMask)
+            dst2.SetTo(white, task.grid.mask)
 
-            Dim grIndex As Integer = task.gridNabeMap.Get(Of Integer)(task.clickPoint.Y, task.clickPoint.X)
-            If task.gridRects(grIndex).Contains(task.clickPoint) Then
+            Dim grIndex As Integer = task.grid.nabeMap.Get(Of Integer)(task.clickPoint.Y, task.clickPoint.X)
+            If task.grid.rects(grIndex).Contains(task.clickPoint) Then
                 labels(3) = "Grid index = " + CStr(grIndex) + " contains the mouse clickpoint" + vbCrLf
             Else
                 labels(3) = "Grid index = " + CStr(grIndex) + " does NOT match the grid location." + vbCrLf
             End If
             dst3.SetTo(0)
-            Rectangle(dst2, task.gridNabeRects(grIndex), task.highlight, task.lineWidth + 1)
-            Rectangle(dst3, task.gridNabeRects(grIndex), task.highlight, task.lineWidth)
+            Rectangle(dst2, task.grid.nabeRects(grIndex), task.highlight, task.lineWidth + 1)
+            Rectangle(dst3, task.grid.nabeRects(grIndex), task.highlight, task.lineWidth)
         End Sub
     End Class
 
@@ -257,11 +260,11 @@ Namespace VBClasses
             desc = "Find the min and max depth within each grid r."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            If minMaxLocs.Length <> task.gridRects.Count Then ReDim minMaxLocs(task.gridRects.Count - 1)
-            If minMaxVals.Length <> task.gridRects.Count Then ReDim minMaxVals(task.gridRects.Count - 1)
+            If minMaxLocs.Length <> task.grid.rects.Count Then ReDim minMaxLocs(task.grid.rects.Count - 1)
+            If minMaxVals.Length <> task.grid.rects.Count Then ReDim minMaxVals(task.grid.rects.Count - 1)
             Dim mm As mmData
             For i = 0 To minMaxLocs.Length - 1
-                Dim r = task.gridRects(i)
+                Dim r = task.grid.rects(i)
                 MinMaxLoc(task.pcSplit(2)(r), mm.minVal, mm.maxVal, mm.minLoc, mm.maxLoc, task.depthmask(r))
                 minMaxLocs(i) = New lpData(mm.minLoc, mm.maxLoc)
                 minMaxVals(i) = New Vec2f(mm.minVal, mm.maxVal)
@@ -271,10 +274,10 @@ Namespace VBClasses
                 dst2.SetTo(0)
                 For i = 0 To minMaxLocs.Length - 1
                     Dim lp = minMaxLocs(i)
-                    Circle(dst2(task.gridRects(i)), lp.p2, task.DotSize, Scalar.Red, -1, task.lineType)
-                    Circle(dst2(task.gridRects(i)), lp.p1, task.DotSize, white, -1, task.lineType)
+                    Circle(dst2(task.grid.rects(i)), lp.p2, task.DotSize, Scalar.Red, -1, task.lineType)
+                    Circle(dst2(task.grid.rects(i)), lp.p1, task.DotSize, white, -1, task.lineType)
                 Next
-                dst2.SetTo(white, task.gridMask)
+                dst2.SetTo(white, task.grid.mask)
             End If
         End Sub
     End Class
@@ -295,8 +298,8 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             If match.correlation < task.fCorrThreshold Or task.gOptions.DebugCheckBox.Checked Then
                 task.gOptions.DebugCheckBox.Checked = False
-                Dim index As Integer = task.gridMap.Get(Of Integer)(dst2.Height / 2, dst2.Width / 2)
-                Dim r = task.gridRects(index)
+                Dim index As Integer = task.grid.map.Get(Of Integer)(dst2.Height / 2, dst2.Width / 2)
+                Dim r = task.grid.rects(index)
                 match.template = src(r).Clone
                 center = New cv.Point(r.X + r.Width / 2, r.Y + r.Height / 2)
             End If

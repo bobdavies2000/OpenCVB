@@ -376,7 +376,7 @@ Namespace VBClasses
                 task.lpD = task.lines.lpList(0)
             End If
 
-            Dim p1GridIndex = task.gridMap.Get(Of Integer)(task.lpD.p1.Y, task.lpD.p1.X)
+            Dim p1GridIndex = task.grid.map.Get(Of Integer)(task.lpD.p1.Y, task.lpD.p1.X)
             Static saveID As Integer = p1GridIndex
             If p1GridIndex <> saveID Then
                 saveID = p1GridIndex

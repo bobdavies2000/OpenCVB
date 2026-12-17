@@ -53,8 +53,8 @@ Namespace VBClasses
             Next
 
             For Each index In task.motion.motionSort
-                Rectangle(dst2, task.gridRects(index), Scalar.All(255), task.lineWidth)
-                Rectangle(dst3, task.gridRects(index), Scalar.All(255), task.lineWidth)
+                Rectangle(dst2, task.grid.rects(index), Scalar.All(255), task.lineWidth)
+                Rectangle(dst3, task.grid.rects(index), Scalar.All(255), task.lineWidth)
             Next
             lastSrc = dst2.Clone
 

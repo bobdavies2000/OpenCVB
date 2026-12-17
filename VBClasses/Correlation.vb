@@ -19,9 +19,9 @@ Namespace VBClasses
             Dim motionList As New List(Of Integer)(task.motion.motionSort)
             If motionList.Count = 0 Then motionList.Add(0) ' dummy entry so loops below works.
             Dim index As Integer
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
-                If r <> task.gridRects(motionList(index)) Then
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
+                If r <> task.grid.rects(motionList(index)) Then
                     MatchTemplate(src(r), lastFrame(r), correlationMat, TemplateMatchModes.CCoeffNormed)
                     Dim correlation = correlationMat.Get(Of Single)(0, 0) + 1
                     If correlation < maxCorrelation Then
@@ -61,9 +61,9 @@ Namespace VBClasses
             Dim maxIndex = task.motion.motionSort.Count - 1
             If maxIndex < 0 Then motionList.Add(-1) ' add a dummy value to avoid errors when there is no motion
             fLessList.Clear()
-            For i = 0 To task.gridRects.Count - 1
+            For i = 0 To task.grid.rects.Count - 1
                 If i <> motionList(motionIndex) Then
-                    Dim r = task.gridRects(i)
+                    Dim r = task.grid.rects(i)
                     MatchTemplate(src(r), lastsrc(r), correlationMat, TemplateMatchModes.CCoeffNormed)
                     Dim corr = correlationMat.Get(Of Single)(0, 0) + 1
                     If corr < corrThreshold Then
@@ -79,7 +79,7 @@ Namespace VBClasses
                 dst3 = src
                 For Each index In fLessList
                     If task.motion.motionSort.Contains(index) Then
-                        Rectangle(dst3, task.gridRects(index), white, task.lineWidth)
+                        Rectangle(dst3, task.grid.rects(index), white, task.lineWidth)
                     End If
                 Next
             End If
@@ -114,8 +114,8 @@ Namespace VBClasses
             dst3 = src
             Dim mmList As New List(Of mmData)
             mmRanges.Clear()
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 MatchTemplate(task.gray(r), lastsrc(r), correlationMat, TemplateMatchModes.CCoeffNormed)
 
                 Dim corr = correlationMat.Get(Of Single)(0, 0) + 1
@@ -134,20 +134,20 @@ Namespace VBClasses
 
                 Dim lastEntry = plotHist.histArray.Last
                 labels(2) = "Correlation Min = " + (cList.Min - 1).ToString(fmt1) + ", Max = " + (cList.Max - 1).ToString(fmt1)
-                labels(3) = CStr(lastEntry) + " (" + (lastEntry / task.gridRects.Count).ToString("0%") +
+                labels(3) = CStr(lastEntry) + " (" + (lastEntry / task.grid.rects.Count).ToString("0%") +
                                 ") had correlation >= " + (maxCorrelation - 1).ToString(fmt2) + "  Plot below ranges from -1 to 1"
 
                 maxCorrelation = 2.0 - 2.0 / task.histogramBins
                 Dim mmRangeTest As New List(Of Double)
-                For i = 0 To task.gridRects.Count - 1
-                    Dim r = task.gridRects(i)
+                For i = 0 To task.grid.rects.Count - 1
+                    Dim r = task.grid.rects(i)
                     If cList(i) < maxCorrelation Then
                         Rectangle(dst2, r, white, task.lineWidth)
                         mmRangeTest.Add(mmRanges(i))
                     End If
                 Next
 
-                Dim index = task.gridMap.Get(Of Integer)(task.clickPoint.Y, task.clickPoint.X)
+                Dim index = task.grid.map.Get(Of Integer)(task.clickPoint.Y, task.clickPoint.X)
                 Dim mm = mmList(index)
                 strOut = "Click on any grid rect to see its grayscale range." + vbCrLf +
                              "Min gray = " + mm.minVal.ToString(fmt0) + vbCrLf +
@@ -267,7 +267,7 @@ Namespace VBClasses
             dst2.SetTo(0)
             Dim correlationMat As New Mat
             fLessList.Clear()
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 Dim mm = GetMinMax(src(r))
                 If mm.range < 30 Then
                     Rectangle(dst2, r, white, -1)

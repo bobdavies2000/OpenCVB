@@ -231,7 +231,7 @@ Namespace VBClasses
             labels(2) = task.edges.labels(2)
 
             dst3.SetTo(0)
-            For Each rect In task.gridRects
+            For Each rect In task.grid.rects
                 If CountNonZero(dst2(rect)) >= 5 Then
                     nZero.Run(dst2(rect))
 

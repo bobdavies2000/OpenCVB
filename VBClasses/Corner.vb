@@ -224,9 +224,9 @@ Namespace VBClasses
             dst2 = src.Clone
 
             fast.Run(src)
-            ReDim fastCenters(task.gridRects.Count - 1)
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            ReDim fastCenters(task.grid.rects.Count - 1)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 Dim tmp As New Mat
                 FindNonZero(fast.dst3(r), tmp)
                 If tmp.Rows > 0 Then
@@ -238,7 +238,7 @@ Namespace VBClasses
             For i = 0 To fastCenters.Length - 1
                 Circle(dst2, fastCenters(i), task.DotSize, Scalar.Yellow, -1, task.lineType)
             Next
-            ' dst2.SetTo(white, task.gridMask)
+            ' dst2.SetTo(white, task.grid.Mask)
         End Sub
     End Class
 

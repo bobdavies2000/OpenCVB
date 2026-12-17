@@ -10,17 +10,17 @@ Namespace VBClasses
             desc = "A 2D histogram is built from 2 channels of any 3-channel input and the results are displayed."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            Dim index As Integer = task.gridMap.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
+            Dim index As Integer = task.grid.map.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
 
             colorFmt.Run(task.color)
             hist2d.Run(colorFmt.dst2)
             dst2 = hist2d.dst2
 
-            Dim r As cv.Rect = task.gridRects(index)
+            Dim r As cv.Rect = task.grid.rects(index)
 
             Dim histogram As Mat
             If backProjectByGrid Then
-                histogram = task.gridMap.Clone
+                histogram = task.grid.map.Clone
             Else
                 histogram = New Mat(hist2d.histogram.Size, MatType.CV_32F, Scalar.All(0))
                 hist2d.histogram(r).CopyTo(histogram(r))
@@ -249,7 +249,7 @@ Namespace VBClasses
             backp.Run(task.color)
             dst2 = Mat_Convert.Mat_32f_To_8UC3(backp.dst2) * 255
 
-            Dim r = task.gridRects(task.gridMap.Get(Of Integer)(task.mouseMovePoint.Y,
+            Dim r = task.grid.rects(task.grid.map.Get(Of Integer)(task.mouseMovePoint.Y,
                                                                      task.mouseMovePoint.X))
             Dim rect As cv.Rect
             If options.backProjectRow Then

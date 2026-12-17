@@ -17,7 +17,7 @@ Namespace VBClasses
             dst3.SetTo(0)
             Dim stDevs As New List(Of Double)
             Dim mean As cv.Scalar, stdev As cv.Scalar
-            For Each roi In task.gridRects
+            For Each roi In task.grid.rects
                 If roi.Width <> roi.Height Then Continue For
                 MeanStdDev(src(roi), mean, stdev, Nothing)
                 stDevs.Add(stdev(0))
@@ -53,7 +53,7 @@ Namespace VBClasses
 
             dst3.SetTo(0)
             Dim ranges As New List(Of Double)
-            For Each roi In task.gridRects
+            For Each roi In task.grid.rects
                 If roi.Width <> roi.Height Then Continue For
                 Dim mm = getMinMaxDrawRect(src(roi))
                 ranges.Add(mm.range)
@@ -64,7 +64,7 @@ Namespace VBClasses
 
             ConvertScaleAbs(dst3, dst2, 255 / (ranges.Max - ranges.Min), ranges.Min)
             dst2 = src
-            dst2.SetTo(white, task.gridMask)
+            dst2.SetTo(white, task.grid.Mask)
             labels(3) = "Lighter = higher Range. Range: " + ranges.Max.ToString("0.0") + " to " + ranges.Min.ToString("0.0")
         End Sub
     End Class

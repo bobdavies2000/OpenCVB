@@ -203,7 +203,7 @@ Namespace VBClasses
             InRange(dst2, 0, 0, dst3)
             If pixels.pixelVector.Count = 0 Then Exit Sub
             dst1.SetTo(0)
-            For Each gRect In task.gridRects
+            For Each gRect In task.grid.rects
                 If CountNonZero(dst3(gRect)) Then
                     Dim candidates As New List(Of Integer)
                     For y = 0 To gRect.Height - 1

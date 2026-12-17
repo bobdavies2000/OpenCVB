@@ -17,7 +17,7 @@ Namespace VBClasses
                 CvtColor(ellipse.dst2, dst2, ColorConversionCodes.BGR2GRAY)
                 ConvertScaleAbs(dst2, dst2)
                 dst3 = ellipse.dst2.Clone
-                dst3.SetTo(Scalar.Yellow, task.gridMask)
+                dst3.SetTo(Scalar.Yellow, task.grid.Mask)
             Else
                 dst2 = src
             End If
@@ -29,7 +29,7 @@ Namespace VBClasses
             End If
             If tChange Then
                 Dim sortcounts As New SortedList(Of Integer, cv.Rect)(New compareAllowIdenticalIntegerInverted)
-                For Each roi In task.gridRects
+                For Each roi In task.grid.rects
                     sortcounts.Add(CountNonZero(dst2(roi)), roi)
                 Next
                 If standaloneTest() Then Rectangle(dst3, sortcounts.ElementAt(0).Value, white, 2)

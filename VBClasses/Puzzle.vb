@@ -15,9 +15,9 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             unscrambled.Clear()
             Dim inputROI As New List(Of cv.Rect)
-            For j = 0 To task.gridRects.Count - 1
-                Dim gRect = task.gridRects(j)
-                If gRect.Width = task.gridWH And gRect.Height = task.gridWH Then inputROI.Add(task.gridRects(j))
+            For j = 0 To task.grid.rects.Count - 1
+                Dim gRect = task.grid.rects(j)
+                If gRect.Width = task.gridWH And gRect.Height = task.gridWH Then inputROI.Add(task.grid.rects(j))
             Next
 
             scrambled = Shuffle(inputROI)
@@ -25,7 +25,7 @@ Namespace VBClasses
 
             ' display image with shuffled roi's
             For i = 0 To scrambled.Count - 1
-                Dim gRect = task.gridRects(i)
+                Dim gRect = task.grid.rects(i)
                 Dim gr2 = scrambled(i)
                 If gRect.Width = task.gridWH And gRect.Height = task.gridWH And
                            gr2.Width = task.gridWH And gr2.Height = task.gridWH Then dst2(gr2) = src(gRect)

@@ -433,7 +433,7 @@ Namespace VBClasses
             SetTrueText("Values show r.pt3d values at the blue line.", New cv.Point(dst2.Width / 2, 0), 3)
             For i = 0 To dst2.Height - 1 Step task.gridWH
                 Dim pt = New Point2f(cLine, i)
-                Dim index = task.gridMap.Get(Of Integer)(pt.Y, pt.X)
+                Dim index = task.grid.map.Get(Of Integer)(pt.Y, pt.X)
                 Dim center = bricks.brickList(index).center
                 Dim xyz = task.pointCloud.Get(Of Vec3f)(center.Y, center.X)
                 SetTrueText("Row " + i.ToString("00") + vbTab + vbTab + xyz(0).ToString(fmt2) + vbTab +

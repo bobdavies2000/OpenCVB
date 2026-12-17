@@ -270,20 +270,20 @@ Namespace VBClasses
 
                 length = p1.DistanceTo(p2)
 
-                Dim p1GridIndex = task.gridMap.Get(Of Integer)(p1.Y, p1.X)
+                Dim p1GridIndex = task.grid.map.Get(Of Integer)(p1.Y, p1.X)
                 color = task.scalarColors(p1GridIndex Mod 255)
 
                 If task.pcSplit IsNot Nothing Then
                     pVec1 = task.pointCloud.Get(Of cv.Vec3f)(p1.Y, p1.X)
                     If Single.IsNaN(pVec1(0)) Or pVec1(2) = 0 Then
-                        Dim r = task.gridRects(p1GridIndex)
+                        Dim r = task.grid.rects(p1GridIndex)
                         pVec1 = New cv.Vec3f(0, 0, Mean(task.pcSplit(2)(r), task.depthmask(r)).Item(0))
                     End If
 
                     pVec2 = task.pointCloud.Get(Of cv.Vec3f)(p2.Y, p2.X)
                     If Single.IsNaN(pVec2(0)) Or pVec2(2) = 0 Then
-                        Dim p2GridIndex = task.gridMap.Get(Of Integer)(p2.Y, p2.X)
-                        Dim r = task.gridRects(p2GridIndex)
+                        Dim p2GridIndex = task.grid.map.Get(Of Integer)(p2.Y, p2.X)
+                        Dim r = task.grid.rects(p2GridIndex)
                         pVec2 = New cv.Vec3f(0, 0, Mean(task.pcSplit(2)(r), task.depthmask(r)).Item(0))
                     End If
                 End If
@@ -327,10 +327,10 @@ Namespace VBClasses
                     angle = computeAngle(p1, p2)
                 End If
 
-                Dim index1 = task.gridNabeMap.Get(Of Integer)(p1.Y, p1.X)
-                Dim index2 = task.gridNabeMap.Get(Of Integer)(p2.Y, p2.X)
-                Dim r1 = task.gridNabeRects(index1)
-                Dim r2 = task.gridNabeRects(index2)
+                Dim index1 = task.grid.nabeMap.Get(Of Integer)(p1.Y, p1.X)
+                Dim index2 = task.grid.nabeMap.Get(Of Integer)(p2.Y, p2.X)
+                Dim r1 = task.grid.NabeRects(index1)
+                Dim r2 = task.grid.NabeRects(index2)
                 rect = r1.Union(r2)
             End Sub
             Sub New()

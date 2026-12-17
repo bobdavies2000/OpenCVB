@@ -15,11 +15,11 @@ Namespace VBClasses
             lines3D.Clear()
 
             For Each lp In task.lines.lpList
-                Dim rect1 = task.gridRects(task.gridMap.Get(Of Integer)(lp.p1.Y, lp.p1.X))
+                Dim rect1 = task.grid.rects(task.grid.map.Get(Of Integer)(lp.p1.Y, lp.p1.X))
                 Dim depth1 = Mean(task.pcSplit(2)(rect1), task.depthmask(rect1))(0)
                 If depth1 = 0 Then Continue For
 
-                Dim rect2 = task.gridRects(task.gridMap.Get(Of Integer)(lp.p1.Y, lp.p1.X))
+                Dim rect2 = task.grid.rects(task.grid.map.Get(Of Integer)(lp.p1.Y, lp.p1.X))
                 Dim depth2 = Mean(task.pcSplit(2)(rect2), task.depthmask(rect2))(0)
                 If depth2 = 0 Then Continue For
 
@@ -61,8 +61,8 @@ Namespace VBClasses
 
             Line(dst2, lp.p1, lp.p2, Scalar.Yellow, task.lineWidth + 3, task.lineType)
 
-            Dim brickMin = bricks.brickList(task.gridMap.Get(Of Integer)(lp.p1.Y, lp.p1.X))
-            Dim brickMax = bricks.brickList(task.gridMap.Get(Of Integer)(lp.p2.Y, lp.p2.X))
+            Dim brickMin = bricks.brickList(task.grid.map.Get(Of Integer)(lp.p1.Y, lp.p1.X))
+            Dim brickMax = bricks.brickList(task.grid.map.Get(Of Integer)(lp.p2.Y, lp.p2.X))
 
             dst0.SetTo(0)
             Line(dst0, lp.p1, lp.p2, 255, 3, task.lineType)

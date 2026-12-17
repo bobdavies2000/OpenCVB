@@ -1403,7 +1403,7 @@ Namespace VBClasses
                     If histData.Length < 128 And task.histogramBins < task.gOptions.HistBinBar.Maximum Then
                         task.histogramBins += 1
                     End If
-                    If task.gridRects.Count < histData.Length And task.gridWH > 2 Then
+                    If task.grid.rects.Count < histData.Length And task.gridWH > 2 Then
                         task.gridWH -= 1
                         grid.Run(src)
                         dst2.SetTo(0)
@@ -1411,8 +1411,8 @@ Namespace VBClasses
                     histData(0) = 0 ' count of zero pixels - distorts sharedResults.images...
 
                     Dim maxVal = histData.ToList.Max
-                    For i = 0 To task.gridRects.Count - 1
-                        Dim gRect = task.gridRects(i)
+                    For i = 0 To task.grid.rects.Count - 1
+                        Dim gRect = task.grid.rects(i)
                         If i >= histData.Length Then
                             dst2(gRect).SetTo(0)
                         Else

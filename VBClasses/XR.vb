@@ -767,7 +767,7 @@ Namespace VBClasses
             rcList.Add(New rcData)
             Dim rect As cv.Rect
             Dim mask As New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 If mask(r).Get(Of Byte)(0, 0) = 0 Then
                     Dim id As Integer = IDMap(r).Get(Of Byte)(0, 0)
                     Dim flags = FloodFillFlags.FixedRange Or FloodFillFlags.MaskOnly Or (255 << 8)

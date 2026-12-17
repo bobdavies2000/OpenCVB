@@ -153,7 +153,7 @@ Namespace VBClasses
             Static stdevSlider = OptionParent.FindSlider("Stdev Threshold")
             Dim stdevThreshold = CSng(stdevSlider.Value)
 
-            For Each roi In task.gridRects
+            For Each roi In task.grid.rects
                 If roi.X + roi.Width < dst3.Width Then
                     Dim m1 = dst2.Get(Of Byte)(roi.Y, roi.X)
                     Dim m2 = dst2.Get(Of Byte)(roi.Y, roi.X + roi.Width)
@@ -323,7 +323,7 @@ Namespace VBClasses
 
             Static lastFrame As Mat = dst2.Clone()
             saveFrame = dst2.Clone
-            For Each roi In task.gridRects
+            For Each roi In task.grid.rects
                 Dim mean As Single, stdev As Single
                 MeanStdDev(dst2(roi), mean, stdev)
                 If stdev < optionsMatch.stdevThreshold Then
@@ -337,13 +337,13 @@ Namespace VBClasses
                     dst2(roi).SetTo(0)
                 End If
             Next
-            If task.gOptions.getShowGrid() Then dst2.SetTo(255, task.gridMask)
+            If task.gOptions.getShowGrid() Then dst2.SetTo(255, task.grid.Mask)
             dst3.SetTo(0)
             saveFrame.CopyTo(dst3, highStdevMask)
             lastFrame = saveFrame
             Dim stdevPercent = " stdev " + stdevSlider.Value.ToString("0.0")
-            labels(2) = CStr(updateCount) + " of " + CStr(task.gridRects.Count) + " segments with < " + stdevPercent
-            labels(3) = CStr(task.gridRects.Count - updateCount) + " out of " + CStr(task.gridRects.Count) + " had stdev > " + stdevSlider.Value.ToString("0.0")
+            labels(2) = CStr(updateCount) + " of " + CStr(task.grid.rects.Count) + " segments with < " + stdevPercent
+            labels(3) = CStr(task.grid.rects.Count - updateCount) + " out of " + CStr(task.grid.rects.Count) + " had stdev > " + stdevSlider.Value.ToString("0.0")
         End Sub
     End Class
 

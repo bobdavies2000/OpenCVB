@@ -142,8 +142,8 @@ Namespace VBClasses
             gl.Begin(OpenGL.GL_QUADS)
 
             Dim count As Integer
-            For i = 0 To task.gridRects.Count - 1
-                Dim rect = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim rect = task.grid.rects(i)
                 Dim depth = -cv.Cv2.Mean(task.pcSplit(2)(rect), task.depthmask(rect))(0)
                 If depth = 0 Then Continue For
                 count += 1

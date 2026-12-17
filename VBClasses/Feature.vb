@@ -223,7 +223,7 @@ Namespace VBClasses
 
             Dim sortByGrid As New SortedList(Of Single, Point2f)(New compareAllowIdenticalSingle)
             For Each pt In ptNew
-                Dim index = task.gridMap.Get(Of Integer)(pt.Y, pt.X)
+                Dim index = task.grid.map.Get(Of Integer)(pt.Y, pt.X)
                 sortByGrid.Add(index, pt)
             Next
 
@@ -552,7 +552,7 @@ Namespace VBClasses
             dst2 = src
             Dim depthCount As Integer
             For Each pt In feat.ptlist
-                Dim index = task.gridMap.Get(Of Integer)(pt.Y, pt.X)
+                Dim index = task.grid.map.Get(Of Integer)(pt.Y, pt.X)
                 If bricks.brickList(index).depth > 0 Then
                     Circle(dst2, pt, task.DotSize, task.highlight, -1, task.lineType)
                     depthCount += 1
@@ -593,8 +593,8 @@ Namespace VBClasses
             Dim mode = TemplateMatchModes.CCoeffNormed
             features.Clear()
             For Each pt In ptList
-                Dim index As Integer = task.gridMap.Get(Of Integer)(pt.Y, pt.X)
-                Dim r = task.gridRects(index)
+                Dim index As Integer = task.grid.map.Get(Of Integer)(pt.Y, pt.X)
+                Dim r = task.grid.rects(index)
                 MatchTemplate(src(r), lastSrc(r), correlationMat, mode)
                 If correlationMat.Get(Of Single)(0, 0) >= task.fCorrThreshold Then
                     features.Add(pt)
@@ -681,7 +681,7 @@ Namespace VBClasses
             For Each pt In feat.ptList
                 Dim lineIndex = task.lines.dst1.Get(Of Byte)(pt.Y, pt.X)
                 If lineIndex = 0 Then Continue For
-                Dim gridindex = task.gridMap.Get(Of Integer)(pt.Y, pt.X)
+                Dim gridindex = task.grid.map.Get(Of Integer)(pt.Y, pt.X)
                 sortByGrid.Add(gridindex, pt)
             Next
 
@@ -843,7 +843,7 @@ Namespace VBClasses
                 Circle(dst2, pt, task.DotSize, task.highlight, -1, task.lineType)
                 Dim depth = task.pcSplit(2).Get(Of Single)(pt.Y, pt.X)
                 If depth > 0 Then
-                    Dim rect = task.gridRects(task.gridMap.Get(Of Integer)(pt.Y, pt.X))
+                    Dim rect = task.grid.rects(task.grid.map.Get(Of Integer)(pt.Y, pt.X))
                     match.template = task.leftView(rect)
                     rect.X -= task.calibData.baseline * task.calibData.leftIntrinsics.fx / depth
                     rect = ValidateRect(rect)
@@ -891,8 +891,8 @@ Namespace VBClasses
             For Each pt In features
                 Dim val = task.motion.motionMask.Get(Of Byte)(pt.Y, pt.X)
                 If val = 0 Then
-                    Dim index As Integer = task.gridMap.Get(Of Integer)(pt.Y, pt.X)
-                    Dim r = task.gridRects(index)
+                    Dim index As Integer = task.grid.map.Get(Of Integer)(pt.Y, pt.X)
+                    Dim r = task.grid.rects(index)
                     match.template = fpLastSrc(r)
                     match.Run(src(r))
                     If match.correlation > task.fCorrThreshold Then matched.Add(pt)

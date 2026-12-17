@@ -15,7 +15,7 @@ Namespace VBClasses
             stdevList.Clear()
             meanList.Clear()
             Dim mean As Scalar, stdev As Scalar
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 MeanStdDev(dst1(r), mean, stdev)
                 stdevList.Add(stdev(0))
                 meanList.Add(mean(0))
@@ -25,7 +25,7 @@ Namespace VBClasses
             dst3.SetTo(0)
             rects.Clear()
             For i = 0 To stdevList.Count - 1
-                Dim r = task.gridRects(i)
+                Dim r = task.grid.rects(i)
                 Dim depthCheck = task.noDepthMask(r)
                 If stdevList(i) < CountNonZero(stdevAverage Or depthCheck) / depthCheck.Total > 0.5 Then
                     Rectangle(dst3, r, white, -1)
@@ -34,7 +34,7 @@ Namespace VBClasses
                 End If
             Next
             if heartbeatx() then 
-                labels(2) = CStr(rects.Count) + " of " + CStr(task.gridRects.Count) + " r's had above average standard deviation (average = " +
+                labels(2) = CStr(rects.Count) + " of " + CStr(task.grid.rects.Count) + " r's had above average standard deviation (average = " +
                                     stdevList.Average.ToString(fmt1) + ")"
             End If
 
@@ -60,7 +60,7 @@ Namespace VBClasses
             Dim stdevList1 As New List(Of Single)
             Dim stdevList2 As New List(Of Single)
             Dim mean As Scalar, stdev As Scalar
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 MeanStdDev(src(r), mean, stdev)
                 stdevList0.Add(stdev(0))
                 stdevList1.Add(stdev(1))
@@ -72,7 +72,7 @@ Namespace VBClasses
             Dim avg2 = stdevList2.Average
             dst3.SetTo(0)
             For i = 0 To stdevList0.Count - 1
-                Dim r = task.gridRects(i)
+                Dim r = task.grid.rects(i)
                 If stdevList0(i) < avg0 And stdevList1(i) < avg1 And stdevList2(i) < avg2 Then
                     Rectangle(dst3, r, white, -1)
                 End If
@@ -113,7 +113,7 @@ Namespace VBClasses
             bgrList.Clear()
             grList.Clear()
             ReDim categories(9)
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 MeanStdDev(src(r), meanS, stdev)
                 sortedStd.Add(stdev(0) + stdev(1) + stdev(2), r)
                 Dim colorIndex As Integer = 1
@@ -226,7 +226,7 @@ Namespace VBClasses
             Dim correlationMat As New Mat
             Dim motionCount As Integer
             For i = 0 To gather.stdevList.Count - 1
-                Dim r = task.gridRects(i)
+                Dim r = task.grid.rects(i)
                 If gather.stdevList(i) >= gather.stdevAverage Then
                     MatchTemplate(dst1(r), lastImage(r), correlationMat, TemplateMatchModes.CCoeffNormed)
                     Dim corr = correlationMat.Get(Of Single)(0, 0)
@@ -240,7 +240,7 @@ Namespace VBClasses
             plot.Run(src)
             dst3 = plot.dst2
 
-            labels(2) = CStr(gather.rects.Count) + " of " + CStr(task.gridRects.Count) + " r's had above average standard deviation."
+            labels(2) = CStr(gather.rects.Count) + " of " + CStr(task.grid.rects.Count) + " r's had above average standard deviation."
             lastImage = dst1.Clone
         End Sub
     End Class
@@ -263,13 +263,13 @@ Namespace VBClasses
 
             rects.Clear()
             For i = 0 To gather.stdevList.Count - 1
-                Dim r = task.gridRects(i)
+                Dim r = task.grid.rects(i)
                 If gather.stdevList(i) < gather.stdevAverage Then
                     rects.Add(r)
                     SetTrueText(gather.stdevList(i).ToString(fmt1), r.TopLeft, 3)
                 End If
             Next
-            labels = {"", "", CStr(task.gridRects.Count - gather.rects.Count) + " r's had low standard deviation",
+            labels = {"", "", CStr(task.grid.rects.Count - gather.rects.Count) + " r's had low standard deviation",
                                              "Stdev average = " + gather.stdevList.Average.ToString(fmt1)}
         End Sub
     End Class
@@ -384,8 +384,8 @@ Namespace VBClasses
             If gather.rects.Count = 0 Then Exit Sub
             If task.mouseClickFlag Then setClickPoint(task.clickPoint, task.mousePicTag)
             If ClickPoint = new cv.Point Then setClickPoint(gather.rects(gather.rects.Count / 2).TopLeft, 2)
-            Dim gridIndex As Integer = task.gridMap.Get(Of Integer)(ClickPoint.Y, ClickPoint.X)
-            Dim r = task.gridRects(gridIndex)
+            Dim gridIndex As Integer = task.grid.map.Get(Of Integer)(ClickPoint.Y, ClickPoint.X)
+            Dim r = task.grid.rects(gridIndex)
             Rectangle(dst2, r, white, task.lineWidth)
 
             Dim correlationMat As New Mat

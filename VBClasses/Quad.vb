@@ -7,7 +7,7 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             Dim colorStdev As Scalar, colorMean As Scalar
-            For Each rect In task.gridRects
+            For Each rect In task.grid.rects
                 MeanStdDev(task.rightView(rect), colorMean, colorStdev)
                 dst2(rect).SetTo(colorMean)
             Next
@@ -43,7 +43,7 @@ Namespace VBClasses
             If task.optionsChanged Then
                 depthList1 = New List(Of List(Of Single))
                 depthList2 = New List(Of List(Of Single))
-                For i = 0 To task.gridRects.Count
+                For i = 0 To task.grid.rects.Count
                     depthList1.Add(New List(Of Single))
                     depthList2.Add(New List(Of Single))
                     colorList.Add(black)
@@ -55,8 +55,8 @@ Namespace VBClasses
 
             Dim depth32f As Mat = task.pcSplit(2) * 1000, depth32s As New Mat
             depth32f.ConvertTo(depth32s, MatType.CV_32S)
-            For i = 0 To task.gridRects.Count - 1
-                Dim gRect = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim gRect = task.grid.rects(i)
 
                 Dim center = New cv.Point(CInt(gRect.X + gRect.Width / 2), CInt(gRect.Y + gRect.Height / 2))
                 Dim index = task.redC.IDMap.Get(Of Byte)(center.Y, center.X)
@@ -145,7 +145,7 @@ Namespace VBClasses
 
             If task.optionsChanged Then
                 depthList = New List(Of List(Of Single))
-                For i = 0 To task.gridRects.Count
+                For i = 0 To task.grid.rects.Count
                     depthList.Add(New List(Of Single))
                     colorList.Add(black)
                 Next
@@ -154,8 +154,8 @@ Namespace VBClasses
             quadData.Clear()
             dst3.SetTo(0)
 
-            For i = 0 To task.gridRects.Count - 1
-                Dim gRect = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim gRect = task.grid.rects(i)
 
                 Dim center = New cv.Point(CInt(gRect.X + gRect.Width / 2), CInt(gRect.Y + gRect.Height / 2))
                 Dim index = hulls.IDMap.Get(Of Byte)(center.Y, center.X)
@@ -222,7 +222,7 @@ Namespace VBClasses
             If task.optionsChanged Then
                 depthMinList.Clear()
                 depthMaxList.Clear()
-                For i = 0 To task.gridRects.Count - 1
+                For i = 0 To task.grid.rects.Count - 1
                     depthMinList.Add(New List(Of Single))
                     depthMaxList.Add(New List(Of Single))
                 Next
@@ -236,8 +236,8 @@ Namespace VBClasses
 
             Dim min(4 - 1) As Point3f, max(4 - 1) As Point3f
             depths.Clear()
-            For i = 0 To task.gridRects.Count - 1
-                Dim gRect = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim gRect = task.grid.rects(i)
                 Dim center = New cv.Point(gRect.X + gRect.Width / 2, gRect.Y + gRect.Height / 2)
                 Dim index = task.redC.IDMap.Get(Of Byte)(center.Y, center.X)
                 Dim depthMin As Double = 0, depthMax As Double = 0, minLoc As cv.Point, maxLoc As cv.Point
@@ -308,7 +308,7 @@ Namespace VBClasses
                     depths.Add(depthMax)
                 End If
             Next
-            labels(2) = traceName + " completed: " + task.gridRects.Count.ToString(fmt0) + " gRect's produced " +
+            labels(2) = traceName + " completed: " + task.grid.rects.Count.ToString(fmt0) + " gRect's produced " +
                                     (quadData.Count / 25).ToString(fmt0) + " 3D bricks with color.  " +
                                     "The number below are the min and max depth for each cell. "
         End Sub

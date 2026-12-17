@@ -91,8 +91,8 @@ Namespace VBClasses
                 End If
 
                 Dim depth = task.pcSplit(2).Get(Of Single)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
-                Dim gridIndex = task.gridMap.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
-                Dim r = task.gridRects(gridIndex)
+                Dim gridIndex = task.grid.map.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
+                Dim r = task.grid.rects(gridIndex)
                 Dim depthGrid = task.pcSplit(2)(r)
                 Dim brickDepth = Mean(depthGrid, task.depthmask(r))(0)
                 Dim mm = GetMinMax(depthGrid, task.depthmask(r))
