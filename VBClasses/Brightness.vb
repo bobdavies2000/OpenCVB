@@ -64,7 +64,7 @@ Namespace VBClasses
             dst2 = bright.dst2
 
             Dim meanVals As New List(Of Single)
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 meanVals.Add(Mean(dst2(r))(0))
             Next
 
@@ -73,7 +73,7 @@ Namespace VBClasses
                 Dim nextVal = alphaSlider.value - 10
                 If nextVal > 0 Then alphaSlider.value = nextVal
             End If
-            brightRect = task.gridRects(meanVals.IndexOf(max))
+            brightRect = task.grid.rects(meanVals.IndexOf(max))
             If standaloneTest() Then
                 dst3.SetTo(0)
                 dst2(brightRect).CopyTo(dst3(brightRect))

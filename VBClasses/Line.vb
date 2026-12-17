@@ -347,8 +347,8 @@ Namespace VBClasses
 
                 lp.index = lpList.Count + 1
 
-                Dim gridIndex = task.gridMap.Get(Of Integer)(Math.Floor(lp.ptE1.Y), Math.Floor(lp.ptE1.X))
-                edgeMap(task.gridNabeRects(gridIndex)).SetTo(lp.index)
+                Dim gridIndex = task.grid.Map.Get(Of Integer)(Math.Floor(lp.ptE1.Y), Math.Floor(lp.ptE1.X))
+                edgeMap(task.grid.nabeRects(gridIndex)).SetTo(lp.index)
                 lpList.Add(lp)
 
                 Line(dst1, lp.p1, lp.p2, lp.index, task.lineWidth, LineTypes.Link4)
@@ -857,7 +857,7 @@ Namespace VBClasses
 
             Dim allPoints As New List(Of cv.Point)
             Dim brickList As New List(Of cv.Rect)
-            For Each rect In task.gridRects
+            For Each rect In task.grid.rects
                 Dim brick = dst1(rect)
                 If CountNonZero(brick) = 0 Then Continue For
                 Dim mm = GetMinMax(brick)
@@ -1093,14 +1093,14 @@ Namespace VBClasses
             For Each lp In task.lines.lpList
                 Dim depth1 = task.pcSplit(2).Get(Of Single)(lp.p1.Y, lp.p1.X)
                 If depth1 = 0 Then
-                    Dim p1GridIndex = task.gridMap.Get(Of Integer)(lp.p1.Y, lp.p1.X)
-                    Dim r = task.gridRects(p1GridIndex)
+                    Dim p1GridIndex = task.grid.Map.Get(Of Integer)(lp.p1.Y, lp.p1.X)
+                    Dim r = task.grid.rects(p1GridIndex)
                     depth1 = Mean(task.pcSplit(2)(r), task.depthmask(r))
                 End If
                 Dim depth2 = task.pcSplit(2).Get(Of Single)(lp.p2.Y, lp.p2.X)
                 If depth2 = 0 Then
-                    Dim p2GridIndex = task.gridMap.Get(Of Integer)(lp.p2.Y, lp.p2.X)
-                    Dim r = task.gridRects(p2GridIndex)
+                    Dim p2GridIndex = task.grid.Map.Get(Of Integer)(lp.p2.Y, lp.p2.X)
+                    Dim r = task.grid.rects(p2GridIndex)
                     depth2 = Mean(task.pcSplit(2)(r), task.depthmask(r))
                 End If
                 If depth1 = 0 Or depth2 = 0 Then Continue For
@@ -1243,8 +1243,8 @@ Namespace VBClasses
             labels(2) = task.edges.labels(2)
 
             dst3.SetTo(0)
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 Dim pixelCount = CountNonZero(dst2(r))
                 If pixelCount = 0 Or pixelCount > 20 Then Continue For
                 Dim pixelMat As New Mat
@@ -1349,8 +1349,8 @@ Namespace VBClasses
             labels(2) = task.edges.labels(2)
 
             dst3.SetTo(0)
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
 
                 Dim pixelCount = CountNonZero(dst2(r))
                 If pixelCount = 0 Or pixelCount > 20 Then Continue For
@@ -1653,8 +1653,8 @@ Namespace VBClasses
             Dim maxPixels = side * 1.5
             dst3.SetTo(0)
             dst0.SetTo(0)
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
 
                 Dim pixelCount = CountNonZero(dst1(r))
                 If pixelCount = 0 Or pixelCount > maxPixels Then Continue For
@@ -2236,10 +2236,10 @@ Namespace VBClasses
             Static r1 As cv.Rect, r2 As cv.Rect
             If heartbeatX() Or lpTracked Is Nothing Then
                 lpTracked = vert.lpList(0)
-                Dim index1 = task.gridNabeMap.Get(Of Integer)(lpTracked.p1.Y, lpTracked.p1.X)
-                Dim index2 = task.gridNabeMap.Get(Of Integer)(lpTracked.p2.Y, lpTracked.p2.X)
-                r1 = task.gridNabeRects(index1)
-                r2 = task.gridNabeRects(index2)
+                Dim index1 = task.grid.NabeMap.Get(Of Integer)(lpTracked.p1.Y, lpTracked.p1.X)
+                Dim index2 = task.grid.NabeMap.Get(Of Integer)(lpTracked.p2.Y, lpTracked.p2.X)
+                r1 = task.grid.nabeRects(index1)
+                r2 = task.grid.nabeRects(index2)
             End If
 
             dst3.SetTo(0)
@@ -2279,10 +2279,10 @@ Namespace VBClasses
 
             If heartbeatX() Or lp Is Nothing Then
                 If standalone Then lp = task.lines.lpList(0)
-                Dim index1 = task.gridNabeMap.Get(Of Integer)(lp.p1.Y, lp.p1.X)
-                Dim index2 = task.gridNabeMap.Get(Of Integer)(lp.p2.Y, lp.p2.X)
-                Dim r1 = task.gridNabeRects(index1)
-                Dim r2 = task.gridNabeRects(index2)
+                Dim index1 = task.grid.NabeMap.Get(Of Integer)(lp.p1.Y, lp.p1.X)
+                Dim index2 = task.grid.NabeMap.Get(Of Integer)(lp.p2.Y, lp.p2.X)
+                Dim r1 = task.grid.nabeRects(index1)
+                Dim r2 = task.grid.nabeRects(index2)
                 Dim offset1 = New cv.Point(lp.p1.X - (r1.X + r1.Width \ 2), lp.p1.Y - (r1.Y + r1.Height \ 2))
                 Dim offset2 = New cv.Point(lp.p2.X - (r2.X + r2.Width \ 2), lp.p2.Y - (r2.Y + r2.Height \ 2))
                 r1.X += offset1.X

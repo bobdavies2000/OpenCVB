@@ -108,7 +108,7 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             If task.firstPass Then
-                For Each roi In task.gridRects
+                For Each roi In task.grid.rects
                     Dim xSub = roi.X + roi.Width
                     Dim ySub = roi.Y + roi.Height
                     If ySub <= dst2.Height / 3 Then
@@ -152,8 +152,8 @@ Namespace VBClasses
             Dim dimensions() = New Integer() {task.histogramBins}
             Dim ranges() = New Rangef() {New Rangef(0, 256)}
             Dim hist As New Mat
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 CalcHist({dst1(r)}, {0}, New Mat(), hist, 1, dimensions, ranges)
                 Normalize(hist, hist, 0, hist.Rows, NormTypes.MinMax)
 
@@ -220,7 +220,7 @@ Namespace VBClasses
 
             dst3.SetTo(0)
             Dim entropies As New List(Of Single)
-            For Each roi In task.gridRects
+            For Each roi In task.grid.rects
                 If roi.Width <> roi.Height Then Continue For
                 entropy.Run(src(roi))
                 Dim eVal = entropy.entropyVal

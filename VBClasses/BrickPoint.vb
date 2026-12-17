@@ -57,7 +57,7 @@ Namespace VBClasses
                 Circle(dst2, pt, task.DotSize, task.highlight, -1, task.lineType)
             Next
 
-            labels(2) = "Of the " + CStr(task.gridRects.Count) + " candidates, " + CStr(ptList.Count) +
+            labels(2) = "Of the " + CStr(task.grid.rects.Count) + " candidates, " + CStr(ptList.Count) +
                             " had brickpoint intensity >= " + CStr(options.threshold)
         End Sub
     End Class
@@ -248,7 +248,7 @@ Namespace VBClasses
             bestBricks.Clear()
             sortedBricks.Clear()
             For Each pt In bPoint.ptList
-                Dim index = task.gridMap.Get(Of Integer)(pt.Y, pt.X)
+                Dim index = task.grid.map.Get(Of Integer)(pt.Y, pt.X)
                 Dim brick = bricks.brickList(index)
                 If brick.correlation > 0.9 And brick.depth < task.MaxZmeters Then
                     sortedBricks.Add(CountNonZero(task.edges.dst2(brick.rect)), brick.rect)
@@ -288,7 +288,7 @@ Namespace VBClasses
 
             ReDim results(task.gridWH - 1, task.gridWH - 1)
             For Each pt In bPoint.ptList
-                Dim index = task.gridMap.Get(Of Integer)(pt.Y, pt.X)
+                Dim index = task.grid.map.Get(Of Integer)(pt.Y, pt.X)
                 Dim brick = bricks.brickList(index)
                 results(brick.mm.maxLoc.X, brick.mm.maxLoc.Y) += 1
             Next
@@ -468,7 +468,7 @@ Namespace VBClasses
             dst3 = sobel.dst2
 
             ptList.Clear()
-            For Each rect In task.gridRects
+            For Each rect In task.grid.rects
                 Dim mm = GetMinMax(sobel.dst2(rect))
                 If mm.maxVal >= options.sobelThreshold Then
                     Dim pt = mm.maxLoc + rect.TopLeft
@@ -477,7 +477,7 @@ Namespace VBClasses
                 End If
             Next
 
-            labels(2) = "Of the " + CStr(task.gridRects.Count) + " candidates, " + CStr(ptList.Count) +
+            labels(2) = "Of the " + CStr(task.grid.rects.Count) + " candidates, " + CStr(ptList.Count) +
                             " had brickpoint intensity >= " + CStr(options.sobelThreshold)
         End Sub
     End Class
@@ -539,7 +539,7 @@ Namespace VBClasses
             End If
 
             dst2 = task.color.Clone
-            For Each rect In task.gridRects
+            For Each rect In task.grid.rects
                 Dim mm = GetMinMax(src(rect))
                 Dim pt = mm.maxLoc + rect.TopLeft
                 If mm.maxVal >= options.sobelThreshold Then Rectangle(dst2, rect, task.highlight, task.lineWidth, task.lineType)
@@ -570,8 +570,8 @@ Namespace VBClasses
             featureBricks.Clear()
             Dim featList As New List(Of cv.Point)(feat.ptList)
             For Each pt In featList
-                Dim index As Integer = task.gridMap.Get(Of Integer)(pt.Y, pt.X)
-                featureBricks.Add(task.gridRects(index))
+                Dim index As Integer = task.grid.map.Get(Of Integer)(pt.Y, pt.X)
+                featureBricks.Add(task.grid.rects(index))
             Next
 
             If task.gOptions.DebugCheckBox.Checked Then
@@ -589,7 +589,7 @@ Namespace VBClasses
             End If
 
             If heartbeatX() Then
-                Dim flessCount = task.gridRects.Count - featureBricks.Count
+                Dim flessCount = task.grid.rects.Count - featureBricks.Count
                 labels(2) = CStr(featureBricks.Count) + " cells had features while " + CStr(flessCount) + " had none"
             End If
         End Sub

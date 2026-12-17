@@ -164,7 +164,7 @@ Namespace VBClasses
                 Dim nList = bounds.boundaryCells(i)
 
                 ' the first grid square is the center one and the only grid square with edges.  The rest are featureless.
-                Dim r = task.gridRects(nList(0))
+                Dim r = task.grid.rects(nList(0))
                 Dim edgePixels As New Mat
                 FindNonZero(edgeMask(r), edgePixels)
 
@@ -175,7 +175,7 @@ Namespace VBClasses
                 trainDepth = New Mat(ml.trainResponse.Rows, 1, MatType.CV_32F)
 
                 For j = 1 To nList.Count - 1
-                    Dim grA = task.gridRects(nList(j))
+                    Dim grA = task.grid.rects(nList(j))
                     Dim x As Integer = Math.Floor(grA.X * task.bricksPerRow / task.cols)
                     Dim y As Integer = Math.Floor(grA.Y * task.bricksPerCol / task.rows)
                     Dim val = task.lowResColor.Get(Of Vec3f)(y, x)
@@ -196,7 +196,7 @@ Namespace VBClasses
 
                 ml.trainMats = {trainRGB, trainDepth}
 
-                Dim grB = task.gridRects(nList(0))
+                Dim grB = task.grid.rects(nList(0))
                 ml.testMats = {rgb32f(grB), task.pcSplit(2)(grB)}
                 ml.Run(src)
 
@@ -407,8 +407,8 @@ Namespace VBClasses
             Dim mResponse As New List(Of Single)
             Dim predictList As New List(Of mlColor)
             Dim grPredict As New List(Of cv.Rect)
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 Dim mls As mlColor
                 mls.colorIndex = task.color8U.dst2.Get(Of Byte)(r.Y, r.X)
                 mls.x = r.X
@@ -480,8 +480,8 @@ Namespace VBClasses
             Dim mResponse As New List(Of Single)
             Dim predictList As New List(Of mlColorInTier)
             Dim grPredict As New List(Of cv.Rect)
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 Dim mls As mlColorInTier
                 mls.colorIndex = task.color8U.dst2.Get(Of Byte)(r.Y, r.X)
                 mls.x = r.X

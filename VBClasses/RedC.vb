@@ -390,8 +390,8 @@ Namespace VBClasses
 
             rcGridMap.SetTo(0)
             dst3.SetTo(0)
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
 
                 Dim center = New cv.Point(CInt(r.X + r.Width / 2), CInt(r.Y + r.Height / 2))
                 Dim index As Integer = task.redC.IDMap.Get(Of Byte)(center.Y, center.X) - 1

@@ -384,7 +384,7 @@ Namespace VBClasses
             Dim clusters As New List(Of Byte)
             trainInput.Clear()
             queries.Clear()
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 Dim val = fLess.dst2.Get(Of Byte)(r.Y, r.X)
                 If val > 0 Then
                     trainInput.Add(New Vec3f(r.X, r.Y, Mean(task.gray(r))(0)))

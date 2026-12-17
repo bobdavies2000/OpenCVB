@@ -120,12 +120,6 @@ Namespace VBClasses
         Public bricksPerCol As Integer
         Public bricksPerRow As Integer
 
-        Public gridRects As List(Of cv.Rect)
-        Public gridNabeRects As New List(Of cv.Rect) ' The surrounding rect for every gridRect
-        Public gridNabeMap As New cv.Mat ' map of nabe rects
-        Public gridNabes As New List(Of List(Of Integer))
-        Public gridMap As New Mat
-        Public gridMask As New Mat
         Public gridWH As Integer ' grid width and height.
         Public gridROIclicked As Integer
         Public depthDiffMeters As Single ' bricks > than this value are depth edges - in meters

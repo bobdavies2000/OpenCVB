@@ -265,8 +265,8 @@ Namespace VBClasses
             Dim count As Integer
             If task.Settings.cameraName.StartsWith("StereoLabs") Then
                 For Each lp In task.lines.lpList
-                    Dim p1GridIndex = task.gridMap.Get(Of Integer)(lp.p1.Y, lp.p1.X)
-                    Dim p2GridIndex = task.gridMap.Get(Of Integer)(lp.p2.Y, lp.p2.X)
+                    Dim p1GridIndex = task.grid.Map.Get(Of Integer)(lp.p1.Y, lp.p1.X)
+                    Dim p2GridIndex = task.grid.Map.Get(Of Integer)(lp.p2.Y, lp.p2.X)
                     Dim brick1 = bricks.brickList(p1GridIndex)
                     Dim brick2 = bricks.brickList(p2GridIndex)
                     Dim p1 = lp.p1 ' avoid updating list of lines.

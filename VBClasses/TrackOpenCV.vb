@@ -89,8 +89,8 @@ Namespace VBClasses
 
     '        if heartbeatltx() then 
     '            task.optionsChanged = True
-    '            Dim gridIndex = task.gridMap.Get(Of Integer)(lpList(0).p1.Y, lpList(0).p1.X)
-    '            track.inputRect = task.gridNabeRects(gridIndex)
+    '            Dim gridIndex = task.grid.Map.Get(Of Integer)(lpList(0).p1.Y, lpList(0).p1.X)
+    '            track.inputRect = task.grid.nabeRects(gridIndex)
     '            dst3.SetTo(0)
     '            dst3(track.inputRect) = src(track.inputRect).Clone
     '        End If
@@ -115,9 +115,9 @@ Namespace VBClasses
 
     '        Static searchRect As cv.Rect, originalRect As cv.Rect
     '        If searchRect.Width = 0 Or searchRect.Height = 0 Then
-    '            Dim gridIndex = task.gridMap.Get(Of Integer)(lpList(0).p1.Y, lpList(0).p1.X)
-    '            originalRect = task.gridRects(gridIndex)
-    '            searchRect = task.gridNabeRects(gridIndex)
+    '            Dim gridIndex = task.grid.Map.Get(Of Integer)(lpList(0).p1.Y, lpList(0).p1.X)
+    '            originalRect = task.grid.rects(gridIndex)
+    '            searchRect = task.grid.nabeRects(gridIndex)
     '            Dim x = originalRect.X - searchRect.X
     '            Dim y = originalRect.Y - searchRect.Y
     '            track.inputRect = New cv.Rect(x, y, task.gridWH, task.gridWH)
@@ -154,8 +154,8 @@ Namespace VBClasses
     '        dst2 = src
     '        For i = 0 To trackCount - 1
     '            if heartbeatx() then 
-    '                Dim gridIndex = task.gridMap.Get(Of Integer)(lpList(i).p1.Y, lpList(i).p1.X)
-    '                track(i).inputRect = task.gridNabeRects(gridIndex)
+    '                Dim gridIndex = task.grid.Map.Get(Of Integer)(lpList(i).p1.Y, lpList(i).p1.X)
+    '                track(i).inputRect = task.grid.nabeRects(gridIndex)
     '            End If
     '            track(i).Run(task.gray)
     '            Rectangle(dst2, track(i).outputRect, task.highlight, task.lineWidth)

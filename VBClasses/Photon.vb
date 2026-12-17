@@ -134,7 +134,7 @@ Namespace VBClasses
             bricks.Run(src)
 
             Dim currColors As New List(Of Vec3b)
-            For Each roi In task.gridRects
+            For Each roi In task.grid.rects
                 currColors.Add(bricks.dst2.Get(Of Vec3b)(roi.Y, roi.X))
             Next
 

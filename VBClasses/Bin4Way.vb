@@ -51,9 +51,9 @@ Namespace VBClasses
             desc = "Highlight the contours for each grid element with stats for each."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            Static index As Integer = task.gridMap.Get(Of Integer)(task.clickPoint.Y, task.clickPoint.X)
-            index = task.gridMap.Get(Of Integer)(task.clickPoint.Y, task.clickPoint.X)
-            Dim grSave = If(index < task.gridRects.Count, task.gridRects(index), New cv.Rect)
+            Static index As Integer = task.grid.Map.Get(Of Integer)(task.clickPoint.Y, task.clickPoint.X)
+            index = task.grid.Map.Get(Of Integer)(task.clickPoint.Y, task.clickPoint.X)
+            Dim grSave = If(index < task.grid.rects.Count, task.grid.rects(index), New cv.Rect)
 
             If task.optionsChanged Then index = 0
 
@@ -77,14 +77,14 @@ Namespace VBClasses
                 dst0 = dst0 Or diff(i).dst2
             Next
 
-            Dim counts(3, task.gridRects.Count) As Integer
+            Dim counts(3, task.grid.rects.Count) As Integer
             Dim contourCounts As New List(Of List(Of Integer))
             Dim means As New List(Of List(Of Single))
 
             Dim allContours As cv.Point()() = Nothing
             For i = 0 To counts.GetUpperBound(0)
-                For j = 0 To task.gridRects.Count - 1
-                    Dim r = task.gridRects(j)
+                For j = 0 To task.grid.rects.Count - 1
+                    Dim r = task.grid.rects(j)
                     Dim tmp = matList(i)(r)
                     FindContours(tmp, allContours, Nothing, RetrievalModes.External, ContourApproximationModes.ApproxSimple)
                     If i = 0 Then
@@ -99,7 +99,7 @@ Namespace VBClasses
             Next
 
             Dim bump = 3
-            Dim ratio = dst2.Height / task.gridRects(0).Height
+            Dim ratio = dst2.Height / task.grid.rects(0).Height
             For i = 0 To matList.Length - 1
                 Dim tmp As cv.Mat = matList(i)(grSave) * 0.5
                 Dim nextCount = CountNonZero(tmp)

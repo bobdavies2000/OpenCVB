@@ -224,7 +224,7 @@ Namespace VBClasses
 
             Dim maxList As New List(Of Double)
             Dim ptList As New List(Of cv.Point)
-            For Each rect In task.gridRects
+            For Each rect In task.grid.rects
                 Dim mm = GetMinMax(distance32f(rect))
                 maxList.Add(mm.maxVal)
                 If mm.maxVal > 0 Then ptList.Add(mm.maxLoc + rect.TopLeft)
@@ -241,8 +241,8 @@ Namespace VBClasses
 
             Dim max = maxList.Max
             dst2.SetTo(0)
-            For i = 0 To task.gridRects.Count - 1
-                Dim rect = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim rect = task.grid.rects(i)
                 dst2(rect).SetTo(255 * maxList(i) / max)
             Next
         End Sub
@@ -266,7 +266,7 @@ Namespace VBClasses
 
             Dim maxList As New List(Of Double)
             Dim ptList As New List(Of cv.Point)
-            For Each rect In task.gridRects
+            For Each rect In task.grid.rects
                 Dim mm = GetMinMax(distance32f(rect))
                 maxList.Add(mm.maxVal)
                 If mm.maxVal > 0 Then ptList.Add(mm.maxLoc + rect.TopLeft)
@@ -282,8 +282,8 @@ Namespace VBClasses
 
             Dim max = maxList.Max
             dst2.SetTo(0)
-            For i = 0 To task.gridRects.Count - 1
-                Dim rect = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim rect = task.grid.rects(i)
                 dst2(rect).SetTo(255 * maxList(i) / max)
             Next
         End Sub

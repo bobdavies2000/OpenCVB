@@ -5,7 +5,6 @@ Namespace VBClasses
             Static AlgorithmTestAllCount As Integer = 1
             task.Settings = settings
             Dim paintFreq = task.Settings.paintFrequency
-            task.gridRects = New List(Of cv.Rect)
             task.optionsChanged = True
             task.firstPass = True
             task.useXYRange = True ' Most projections of pointcloud data can use the xRange and yRange to improve task.results..
@@ -136,11 +135,11 @@ Namespace VBClasses
             Catch ex As Exception
             End Try
 
-            If task.gOptions.ShowGrid.Checked Then task.dstList(2).SetTo(Scalar.White, task.gridMask)
+            If task.gOptions.ShowGrid.Checked Then task.dstList(2).SetTo(Scalar.White, task.grid.mask)
             If task.gOptions.showMotionMask.Checked Then
                 ' motion cloud contains all the RGB motion as well.
                 For Each mIndex In task.motion.motionSort
-                    Rectangle(task.dstList(0), task.gridRects(mIndex), Scalar.White, task.lineWidth)
+                    Rectangle(task.dstList(0), task.grid.rects(mIndex), Scalar.White, task.lineWidth)
                 Next
             End If
 

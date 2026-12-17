@@ -247,11 +247,11 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             Dim index As Integer
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 dst2(r).SetTo(task.scalarColors(index Mod 256))
                 index += 1
             Next
-            labels(2) = "NR_Palette_Layout2D - " + CStr(task.gridRects.Count) + " regions"
+            labels(2) = "NR_Palette_Layout2D - " + CStr(task.grid.rects.Count) + " regions"
         End Sub
     End Class
 
@@ -287,8 +287,8 @@ Namespace VBClasses
             task.gridWH -= direction * 1
             task.grid.Run(src)
 
-            For i = 0 To task.gridRects.Count - 1
-                Dim gRect = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim gRect = task.grid.rects(i)
                 dst2(gRect).SetTo(task.scalarColors(i Mod 256))
                 dst3(gRect).SetTo(task.vecColors(i Mod 256))
             Next

@@ -105,7 +105,7 @@ Namespace VBClasses
 
     '        lastCenters.Clear()
     '        For Each rc In rcList
-    '            lastCenters.Add(task.gridNabeRects(rc.ID))
+    '            lastCenters.Add(task.grid.nabeRects(rc.ID))
     '        Next
 
     '        labels(2) = CStr(rcList.Count) + " cells found. "

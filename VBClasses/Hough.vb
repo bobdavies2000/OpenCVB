@@ -115,7 +115,7 @@ Namespace VBClasses
             dst2 = task.edges.dst2
 
             Dim depth8uC3 = task.depthRGB
-            For Each roi In task.gridRects
+            For Each roi In task.grid.rects
                 Dim segments() = HoughLines(dst2(roi), options.rho, options.theta, options.threshold)
                 If segments.Length = 0 Then
                     dst3(roi) = depth8uC3(roi)
@@ -153,10 +153,10 @@ Namespace VBClasses
 
             dst2.SetTo(0)
             Dim regionCount As Integer
-            ReDim noDepthCount(task.gridRects.Count - 1)
-            ReDim roiColor(task.gridRects.Count - 1)
+            ReDim noDepthCount(task.grid.rects.Count - 1)
+            ReDim roiColor(task.grid.rects.Count - 1)
 
-            For Each roi In task.gridRects
+            For Each roi In task.grid.rects
                 Dim segments() = HoughLines(task.edges.dst2(roi), options.rho, options.theta, options.threshold)
                 If CountNonZero(task.edges.dst2(roi)) = 0 Then
                     regionCount += 1
@@ -167,7 +167,7 @@ Namespace VBClasses
             dst3.SetTo(0)
             src.CopyTo(dst3, dst2)
             labels(2) = "FeatureLess Regions = " + CStr(regionCount)
-            labels(3) = "Of the " + CStr(task.gridRects.Count) + " grid elements, " + CStr(regionCount) + " had no edge or hough features present"
+            labels(3) = "Of the " + CStr(task.grid.rects.Count) + " grid elements, " + CStr(regionCount) + " had no edge or hough features present"
         End Sub
     End Class
 
@@ -201,7 +201,7 @@ Namespace VBClasses
             src.CopyTo(dst2)
             maskFless.SetTo(0)
             maskFeat.SetTo(0)
-            For Each roi In task.gridRects
+            For Each roi In task.grid.rects
                 Dim segments() = HoughLines(task.edges.dst2(roi), options.rho, options.theta, options.threshold)
                 If segments.Length = 0 Then maskFless(roi).SetTo(255)
                 If CountNonZero(task.edges.dst2(roi)) >= minSegments Then maskFeat(roi).SetTo(255)
@@ -293,7 +293,7 @@ Namespace VBClasses
             CvtColor(task.edges.dst2, dst2, ColorConversionCodes.GRAY2BGR)
 
             dst3.SetTo(0)
-            For Each roi In task.gridRects
+            For Each roi In task.grid.rects
                 Dim segments = HoughLines(task.edges.dst2(roi), options.rho, options.theta, options.threshold)
                 If segments.Length = 0 Then Continue For
                 Hough_Basics.houghShowLines(dst2(roi), segments, 2)

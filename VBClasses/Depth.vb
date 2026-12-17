@@ -10,8 +10,8 @@ Namespace VBClasses
             desc = "Colorize the depth data into task.depthRGB"
         End Sub
         Public Shared Function displayGridRect() As String
-            Dim gridIndex = task.gridMap.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
-            Dim r = task.gridRects(gridIndex)
+            Dim gridIndex = task.grid.map.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
+            Dim r = task.grid.rects(gridIndex)
             Dim depthGrid = task.pcSplit(2)(r)
             Dim brickDepth = Mean(depthGrid, task.depthmask(r))(0)
             Dim mm = GetMinMax(depthGrid, task.depthmask(r))
@@ -158,17 +158,17 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             If standaloneTest() Then
                 src.CopyTo(dst2)
-                dst2.SetTo(white, task.gridMask)
+                dst2.SetTo(white, task.grid.mask)
             End If
 
-            If minPoint.Length <> task.gridRects.Count Then
-                ReDim minPoint(task.gridRects.Count - 1)
-                ReDim maxPoint(task.gridRects.Count - 1)
+            If minPoint.Length <> task.grid.rects.Count Then
+                ReDim minPoint(task.grid.rects.Count - 1)
+                ReDim maxPoint(task.grid.rects.Count - 1)
             End If
 
             If heartbeatX() Then dst3.SetTo(0)
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 Dim mm As mmData = GetMinMax(task.pcSplit(2)(r), task.depthmask(r))
                 If mm.minLoc.X < 0 Or mm.minLoc.Y < 0 Then mm.minLoc = New Point2f(0, 0)
                 minPoint(i) = mm.minLoc + r.TopLeft
@@ -988,7 +988,7 @@ Namespace VBClasses
         Dim bricks As New Brick_Basics
         Dim kalman As New Kalman_Basics
         Public Sub New()
-            ReDim kalman.kInput(task.gridRects.Count * 4 - 1)
+            ReDim kalman.kInput(task.grid.rects.Count * 4 - 1)
             labels = {"", "", "red is min distance, blue is max distance", "Voronoi representation of min cv.Point (only) for each cell."}
             desc = "Find min and max depth in each roi and create a voronoi representation using the min and max points."
         End Sub
@@ -997,7 +997,7 @@ Namespace VBClasses
             Dim subdiv As New Subdiv2D(New cv.Rect(0, 0, src.Width, src.Height))
 
             dst1 = src.Clone()
-            dst1.SetTo(white, task.gridMask)
+            dst1.SetTo(white, task.grid.mask)
             For Each brick In bricks.brickList
                 Dim pt = brick.mm.minLoc
                 subdiv.Insert(pt + brick.rect.TopLeft)
@@ -1044,7 +1044,7 @@ Namespace VBClasses
             If depthUnitsMeters = False Then src = (src * 0.001).ToMat
             Dim multX = task.pointCloud.Width / src.Width
             Dim multY = task.pointCloud.Height / src.Height
-            For Each roi In task.gridRects
+            For Each roi In task.grid.rects
                 Dim xy As New Point3f
                 For y = roi.Y To roi.Y + roi.Height - 1
                     For x = roi.X To roi.X + roi.Width - 1
@@ -1282,8 +1282,8 @@ Namespace VBClasses
             Dim lastPoints As New List(Of cv.Point)(rightPoints)
             rightPoints.Clear()
             For Each lp In task.lines.lpList
-                Dim p1GridIndex = task.gridMap.Get(Of Integer)(lp.p1.Y, lp.p1.X)
-                Dim p2GridIndex = task.gridMap.Get(Of Integer)(lp.p2.Y, lp.p2.X)
+                Dim p1GridIndex = task.grid.map.Get(Of Integer)(lp.p1.Y, lp.p1.X)
+                Dim p2GridIndex = task.grid.map.Get(Of Integer)(lp.p2.Y, lp.p2.X)
                 Dim brick1 = bricks.brickList(p1GridIndex)
                 Dim brick2 = bricks.brickList(p2GridIndex)
                 Line(dst2, lp.p1, lp.p2, lp.color, task.lineWidth + 1, task.lineType)
@@ -1528,7 +1528,7 @@ Namespace VBClasses
                 End If
                 dst1(rc.rect).SetTo(rc.ID, rc.mask)
 
-                rc.index = rcList.Count
+                rc.Index = rcList.Count
                 rcList.Add(rc)
             Next
             dst3 = ApplyPal(dst1)
@@ -1540,7 +1540,7 @@ Namespace VBClasses
                 If rc.age > 1 Then matched += 1
                 Circle(dst3, rc.maxDist, task.DotSize, task.highlight, -1)
                 SetTrueText(CStr(rc.ID), rc.maxDStable, 3)
-                indexMap(rc.rect).SetTo(rc.index, rc.mask)
+                indexMap(rc.rect).SetTo(rc.Index, rc.mask)
                 IDMap(rc.rect).SetTo(rc.ID, rc.mask)
             Next
             dst2 = ApplyPal(IDMap)
@@ -1719,7 +1719,7 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             dst2.SetTo(0)
             Dim maxPixels = task.gridWH * task.gridWH * 0.9
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 Dim count = CountNonZero(task.pcSplit(2)(r))
                 If count > maxPixels Then
                     task.depthRGB(r).CopyTo(dst2(r))
@@ -1866,7 +1866,7 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             dst1.SetTo(0)
             estimates.Clear()
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 If CountNonZero(task.depthmask(r)) = 0 Then Continue For
                 Dim estError = Depth_Basics.ErrorEstimate(Mean(task.pcSplit(2)(r), task.depthmask(r))(0))
                 estimates.Add(estError)
@@ -1878,12 +1878,12 @@ Namespace VBClasses
 
             Dim mm = GetMinMax(dst1, task.depthmask)
 
-            If task.gridRects.Count = 0 OrElse task.gridMap.Empty Then Exit Sub
+            If task.grid.rects.Count = 0 OrElse task.grid.map.Empty Then Exit Sub
             Dim pt = task.mouseMovePoint
-            If pt.X < 0 OrElse pt.Y < 0 OrElse pt.X >= task.gridMap.Width OrElse pt.Y >= task.gridMap.Height Then Exit Sub
-            Dim gridIndex = task.gridMap.Get(Of Integer)(pt.Y, pt.X)
-            If gridIndex < 0 OrElse gridIndex >= task.gridRects.Count Then Exit Sub
-            Dim gr = task.gridRects(gridIndex)
+            If pt.X < 0 OrElse pt.Y < 0 OrElse pt.X >= task.grid.map.Width OrElse pt.Y >= task.grid.map.Height Then Exit Sub
+            Dim gridIndex = task.grid.map.Get(Of Integer)(pt.Y, pt.X)
+            If gridIndex < 0 OrElse gridIndex >= task.grid.rects.Count Then Exit Sub
+            Dim gr = task.grid.rects(gridIndex)
             Dim brickDepth As Single = 0
             If CountNonZero(task.depthmask(gr)) > 0 Then
                 brickDepth = CSng(Mean(task.pcSplit(2)(gr), task.depthmask(gr))(0))

@@ -657,7 +657,7 @@ Namespace VBClasses
             dst3 = task.color8U.dst3.Clone
             dst1.SetTo(0)
 
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 Dim mm = GetMinMax(dst2(r))
                 If mm.range <= 1 Then
                     dst3(r).SetTo(0)

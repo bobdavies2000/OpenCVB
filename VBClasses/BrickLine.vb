@@ -221,8 +221,8 @@ Namespace VBClasses
             dst3 = src.Clone
             edgeList.Clear()
             noEdges.Clear()
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 If r.X = 0 Then Continue For
                 If r.X + r.Width = dst2.Width Then Continue For
                 If r.Y = 0 Then Continue For
@@ -232,10 +232,10 @@ Namespace VBClasses
 
             If standaloneTest() Then
                 For Each index In edgeList
-                    Rectangle(dst2, task.gridRects(index), white, task.lineWidth, task.lineType)
+                    Rectangle(dst2, task.grid.rects(index), white, task.lineWidth, task.lineType)
                 Next
                 For Each index In noEdges
-                    Rectangle(dst3, task.gridRects(index), white, task.lineWidth, task.lineType)
+                    Rectangle(dst3, task.grid.rects(index), white, task.lineWidth, task.lineType)
                 Next
             End If
 
@@ -269,7 +269,7 @@ Namespace VBClasses
             mats.mat(2) = fLess.dst2.Clone
             Dim leftEdges As New List(Of Integer)(fLess.edgeList)
             For Each index In leftEdges
-                Rectangle(mats.mat(2), task.gridRects(index), white, task.lineWidth, task.lineType)
+                Rectangle(mats.mat(2), task.grid.rects(index), white, task.lineWidth, task.lineType)
             Next
 
             edges.Run(edgesLR.dst3)
@@ -277,7 +277,7 @@ Namespace VBClasses
             mats.mat(3) = fLess.dst2.Clone
             Dim rightEdges As New List(Of Integer)(fLess.edgeList)
             For Each index In rightEdges
-                Rectangle(mats.mat(3), task.gridRects(index), white, task.lineWidth, task.lineType)
+                Rectangle(mats.mat(3), task.grid.rects(index), white, task.lineWidth, task.lineType)
             Next
 
             '  mats.Run(emptyMat)
@@ -287,11 +287,11 @@ Namespace VBClasses
             Dim correlationMat As New Mat
             bestBricks.Clear()
             For Each index In leftEdges
-                Dim r As New brickData With {.rect = task.gridRects(index)}
+                Dim r As New brickData With {.rect = task.grid.rects(index)}
 
                 ' too close to the edges of the image
-                If task.gridNabeRects(index).Width + r.rect.X + task.gridWH * 2 > dst2.Width Then Continue For
-                If task.gridNabeRects(index).Height + r.rect.Y + task.gridWH * 2 > dst2.Height Then Continue For
+                If task.grid.nabeRects(index).Width + r.rect.X + task.gridWH * 2 > dst2.Width Then Continue For
+                If task.grid.nabeRects(index).Height + r.rect.Y + task.gridWH * 2 > dst2.Height Then Continue For
 
                 r.lRect = r.rect
                 r.depth = Mean(task.pcSplit(2)(r.rect))(0)
@@ -313,7 +313,7 @@ Namespace VBClasses
             Next
 
             labels(3) = CStr(bestBricks.Count) + " bricks had lines and correlation >" + task.fCorrThreshold.ToString(fmt2) + ") or " +
-                      (bestBricks.Count / task.gridRects.Count).ToString("00%") + " of all the bricks"
+                      (bestBricks.Count / task.grid.rects.Count).ToString("00%") + " of all the bricks"
         End Sub
     End Class
 End Namespace

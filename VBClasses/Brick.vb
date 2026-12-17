@@ -19,10 +19,10 @@ Namespace VBClasses
             Dim depthCount As Integer
             brickDepthCount = 0
             Dim colorstdev As Scalar
-            For i = 0 To task.gridRects.Count - 1
+            For i = 0 To task.grid.rects.Count - 1
                 Dim brick As New brickData With {.index = brickList.Count}
 
-                brick.rect = task.gridRects(brick.index)
+                brick.rect = task.grid.rects(brick.index)
                 brick.lRect = brick.rect
 
                 brick.depth = Mean(task.pcSplit(2)(brick.rect), task.depthmask(brick.rect))
@@ -67,7 +67,7 @@ Namespace VBClasses
                 CvtColor(edgesLR.dst2, dst2, ColorConversionCodes.GRAY2BGR)
                 CvtColor(edgesLR.dst3, dst3, ColorConversionCodes.GRAY2BGR)
 
-                Dim index = task.gridMap.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
+                Dim index = task.grid.Map.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
                 Dim brick = brickList(index)
                 Rectangle(dst2, brick.lRect, task.highlight, task.lineWidth + 1)
                 Rectangle(task.color, brick.lRect, task.highlight, task.lineWidth + 1)
@@ -160,7 +160,7 @@ Namespace VBClasses
             dst2 = LRMeanSub.dst2
             dst3 = LRMeanSub.dst3
 
-            Dim index As Integer = task.gridMap.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
+            Dim index As Integer = task.grid.Map.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
             If index < 0 Or index > bricks.brickList.Count Then Exit Sub
             task.brickD = bricks.brickList(index)
 
@@ -190,7 +190,7 @@ Namespace VBClasses
             bricks.Run(src)
             labels(2) = bricks.labels(2)
 
-            Dim index As Integer = task.gridMap.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
+            Dim index As Integer = task.grid.Map.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
 
             Dim brick As brickData = bricks.brickList(index)
             dst2 = src
@@ -262,12 +262,12 @@ Namespace VBClasses
             CvtColor(task.rightView, dst3, ColorConversionCodes.GRAY2BGR)
 
             If standalone And task.testAllRunning Then
-                Dim index As Integer = task.gridMap.Get(Of Integer)(task.clickPoint.Y, task.clickPoint.X)
+                Dim index As Integer = task.grid.Map.Get(Of Integer)(task.clickPoint.Y, task.clickPoint.X)
                 For i = index To index + 10
                     If myBricks.Contains(i) = False Then myBricks.Add(i)
                 Next
             Else
-                Dim index As Integer = task.gridMap.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
+                Dim index As Integer = task.grid.Map.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
                 If myBricks.Contains(index) = False Then myBricks.Add(index)
             End If
 
@@ -298,7 +298,7 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             bricks.Run(src)
             Dim camInfo = task.calibData, correlationMat As New Mat
-            Dim index As Integer = task.gridMap.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
+            Dim index As Integer = task.grid.Map.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
             Dim r As brickData
             If index > 0 And index < bricks.brickList.Count Then
                 r = bricks.brickList(index)
@@ -357,7 +357,7 @@ Namespace VBClasses
                 End If
             Next
 
-            labels(2) = CStr(splitCount) + " bricks of " + CStr(task.gridRects.Count) + " were modified."
+            labels(2) = CStr(splitCount) + " bricks of " + CStr(task.grid.rects.Count) + " were modified."
             If standaloneTest() Then dst3 = task.pointCloud
         End Sub
     End Class
@@ -396,7 +396,7 @@ Namespace VBClasses
                 End If
             Next
 
-            labels(2) = CStr(splitCount) + " bricks of " + CStr(task.gridRects.Count) + " were modified."
+            labels(2) = CStr(splitCount) + " bricks of " + CStr(task.grid.rects.Count) + " were modified."
             If standaloneTest() Then dst3 = task.pointCloud
         End Sub
     End Class
@@ -441,7 +441,7 @@ Namespace VBClasses
                 End If
             Next
 
-            labels(2) = CStr(splitCount) + " bricks of " + CStr(task.gridRects.Count) + " were modified."
+            labels(2) = CStr(splitCount) + " bricks of " + CStr(task.grid.rects.Count) + " were modified."
             If standaloneTest() Then dst3 = task.pointCloud
         End Sub
     End Class
@@ -467,14 +467,14 @@ Namespace VBClasses
             dst1 = feat.featureMask.Clone
 
             boundaryCells.Clear()
-            For Each nabeList In task.gridNabes
-                Dim grA = task.gridRects(nabeList(0))
+            For Each nabeList In task.grid.nabes
+                Dim grA = task.grid.rects(nabeList(0))
                 Dim centerType = feat.featureMask.Get(Of Byte)(grA.Y, grA.X)
                 If centerType <> 0 Then
                     Dim boundList = New List(Of Integer)
                     Dim addFirst As Boolean = True
                     For i = 1 To nabeList.Count - 1
-                        Dim grB = task.gridRects(nabeList(i))
+                        Dim grB = task.grid.rects(nabeList(i))
                         Dim val = feat.featureMask.Get(Of Byte)(grB.Y, grB.X)
                         If centerType <> val Then
                             If addFirst Then boundList.Add(nabeList(0)) ' first element is the center cv.Point (has features)
@@ -490,10 +490,10 @@ Namespace VBClasses
             For Each nlist In boundaryCells
                 For Each n In nlist
                     Dim mytoggle As Integer
-                    Dim r = task.gridRects(n)
+                    Dim r = task.grid.rects(n)
                     Dim val = feat.featureMask.Get(Of Byte)(r.Y, r.X)
                     If val > 0 Then mytoggle = 255 Else mytoggle = 128
-                    dst2(task.gridRects(n)).SetTo(mytoggle)
+                    dst2(task.grid.rects(n)).SetTo(mytoggle)
                 Next
             Next
         End Sub
@@ -528,7 +528,7 @@ Namespace VBClasses
                 Dim nList = bounds.boundaryCells(i)
 
                 ' the first r is the center one and the only r with edges.  The rest are featureless.
-                Dim r = task.gridRects(nList(0))
+                Dim r = task.grid.rects(nList(0))
                 Dim edgePixels As New Mat
                 FindNonZero(edgeMask(r), edgePixels)
 
@@ -538,7 +538,7 @@ Namespace VBClasses
                 trainRGB = New Mat(ml.trainResponse.Rows, 1, MatType.CV_32FC3)
 
                 For j = 1 To nList.Count - 1
-                    Dim grA = task.gridRects(nList(j))
+                    Dim grA = task.grid.rects(nList(j))
                     Dim x As Integer = Math.Floor(grA.X * task.bricksPerRow / task.cols)
                     Dim y As Integer = Math.Floor(grA.Y * task.bricksPerCol / task.rows)
                     Dim val = task.lowResColor.Get(Of Vec3f)(y, x)
@@ -556,7 +556,7 @@ Namespace VBClasses
 
                 ml.trainMats = {trainRGB}
 
-                Dim grB = task.gridRects(nList(0))
+                Dim grB = task.grid.rects(nList(0))
                 ml.testMats = {rgb32f(grB)}
                 ml.Run(src)
 
@@ -605,7 +605,7 @@ Namespace VBClasses
 
             Dim pt = task.mouseMovePoint, w = task.workRes.Width, h = task.workRes.Height
             If pt.X >= 0 And pt.X < w And pt.Y >= 0 And pt.Y < h Then
-                Dim index As Integer = task.gridMap.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
+                Dim index As Integer = task.grid.Map.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
                 task.brickD = bricks.brickList(index)
                 task.depthAndDepthRange = "depth = " + task.brickD.depth.ToString(fmt3) + "m ID=" +
                                           CStr(task.brickD.index) + vbCrLf + " range " +
@@ -649,7 +649,7 @@ Namespace VBClasses
             Dim colorIndex As Integer
             For i = 0 To task.bricksPerRow - 1 Step 2
                 colorIndex = 0
-                For j = i To task.gridRects.Count - task.bricksPerRow - 1 Step task.bricksPerRow
+                For j = i To task.grid.rects.Count - task.bricksPerRow - 1 Step task.bricksPerRow
                     Dim brick = bricks.brickList(j)
                     Dim color = task.scalarColors(colorIndex)
                     If brick.depth > 0 Then
@@ -690,7 +690,7 @@ Namespace VBClasses
             featureMask.SetTo(0)
             fLessMask.SetTo(0)
             Dim flist As New List(Of Single)
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 flist.Add(If(CountNonZero(task.edges.dst2(r)) <= 1, 1, 2))
             Next
 
@@ -702,9 +702,9 @@ Namespace VBClasses
             End If
 
             Dim flipRects As New List(Of cv.Rect)
-            For i = 0 To task.gridRects.Count - 1
+            For i = 0 To task.grid.rects.Count - 1
                 stateList(i) = (stateList(i) + flist(i)) / 2
-                Dim r = task.gridRects(i)
+                Dim r = task.grid.rects(i)
                 If stateList(i) >= 1.95 Then
                     featureRects.Add(r)
                     featureMask(r).SetTo(255)
@@ -901,7 +901,7 @@ Namespace VBClasses
             labels(2) = redC.labels(2)
 
             depthList.Clear()
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 Dim depth = Mean(task.pcSplit(2)(r), task.depthmask(r))(0)
                 depthList.Add(depth)
             Next
@@ -911,12 +911,12 @@ Namespace VBClasses
             Static lastDepthList = New List(Of Single)(depthList)
             depthJumpers.Clear()
             For i = 0 To depthList.Count - 1
-                Dim r = task.gridRects(i)
+                Dim r = task.grid.rects(i)
                 Dim val = redC.dst2.Get(Of Byte)(r.Y, r.X)
                 If val = 0 And depthList(i) <> 0 And lastDepthList(i) <> 0 Then
                     Dim diff = Math.Abs(depthList(i) - lastDepthList(i))
                     If diff > options.meters Then
-                        dst3(task.gridRects(i)).SetTo(255)
+                        dst3(task.grid.rects(i)).SetTo(255)
                         depthJumpers.Add(i)
                     End If
                 End If
@@ -955,8 +955,8 @@ Namespace VBClasses
             If standaloneTest() Then dst3 = task.edges.dst2 Else dst3.SetTo(0)
 
             rangeJumpers.Clear()
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 Dim mmDepth = GetMinMax(task.pcSplit(2)(r), task.depthmask(r))
                 If mmDepth.range >= options.meters Then
                     rangeJumpers.Add(i)
@@ -988,7 +988,7 @@ Namespace VBClasses
             bricks.Run(src)
             dst2 = task.leftView
 
-            Dim index As Integer = task.gridMap.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
+            Dim index As Integer = task.grid.Map.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
             If bricks.brickList.Count = 0 Or task.optionsChanged Then Exit Sub
 
             Dim brick As brickData
@@ -1034,7 +1034,7 @@ Namespace VBClasses
             bricks.Run(src)
             dst2 = task.leftView
 
-            Dim index As Integer = task.gridMap.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
+            Dim index As Integer = task.grid.Map.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
             If bricks.brickList.Count = 0 Or task.optionsChanged Then Exit Sub
 
             Dim brick As brickData
@@ -1058,8 +1058,8 @@ Namespace VBClasses
                     plotHist.maxRange = mmDepth.maxVal
                     plotHist.Run(splitMats(2))
 
-                    Dim brickIndex = task.gridMap.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
-                    task.drawRect = task.gridRects(brickIndex)
+                    Dim brickIndex = task.grid.Map.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
+                    task.drawRect = task.grid.rects(brickIndex)
 
                     dst3 = plotHist.dst2
                     labels(3) = "Depth values vary from " + plotHist.minRange.ToString(fmt3) +
@@ -1090,18 +1090,18 @@ Namespace VBClasses
             Dim corrThreshold = task.fOptions.MatchCorrSlider.Value
             For i = 0 To Math.Min(10, task.lines.lpList.Count) - 1
                 Dim lp = task.lines.lpList(i)
-                Dim p1GridIndex = task.gridMap.Get(Of Integer)(lp.p1.Y, lp.p1.X)
-                Dim rect1 = task.gridNabeRects(p1GridIndex)
+                Dim p1GridIndex = task.grid.Map.Get(Of Integer)(lp.p1.Y, lp.p1.X)
+                Dim rect1 = task.grid.nabeRects(p1GridIndex)
                 searchArea = lastImage(rect1)
-                MatchTemplate(searchArea, task.gray(task.gridRects(p1GridIndex)), dst1,
+                MatchTemplate(searchArea, task.gray(task.grid.rects(p1GridIndex)), dst1,
                                  TemplateMatchModes.CCoeffNormed)
                 mm1 = GetMinMax(dst1)
 
                 If mm1.maxVal > corrThreshold Then
-                    Dim p2GridIndex = task.gridMap.Get(Of Integer)(lp.p1.Y, lp.p1.X)
-                    Dim rect2 = task.gridNabeRects(p2GridIndex)
+                    Dim p2GridIndex = task.grid.Map.Get(Of Integer)(lp.p1.Y, lp.p1.X)
+                    Dim rect2 = task.grid.nabeRects(p2GridIndex)
                     searchArea = lastImage(rect2)
-                    MatchTemplate(searchArea, task.gray(task.gridRects(p2GridIndex)), dst1,
+                    MatchTemplate(searchArea, task.gray(task.grid.rects(p2GridIndex)), dst1,
                                      TemplateMatchModes.CCoeffNormed)
                     mm2 = GetMinMax(dst1)
 
@@ -1128,7 +1128,7 @@ Namespace VBClasses
             dst2 = src.Clone
             Dim StDevList As New List(Of Single)
             Dim meanDepth As Scalar, stdev As Scalar
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 MeanStdDev(task.pcSplit(2)(r), meanDepth, stdev, task.depthmask(r))
                 StDevList.Add(stdev(0))
                 If meanDepth(0) < task.MaxZmeters Then

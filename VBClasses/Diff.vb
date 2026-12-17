@@ -245,7 +245,7 @@ Namespace VBClasses
     Public Class Diff_DepthGrid : Inherits TaskParent
         Public lastFrame As Mat
         Public options As New Options_DiffDepth
-        Dim depthList(task.gridRects.Count - 1) As Single
+        Dim depthList(task.grid.rects.Count - 1) As Single
         Dim motionSort As New List(Of cv.Rect)
         Public Sub New()
             dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)
@@ -254,20 +254,20 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
 
-            If task.optionsChanged Then ReDim depthList(task.gridRects.Count - 1)
+            If task.optionsChanged Then ReDim depthList(task.grid.rects.Count - 1)
             If src.Type <> MatType.CV_32F Then src = task.pcSplit(2).Clone
 
-            Dim nextList(task.gridRects.Count - 1) As Single
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            Dim nextList(task.grid.rects.Count - 1) As Single
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 nextList(i) = Mean(src(r), task.depthmask(r)).Val0
             Next
 
             dst2.SetTo(0)
             motionSort.Clear()
-            For i = 0 To task.gridRects.Count - 1
+            For i = 0 To task.grid.rects.Count - 1
                 If Math.Abs(nextList(i) - depthList(i)) > options.meters Then
-                    Dim r = task.gridRects(i)
+                    Dim r = task.grid.rects(i)
                     dst2(r).SetTo(255, task.depthmask(r))
                     motionSort.Add(r)
                     depthList(i) = nextList(i)

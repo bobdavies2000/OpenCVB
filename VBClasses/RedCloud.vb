@@ -451,7 +451,7 @@ Namespace VBClasses
 
             IDMap.SetTo(0)
             fLessBricks.Clear()
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 If CountNonZero(task.edges.dst2(r)) > 0 Then Continue For
                 If r.Height <> task.gridWH Or r.Width <> task.gridWH Then Continue For ' odd sizes.
                 IDMap(r).SetTo(255)

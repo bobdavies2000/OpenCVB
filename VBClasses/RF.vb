@@ -154,8 +154,8 @@ Namespace VBClasses
             Dim testSamples As New List(Of Single)
             Dim testRects As New List(Of cv.Rect)
 
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 Dim colorClass = CSng(color8u.Get(Of Byte)(r.Y, r.X))
                 If i Mod 2 = 0 Then
                     AddBrick(trainSamples, r)
@@ -351,7 +351,7 @@ Namespace VBClasses
             Dim testSamples As New List(Of Single)
             Dim testRects As New List(Of cv.Rect)
 
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 Dim colorMean = Mean(colorSrc(r))
                 Dim missing = task.noDepthMask IsNot Nothing AndAlso CountNonZero(task.noDepthMask(r)) > 0
                 If missing Then
@@ -458,7 +458,7 @@ Namespace VBClasses
 
             Dim samples As New List(Of Single)
             Dim rects As New List(Of cv.Rect)
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 Dim depthCount = CountNonZero(task.depthmask(r))
                 If depthCount = 0 Then Continue For
                 Dim depthMean = CSng(Mean(task.pcSplit(2)(r), task.depthmask(r))(0))

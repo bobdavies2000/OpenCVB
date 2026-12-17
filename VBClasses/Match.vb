@@ -197,7 +197,7 @@ Namespace VBClasses
             Dim updateCount As Integer
             mask.SetTo(0)
 
-            For Each roi In task.gridRects
+            For Each roi In task.grid.rects
                 Dim correlation As New Mat, mean As Single, stdev As Single
                 MeanStdDev(dst2(roi), mean, stdev)
                 If stdev > optionsMatch.stdevThreshold Then
@@ -215,15 +215,15 @@ Namespace VBClasses
                 End If
             Next
 
-            dst2.SetTo(255, task.gridMask)
+            dst2.SetTo(255, task.grid.Mask)
             dst3.SetTo(0)
             saveFrame.CopyTo(dst3, mask)
             lastFrame = saveFrame
             Dim corrPercent = task.fCorrThreshold.ToString("0.0%") + " correlation"
             labels(2) = "Correlation value for each cell is shown. " + CStr(updateCount) + " of " +
-                         CStr(task.gridRects.Count) + " with < " + corrPercent + " or stdev < " +
+                         CStr(task.grid.rects.Count) + " with < " + corrPercent + " or stdev < " +
                          optionsMatch.stdevThreshold.ToString(fmt0)
-            labels(3) = CStr(task.gridRects.Count - updateCount) + " segments out of " + CStr(task.gridRects.Count) + " had > " + corrPercent
+            labels(3) = CStr(task.grid.rects.Count - updateCount) + " segments out of " + CStr(task.grid.rects.Count) + " had > " + corrPercent
         End Sub
     End Class
 
@@ -375,13 +375,13 @@ Namespace VBClasses
             If task.lines.lpList.Count = 0 Then Exit Sub
 
             If standalone Then
-                gridIndex = task.gridMap.Get(Of Integer)(task.lines.lpList(0).p1.Y, task.lines.lpList(0).p1.X)
+                gridIndex = task.grid.Map.Get(Of Integer)(task.lines.lpList(0).p1.Y, task.lines.lpList(0).p1.X)
             End If
             Static lastImage As Mat = task.gray.Clone
 
-            Dim rect = task.gridRects(gridIndex)
+            Dim rect = task.grid.rects(gridIndex)
             match.template = task.gray(rect)
-            Dim searchrect = task.gridNabeRects(gridIndex)
+            Dim searchrect = task.grid.nabeRects(gridIndex)
 
             match.Run(lastImage(searchrect))
             correlation = match.correlation
@@ -399,7 +399,7 @@ Namespace VBClasses
 
                 dst2 = task.gray.Clone
                 Rectangle(dst2, newRect, white, task.lineWidth, task.lineType)
-                Rectangle(dst2, task.gridNabeRects(gridIndex), white, task.lineWidth, task.lineType)
+                Rectangle(dst2, task.grid.nabeRects(gridIndex), white, task.lineWidth, task.lineType)
 
                 dst3 = lastImage
                 Rectangle(dst3, newRect, white, task.lineWidth, task.lineType)

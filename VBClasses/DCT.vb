@@ -150,7 +150,7 @@ Namespace VBClasses
     '        ' if heartbeatx() then  flow.msgs.Clear()
 
     '        mats.mat(0) = src.Clone
-    '        mats.mat(0).SetTo(white, task.gridMask)
+    '        mats.mat(0).SetTo(white, task.grid.Mask)
 
     '        dct.Run(src)
     '        Dim _cvt2 As New Mat
@@ -163,19 +163,19 @@ Namespace VBClasses
 
     '        ' find the most featureless roi
     '        Dim maxIndex As Integer
-    '        Dim grCounts(task.gridRects.Count - 1)
-    '        For i = 0 To task.gridRects.Count - 1
-    '            grCounts(i) = CountNonZero(mask(task.gridRects(i)))
+    '        Dim grCounts(task.grid.rects.Count - 1)
+    '        For i = 0 To task.grid.rects.Count - 1
+    '            grCounts(i) = CountNonZero(mask(task.grid.rects(i)))
     '            If grCounts(i) > grCounts(maxIndex) Then maxIndex = i
     '        Next
 
     '        mats.mat(3) = New Mat(src.Size(), MatType.CV_8UC3, Scalar.All(0))
-    '        src(task.gridRects(maxIndex)).CopyTo(mats.mat(3)(task.gridRects(maxIndex)), mask(task.gridRects(maxIndex)))
+    '        src(task.grid.rects(maxIndex)).CopyTo(mats.mat(3)(task.grid.rects(maxIndex)), mask(task.grid.rects(maxIndex)))
     '        mats.Run(emptyMat)
     '        dst3 = mats.dst2
     '        ' this is where the debug comes in.  We just want to look at one region which hopefully is a single plane.
-    '        Dim r = task.gridRects(maxIndex)
-    '        If r.X = task.gridRects(maxIndex).X And r.Y = task.gridRects(maxIndex).Y Then
+    '        Dim r = task.grid.rects(maxIndex)
+    '        If r.X = task.grid.rects(maxIndex).X And r.Y = task.grid.rects(maxIndex).Y Then
     '            If grCounts(maxIndex) > r.Width * r.Height / 4 Then
     '                Dim fitPoints As New List(Of Point3f)
     '                Dim minDepth = Single.MaxValue, maxDepth = Single.MinValue

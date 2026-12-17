@@ -24,8 +24,8 @@ Namespace VBClasses
 
             notFLessBricks.Clear()
             fLessBricks.Clear()
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 If r.Height <> task.gridWH Or r.Width <> task.gridWH Then Continue For ' odd sizes.
                 If CountNonZero(dst0(r)) < task.gridWH Then
                     fLessBricks.Add(i)
@@ -42,7 +42,7 @@ Namespace VBClasses
             Dim singleBrick = task.gridWH * task.gridWH
             Dim nextID As Integer = 255
             For Each i In fLessBricks
-                Dim r = task.gridRects(i)
+                Dim r = task.grid.rects(i)
                 Dim val = IDMap.Get(Of Byte)(r.TopLeft.Y, r.TopLeft.X)
                 If val = 0 Then
                     Dim count = FloodFill(IDMap, mask, r.TopLeft, nextID, rect, 0, 0, flags)
@@ -144,7 +144,7 @@ Namespace VBClasses
 
             IDMap.SetTo(0)
             fLessBricks.Clear()
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 If CountNonZero(edges.dst2(r)) > 0 Then Continue For
                 If r.Height <> task.gridWH Or r.Width <> task.gridWH Then Continue For ' odd sizes.
                 IDMap(r).SetTo(255)
@@ -232,8 +232,8 @@ Namespace VBClasses
             Dim rcLastList = New List(Of rcData)(rcList)
 
             dst1.SetTo(0)
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 If CountNonZero(task.edges.dst2(r)) > 0 Then Continue For
                 If r.Height <> task.gridWH Or r.Width <> task.gridWH Then Continue For ' odd sizes.
                 dst1(r).SetTo(255)
@@ -243,7 +243,7 @@ Namespace VBClasses
             Dim mask = New Mat(New Size(dst1.Width + 2, dst1.Height + 2), MatType.CV_8U, 0)
             Dim nextList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
             Dim flags = FloodFillFlags.FixedRange Or (255 << 8)
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 If dst1.Get(Of Byte)(r.Y, r.X) = 255 Then
                     Dim count = FloodFill(dst1, mask, r.TopLeft, nextList.Count + 1, rect, 0, 0, flags)
                     If count = 0 Or rect.Width = 0 Or rect.Height = 0 Then Continue For
@@ -329,7 +329,7 @@ Namespace VBClasses
         End Sub
         Public Function buildMap(input As Mat) As Mat
             mask.SetTo(0)
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 Dim val1 = input(r).Get(Of Byte)(0, 0)
                 Dim val2 = dst3(r).Get(Of Byte)(0, 0)
                 If val1 = 255 And val2 > 0 Then
@@ -345,7 +345,7 @@ Namespace VBClasses
         Public Function buildMapHeartBeat(input As Mat) As Mat
             mask.SetTo(0)
             index = 1
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 Dim val = input.Get(Of Byte)(r.Y, r.X)
                 If val = 255 Then
                     Dim flags = FloodFillFlags.FixedRange Or (index << 8)
@@ -360,7 +360,7 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             brickList.Clear()
             dst1.SetTo(0)
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 If CountNonZero(task.edges.dst2(r)) = 0 Then
                     dst1(r).SetTo(255)
                     brickList.Add(r)
@@ -372,7 +372,7 @@ Namespace VBClasses
             If heartbeatLTX() Then dst3 = buildMapHeartBeat(dst1.Clone) Else dst3 = buildMap(dst1.Clone)
 
             index = regions.Count + 1
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 If dst3(r).Get(Of Byte)(0, 0) = 255 Then
                     Dim flags = FloodFillFlags.FixedRange Or (index << 8)
                     Dim count = FloodFill(dst3, mask, r.TopLeft, index, rect, 0, 0, flags)
@@ -417,8 +417,8 @@ Namespace VBClasses
 
             dst1.SetTo(0)
             brickList.Clear()
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 If CountNonZero(task.edges.dst2(r)) > 0 Then Continue For
                 dst1(r).SetTo(255)
                 brickList.Add(r)
@@ -470,8 +470,8 @@ Namespace VBClasses
 
             dst1.SetTo(0)
             brickList.Clear()
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 If CountNonZero(task.edges.dst2(r)) > 0 Then Continue For
                 dst1(r).SetTo(255)
                 brickList.Add(r)
@@ -525,8 +525,8 @@ Namespace VBClasses
             Next
 
             fLessNot.Clear()
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 If dst2.Get(Of Byte)(r.Y, r.X) = 0 Then fLessNot.Add(r)
             Next
 
@@ -574,7 +574,7 @@ Namespace VBClasses
 
             dst2.SetTo(0)
             For i = 0 To corr.cList.Count - 1
-                Dim r = task.gridRects(i)
+                Dim r = task.grid.rects(i)
                 If corr.cList(i) < corr.maxCorrelation Then
                     dst2(r).SetTo(255)
                     If standaloneTest() Then Rectangle(src, r, white, task.lineWidth)
@@ -784,12 +784,12 @@ Namespace VBClasses
             diff.lastFrame = fLessLast
             diff.Run(dst2)
 
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 Dim val = diff.dst2.Get(Of Byte)(r.Y, r.X)
                 If val > 0 Then
-                    Dim gridIndex = task.gridMap.Get(Of Integer)(r.Y, r.X)
+                    Dim gridIndex = task.grid.Map.Get(Of Integer)(r.Y, r.X)
                     If task.motion.motionMask.Get(Of Byte)(r.Y, r.X) = 0 Then
-                        dst2(task.gridRects(gridIndex)).SetTo(0)
+                        dst2(task.grid.rects(gridIndex)).SetTo(0)
                     End If
                 End If
             Next
@@ -935,7 +935,7 @@ Namespace VBClasses
             For Each lp In task.lines.lpList
                 Line(dst2, lp.p1, lp.p2, black, task.lineWidth)
             Next
-            Dim count = task.gridRects.Count - fLess.brickList.Count
+            Dim count = task.grid.rects.Count - fLess.brickList.Count
             labels(2) = "Current frame: " + CStr(count) + " grid squares had features"
         End Sub
     End Class
@@ -959,9 +959,9 @@ Namespace VBClasses
             dst2.SetTo(0)
             task.color.CopyTo(dst2, Not dst1)
 
-            For i = 1 To task.gridRects.Count - 1
-                Dim r1 = task.gridRects(i - 1)
-                Dim r2 = task.gridRects(i)
+            For i = 1 To task.grid.rects.Count - 1
+                Dim r1 = task.grid.rects(i - 1)
+                Dim r2 = task.grid.rects(i)
                 Dim p1 = r1.TopLeft
                 Dim p2 = r2.TopLeft
                 If p1.X < p2.X Then
@@ -990,7 +990,7 @@ Namespace VBClasses
             For Each lp In task.lines.lpList
                 Line(dst2, lp.p1, lp.p2, task.highlight, task.lineWidth)
             Next
-            Dim count = task.gridRects.Count - fLess.brickList.Count
+            Dim count = task.grid.rects.Count - fLess.brickList.Count
             labels(2) = "Current frame: " + CStr(count) + " grid squares had features"
         End Sub
     End Class
@@ -1019,7 +1019,7 @@ Namespace VBClasses
             featureList.Clear()
             idList.Clear()
             rcList.Clear()
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 If dst2.Get(Of Byte)(r.Y, r.X) = 255 Then
                     Dim flags = FloodFillFlags.FixedRange Or (index << 8)
                     Dim Count = FloodFill(dst2, mask, r.TopLeft, index, rect, 0, 0, flags)
@@ -1323,8 +1323,8 @@ Namespace VBClasses
 
             dst1.SetTo(0)
             brickList.Clear()
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 If CountNonZero(task.edges.dst2(r)) > 0 Then Continue For
                 dst1(r).SetTo(255)
                 brickList.Add(r)
@@ -1361,7 +1361,7 @@ Namespace VBClasses
             index = 1
             Dim rect As cv.Rect
             Dim mask = New Mat(New Size(input.Width + 2, input.Height + 2), MatType.CV_8U, 0)
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 Dim val = input.Get(Of Byte)(r.Y, r.X)
                 If val = 255 Then
                     Dim flags = FloodFillFlags.FixedRange Or (index << 8)
@@ -1374,7 +1374,7 @@ Namespace VBClasses
         Public Overrides Sub RunAlg(src As cv.Mat)
             dst1.SetTo(0)
             brickList.Clear()
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 If CountNonZero(task.edges.dst2(r)) = 0 Then
                     dst1(r).SetTo(255)
                     brickList.Add(r)
@@ -1383,7 +1383,7 @@ Namespace VBClasses
 
             dst3 = buildMap()
             brickList.Clear()
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 Dim val = dst1.Get(Of Byte)(r.Y, r.X)
                 If val > 0 Then brickList.Add(r)
             Next
@@ -1407,8 +1407,8 @@ Namespace VBClasses
 
             dst1.SetTo(0)
             brickList.Clear()
-            For i = 0 To task.gridRects.Count - 1
-                Dim r = task.gridRects(i)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim r = task.grid.rects(i)
                 If CountNonZero(task.edges.dst2(r)) > 0 Then Continue For
                 If CountNonZero(task.depthmask(r)) = 0 Then Continue For
                 dst1(r).SetTo(255)
@@ -2199,7 +2199,7 @@ Namespace VBClasses
             If src.Channels <> 1 Then src = task.gray
 
             Dim mask As New Mat(src.Size, MatType.CV_8U, 0)
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 r = ValidateRect(r)
                 Dim mm = GetMinMax(src(r))
                 If mm.range < task.fOptions.ColorDiffSlider.Value Then mask(r).SetTo(255)
@@ -2208,7 +2208,7 @@ Namespace VBClasses
             Resize(mask, dst2, src.Size, 0, 0, InterpolationFlags.Nearest)
 
             fLessList.Clear()
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 If dst2.Get(Of Byte)(r.Y, r.X) Then fLessList.Add(r)
             Next
 
@@ -2218,8 +2218,8 @@ Namespace VBClasses
                     Rectangle(dst3, r, white, task.lineWidth)
                 Next
 
-                Dim index = task.gridMap.Get(Of Integer)(task.clickPoint.Y, task.clickPoint.X)
-                Dim mm = GetMinMax(task.gray(task.gridRects(index)))
+                Dim index = task.grid.Map.Get(Of Integer)(task.clickPoint.Y, task.clickPoint.X)
+                Dim mm = GetMinMax(task.gray(task.grid.rects(index)))
                 SetTrueText("Click on any grid rect to see its grayscale range." + vbCrLf +
                             "Min gray = " + mm.minVal.ToString(fmt0) + vbCrLf +
                             "Max Gray = " + mm.maxVal.ToString(fmt0) + vbCrLf +
@@ -2326,14 +2326,14 @@ Namespace VBClasses
             edges.Run(task.gray)
             dst2 = task.color8U.dst2.Clone
 
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 Dim mm = GetMinMax(dst2(r))
                 If mm.range <= 1 Then dst2(r).SetTo(0)
             Next
 
             Dim minSize = task.gridWH * task.gridWH
             Dim index As Integer
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 Dim val = dst2.Get(Of Byte)(r.TopLeft.Y, r.TopLeft.X)
                 If val = 0 Then
                     Dim count = FloodFill(dst2, r.TopLeft, 255 - index)
@@ -2406,9 +2406,9 @@ Namespace VBClasses
             ReDim bpArray(histogram.Rows * histogram.Cols - 1)
             backP.GetArray(Of Single)(bpArray)
 
-            Dim gridList(task.gridRects.Count - 1) As Single
+            Dim gridList(task.grid.rects.Count - 1) As Single
             Dim bpIndex As Integer
-            For i = 0 To task.gridRects.Count - 1
+            For i = 0 To task.grid.rects.Count - 1
                 If edgeCounts(i) = 0 Then
                     gridList(i) = bpArray(bpIndex)
                     bpIndex += 1
@@ -2418,13 +2418,13 @@ Namespace VBClasses
             Return gridList
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
-            Dim rectCount = task.gridRects.Count
+            Dim rectCount = task.grid.rects.Count
             Dim inputVariableCount As Integer = 3
             Dim flat(rectCount * inputVariableCount - 1) As Single
             Dim colorDepth As New List(Of Single)
             Dim edgeCounts As New List(Of Integer)
             Dim index As Integer
-            For Each r In task.gridRects
+            For Each r In task.grid.rects
                 Dim edgeCount = CountNonZero(task.edges.dst2(r))
                 edgeCounts.Add(edgeCount)
 
@@ -2473,7 +2473,7 @@ Namespace VBClasses
                 dst0.SetTo(0)
                 For j = 0 To rectCount - 1
                     Dim nextVal = CInt(ml.predictions.Get(Of Single)(j, 0))
-                    If nextVal > 0 Then dst0(task.gridRects(j)).SetTo(nextVal)
+                    If nextVal > 0 Then dst0(task.grid.rects(j)).SetTo(nextVal)
                 Next
                 dst1 = ApplyPal(dst0, 0)
             End If
@@ -2486,7 +2486,7 @@ Namespace VBClasses
             For j = 0 To rectCount - 1
                 Dim nextVal = CInt(ml.predictions.Get(Of Single)(j, 0))
                 If nextVal > maxClass Then maxClass = nextVal
-                If nextVal > 0 Then dst3(task.gridRects(j)).SetTo(nextVal)
+                If nextVal > 0 Then dst3(task.grid.rects(j)).SetTo(nextVal)
             Next
 
             dst2 = ApplyPal(dst3, 0)
@@ -2517,7 +2517,7 @@ Namespace VBClasses
             Dim singleBrick = task.gridWH * task.gridWH
             Dim nextID As Integer = 1
             For Each index In task.fLess.notFLessBricks
-                Dim r = task.gridRects(index)
+                Dim r = task.grid.rects(index)
                 Dim mm = GetMinMax(task.fLess.IDMap(r))
                 If mm.maxVal <> 255 Then Continue For ' already filled this gridrect.
                 Dim floodpoint As cv.Point = Nothing
