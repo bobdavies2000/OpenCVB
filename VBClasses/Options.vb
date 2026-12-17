@@ -8020,4 +8020,22 @@ Namespace VBClasses
             depthBreakCm = breakSlider.Value
         End Sub
     End Class
+
+
+
+
+
+
+    Public Class Options_Sigma : Inherits OptionParent
+        Public sigmaLimit As Single = 2.0F
+        Public Sub New()
+            If sliders.Setup(traceName) Then
+                sliders.setupTrackBar("Sigma Limit X10", 1, 100, CInt(sigmaLimit * 10))
+            End If
+        End Sub
+        Public Sub Run()
+            Static sigmaSlider = OptionParent.FindSlider("Sigma Limit X10")
+            sigmaLimit = sigmaSlider.Value / 10.0F
+        End Sub
+    End Class
 End Namespace
