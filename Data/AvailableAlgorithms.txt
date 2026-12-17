@@ -95,6 +95,7 @@ Delaunay_ReferenceMap
 Depth_Basics
 Depth_GuidedFilter
 Depth_Outline
+Depth_SigmaLimited
 Depth_WorldXYZ
 DepthColorizer_Basics
 DepthColorizer_Mean

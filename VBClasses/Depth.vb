@@ -1721,4 +1721,57 @@ Namespace VBClasses
             labels(2) = tiers.labels(3) + ".  " + CStr(contours.rcList.Count) + " cells found."
         End Sub
     End Class
+
+
+
+
+
+
+    Public Class Depth_SigmaLimited : Inherits TaskParent
+        Dim options As New Options_SigmaLimited
+        Public Sub New()
+            desc = "Remove depth pixels outside sigmaLimit of each grid-rect mean."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            options.Run()
+
+            Dim depth = task.pcSplit(2).Clone
+            Dim removeMask As New cv.Mat(depth.Size, cv.MatType.CV_8U, cv.Scalar.All(0))
+            Dim mean As Scalar, stdev As Scalar
+            Dim keepMask As New cv.Mat
+            Dim outliers As New cv.Mat
+
+            For Each r In task.gridRects
+                Dim tmp = depth(r)
+                Dim mask = task.depthmask(r)
+                If CountNonZero(mask) = 0 Then Continue For
+
+                MeanStdDev(tmp, mean, stdev, mask)
+                If mean(0) = 0 OrElse stdev(0) = 0 Then Continue For
+
+                Dim low = mean(0) - options.sigmaLimit * stdev(0)
+                Dim high = mean(0) + options.sigmaLimit * stdev(0)
+                InRange(tmp, New cv.Scalar(low), New cv.Scalar(high), keepMask)
+                BitwiseAnd(keepMask, mask, keepMask)
+                BitwiseNot(keepMask, outliers)
+                BitwiseAnd(outliers, mask, outliers)
+                outliers.CopyTo(removeMask(r))
+                tmp.SetTo(0, outliers)
+            Next
+
+            dst1 = depth
+            dst2 = task.depthRGB.Clone
+            dst2.SetTo(0, removeMask)
+            dst2.SetTo(white, task.gridMask)
+
+            dst3 = task.depthRGB.Clone
+            dst3.SetTo(white, removeMask)
+            dst3.SetTo(white, task.gridMask)
+
+            Dim removed = CountNonZero(removeMask)
+            labels(2) = "Depth with outliers removed (sigmaLimit=" + CStr(options.sigmaLimit) + ")"
+            labels(3) = CStr(removed) + " depth pixels outside " + CStr(options.sigmaLimit) +
+                        " sigma of the grid-rect mean"
+        End Sub
+    End Class
 End Namespace
