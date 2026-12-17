@@ -104,7 +104,7 @@ Namespace VBClasses
 
             diff.lastFrame = dst2
             diff.Run(dst1)
-            Threshold(diff.dst3, dst3, task.colorDiffThreshold, 255, ThresholdTypes.Binary)
+            Threshold(diff.dst2, dst3, task.colorDiffThreshold, 255, ThresholdTypes.Binary)
 
             Dim count = CountNonZero(dst3)
             strOut = "Pixels different from camera image: " + CStr(count) + " (" +
