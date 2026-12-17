@@ -3,6 +3,9 @@ Imports System.Threading
 Namespace VBClasses
     Public Class Grid_Basics : Inherits TaskParent
         Public nabeRectSide As Integer
+        Public map As New cv.Mat
+        Public nabeMap As New cv.Mat
+        Public mask As New cv.Mat
         Public Sub New()
             task.gridMap = New Mat(dst2.Size, MatType.CV_32S, 0)
             task.gridNabeMap = New Mat(dst2.Size, MatType.CV_32S, 0)

@@ -1741,7 +1741,7 @@ Namespace VBClasses
         Dim mapZ As New List(Of cv.Mat)
         Dim X As New cv.Mat(dst2.Size, cv.MatType.CV_32F, 0)
         Dim Y As New cv.Mat(dst2.Size, cv.MatType.CV_32F, 0)
-        Dim Z As New cv.Mat(dst2.Size, cv.MatType.CV_32F, 0)
+        Public Z As New cv.Mat(dst2.Size, cv.MatType.CV_32F, 0)
         Dim colorizer As New DepthColorizer_VB
         Dim pointcloud As New cv.Mat
         Public Sub New()
@@ -1904,7 +1904,8 @@ Namespace VBClasses
         Dim depthStable As New Depth_MaskStable
         Public Sub New()
             dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
-            task.gOptions.DebugSlider.Value = 90
+            task.gOptions.DebugSlider.Value = 83
+            labels(3) = "Use the global options 'Debug' trackbar to change the grid layout."
             desc = "Run RandomForest for each gridrect training on min/max depth values."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -1919,7 +1920,7 @@ Namespace VBClasses
 
             dst2 = depthStable.dst2
             For Each r In grid.rects
-                Dim mm = GetMinMax(task.pcSplit(2)(r), dst3)
+                Dim mm = GetMinMax(depthStable.Z(r), task.depthmask)
                 If mm.maxVal > 0 Then
                     Line(dst2(r), mm.minLoc, mm.maxLoc, grayColor, task.lineWidth)
                     Circle(dst2(r), mm.maxLoc, task.DotSize * 3, task.highlight, -1)
@@ -1928,6 +1929,89 @@ Namespace VBClasses
             Next
 
             dst2.SetTo(white, grid.mask)
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class Depth_CoefficientOfVariation : Inherits TaskParent
+        Dim grid As New Grid_Private
+        Public Sub New()
+            labels(3) = "Use the global options 'Debug' trackbar to change the grid layout."
+            task.gOptions.DebugSlider.Value = 30
+            labels(2) = "GridRects with cv > X% are "
+            desc = "Find the coefficient of variation in depth values."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            grid.Run(task.gray)
+            dst2 = task.depthRGB.Clone
+            dst2.SetTo(white, grid.mask)
+
+            Dim mean As Scalar, stdev As Scalar
+            Dim cvList As New List(Of (Single, cv.Rect))
+            Dim sigma As Double = 1.0
+            Dim rangeMask As New cv.Mat
+            For Each r In grid.rects
+                Dim tmp = task.pcSplit(2)(r)
+                cv.Cv2.MeanStdDev(tmp, mean, stdev, task.depthmask(r))
+                If mean(0) = 0 Then Continue For
+                Dim low = mean(0) - sigma * stdev(0)
+                Dim high = mean(0) + sigma * stdev(0)
+                Dim mm1 = GetMinMax(tmp, task.depthmask(r))
+                InRange(tmp, New cv.Scalar(low), New cv.Scalar(high), rangeMask)
+                Dim mm = GetMinMax(tmp, rangeMask)
+
+                cv.Cv2.MeanStdDev(tmp, mean, stdev, task.depthmask(r))
+                If mean(0) = 0 Then Continue For
+                Dim cvar = stdev(0) / mean(0)
+
+                If cvar > 0.05 Then
+                    cvList.Add((cvar, r))
+                    SetTrueText(cvar.ToString(fmt2) + vbCrLf + mm.minVal.ToString(fmt2) + vbCrLf +
+                                mm.maxVal.ToString(fmt2), r.TopLeft, 2)
+                End If
+            Next
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class Depth_SigmaLimited : Inherits TaskParent
+        Public Sub New()
+            desc = "Use mean and sigma to remove outliers in depth."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            'dst2 = task.depthRGB
+            'dst2.SetTo(white, task.grid.gridmask)
+
+            'Dim mean As Scalar, stdev As Scalar
+            'Dim cvList As New List(Of (Single, cv.Rect))
+            'Dim sigma As Double = 1.0
+            'Dim rangeMask As New cv.Mat
+            'For Each r In grid.rects
+            '    Dim tmp = task.pcSplit(2)(r)
+            '    cv.Cv2.MeanStdDev(tmp, mean, stdev, task.depthmask(r))
+            '    If mean(0) = 0 Then Continue For
+            '    Dim low = mean(0) - sigma * stdev(0)
+            '    Dim high = mean(0) + sigma * stdev(0)
+            '    Dim mm1 = GetMinMax(tmp, task.depthmask(r))
+            '    InRange(tmp, New cv.Scalar(low), New cv.Scalar(high), rangeMask)
+            '    Dim mm = GetMinMax(tmp, rangeMask)
+
+            '    cv.Cv2.MeanStdDev(tmp, mean, stdev, task.depthmask(r))
+            '    If mean(0) = 0 Then Continue For
+            '    Dim cvar = stdev(0) / mean(0)
+
+            '    If cvar > 0.05 Then
+            '        cvList.Add((cvar, r))
+            '        SetTrueText(cvar.ToString(fmt2) + vbCrLf + mm.minVal.ToString(fmt2) + vbCrLf +
+            '                    mm.maxVal.ToString(fmt2), r.TopLeft, 2)
+            '    End If
+            'Next
         End Sub
     End Class
 

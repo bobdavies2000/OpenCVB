@@ -102,12 +102,14 @@ Delaunay_Generations
 Delaunay_LineSelect
 Delaunay_ReferenceMap
 Depth_Basics
+Depth_CoefficientOfVariation
 Depth_Edges
 Depth_ErrorEstimate
 Depth_GuidedFilter
 Depth_MaskStable
 Depth_MaskUnstable
 Depth_Outline
+Depth_SigmaLimited
 Depth_StabilizerBrick
 Depth_WorldXYZ
 DepthColorizer_Basics
