@@ -555,6 +555,7 @@ Pixel_Vector3D
 Pixel_Vectors
 Pixel_Viewer
 Pixel_Zoom
+Plane_Basics
 PlotBar_Basics
 PlotBar_Depth
 PlotBar_HistCoreRange

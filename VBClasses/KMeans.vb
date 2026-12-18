@@ -480,62 +480,6 @@ Namespace VBClasses
     End Class
 
 
-    Public Class KMeans_DepthBrick : Inherits TaskParent
-        Dim sigma As New Depth_Sigma
-        Public Sub New()
-            labels = {"", "", "Each brick split into a low white half and a high red half", "Depth_Sigma depth"}
-            desc = "Use Depth_Sigma dst3 and split each brick with kMeans k=2. The low half is white and the high half is red."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            sigma.Run(src)
-            dst3 = sigma.dst3
-            dst2 = New cv.Mat(dst3.Size(), cv.MatType.CV_8UC3, cv.Scalar.All(0))
-
-            For Each r In task.grid.rects
-                Dim brick = dst3(r)
-                Dim samples As New List(Of Single)
-                Dim points As New List(Of cv.Point)
-                For y = 0 To r.Height - 1
-                    For x = 0 To r.Width - 1
-                        Dim depth = brick.Get(Of Single)(y, x)
-                        If depth > 0 Then
-                            samples.Add(depth)
-                            points.Add(New cv.Point(x, y))
-                        End If
-                    Next
-                Next
-                If samples.Count = 0 Then Continue For
-
-                Dim brickView = dst2(r)
-                If samples.Count = 1 Then
-                    brickView.Set(Of cv.Vec3b)(points(0).Y, points(0).X, New cv.Vec3b(255, 255, 255))
-                    Continue For
-                End If
-
-                Dim column As New cv.Mat(samples.Count, 1, cv.MatType.CV_32F)
-                For i = 0 To samples.Count - 1
-                    column.Set(Of Single)(i, 0, samples(i))
-                Next
-
-                Dim kmLabels As New cv.Mat
-                Dim centers As New cv.Mat
-                Kmeans(column, 2, kmLabels, task.term, 3, cv.KMeansFlags.PpCenters, centers)
-
-                Dim lowLabel = 0
-                If centers.Get(Of Single)(1, 0) < centers.Get(Of Single)(0, 0) Then lowLabel = 1
-                For i = 0 To points.Count - 1
-                    Dim color = If(kmLabels.Get(Of Integer)(i, 0) = lowLabel,
-                                   New cv.Vec3b(255, 255, 255),
-                                   New cv.Vec3b(0, 0, 255))
-                    brickView.Set(Of cv.Vec3b)(points(i).Y, points(i).X, color)
-                Next
-            Next
-        End Sub
-    End Class
-
-
-
-
 
 
 
@@ -564,6 +508,63 @@ Namespace VBClasses
 
             dst2 = ApplyPal(dst1)
             labels(2) = simK.labels(2) + " with " + CStr(binSlider.value) + " histogram bins"
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class KMeans_DepthBrick : Inherits TaskParent
+        Dim sigma As New Depth_Sigma
+        Public Sub New()
+            OptionParent.FindSlider("Sigma Limit X100").Value = 300
+            dst3 = New cv.Mat(dst3.Size, cv.MatType.CV_8U, 0)
+            labels(3) = "Each brick split into a low white half and a high black half"
+            desc = "Use Depth_Sigma dst3 and split each brick with kMeans k=2. The low half is white and the high half is red."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            sigma.Run(src)
+            dst3 = New cv.Mat(dst3.Size(), cv.MatType.CV_8UC1, 0)
+
+            For Each r In task.grid.rects
+                Dim brick = sigma.dst3(r)
+                Dim samples As New List(Of Single)
+                Dim points As New List(Of cv.Point)
+                For y = 0 To r.Height - 1
+                    For x = 0 To r.Width - 1
+                        Dim depth = brick.Get(Of Single)(y, x)
+                        If depth > 0 Then
+                            samples.Add(depth)
+                            points.Add(New cv.Point(x, y))
+                        End If
+                    Next
+                Next
+                If samples.Count = 0 Then Continue For
+
+                Dim brickView = dst3(r)
+                If samples.Count = 1 Then
+                    brickView.Set(Of cv.Vec3b)(points(0).Y, points(0).X, New cv.Vec3b(255, 255, 255))
+                    Continue For
+                End If
+
+                Dim column As New cv.Mat(samples.Count, 1, cv.MatType.CV_32F)
+                For i = 0 To samples.Count - 1
+                    column.Set(Of Single)(i, 0, samples(i))
+                Next
+
+                Dim kmLabels As New cv.Mat
+                Dim centers As New cv.Mat
+                Kmeans(column, 2, kmLabels, task.term, 3, cv.KMeansFlags.PpCenters, centers)
+
+                Dim lowLabel = 0
+                If centers.Get(Of Single)(1, 0) < centers.Get(Of Single)(0, 0) Then lowLabel = 1
+                For i = 0 To points.Count - 1
+                    Dim color = If(kmLabels.Get(Of Integer)(i, 0) = lowLabel,
+                                   New cv.Vec3b(255, 255, 255), New cv.Vec3b(0, 0, 0))
+                    brickView.Set(Of cv.Vec3b)(points(i).Y, points(i).X, color)
+                Next
+            Next
         End Sub
     End Class
 End Namespace
