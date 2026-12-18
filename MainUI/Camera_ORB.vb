@@ -134,6 +134,22 @@ Namespace MainApp
             dst.fy = intrinsic.fy / scaleY
         End Sub
 
+        Private Function ComputeDisparity(rawDepth As cv.Mat) As cv.Mat
+            ' Depth is registered to color, so use the color focal length.
+            ' Pixel disparity at the working resolution: baseline * fx / Z.
+            Dim depth As New cv.Mat
+            rawDepth.ConvertTo(depth, cv.MatType.CV_32F, 0.001)
+            Dim scale = calibData.baseline * calibData.rgbIntrinsics.fx
+            Dim disp = New cv.Mat(rawDepth.Size(), cv.MatType.CV_32FC1, New cv.Scalar(scale))
+            cv.Cv2.Divide(disp, depth, disp)
+            Dim invalid As New cv.Mat
+            cv.Cv2.Compare(rawDepth, New cv.Scalar(0), invalid, cv.CmpTypes.EQ)
+            disp.SetTo(0, invalid)
+            invalid.Dispose()
+            depth.Dispose()
+            Return disp
+        End Function
+
         ''' <summary>Copy a camera frame into the owned workRes image. The SDK buffer is only valid for this call.</summary>
         Private Sub CopyToWorkRes(frame As VideoFrame, matType As cv.MatType, dst As cv.Mat)
             If frame Is Nothing OrElse dst Is Nothing Then Return
@@ -188,6 +204,7 @@ Namespace MainApp
                         depth16u.ConvertTo(depth16u, depth16u.Type(), scale)
                     End If
                     pointCloud = ComputePointCloud(depth16u, calibData.rgbIntrinsics)
+                    disparity = ComputeDisparity(depth16u)
                 End If
 
                 IMU_AngularVelocity = angularVelocity
