@@ -140,6 +140,7 @@ Dilate_Color
 Dilate_MaskColor
 Dilate_MaskDepth
 Disparity_Basics
+Disparity_LeftToRight
 Distance_Basics
 Distance_Depth
 Distance_FLess
