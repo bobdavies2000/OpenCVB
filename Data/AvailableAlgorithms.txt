@@ -110,7 +110,6 @@ Depth_MaskStable
 Depth_MaskUnstable
 Depth_Outline
 Depth_Sigma
-Depth_SigmaLimited
 Depth_StabilizerBrick
 Depth_WorldXYZ
 DepthColorizer_Basics
@@ -504,7 +503,9 @@ Motion_CloudPixel
 Motion_Correlation
 Motion_CorrelationToLast
 Motion_Left
+Motion_LeftRight
 Motion_Right
+Motion_RightLeft
 Motion_Throttle
 Motion_Validate
 Motion_ValidateColor

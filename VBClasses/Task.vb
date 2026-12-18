@@ -138,7 +138,7 @@ Namespace VBClasses
             If task.gOptions.ShowGrid.Checked Then task.dstList(2).SetTo(Scalar.White, task.grid.mask)
             If task.gOptions.showMotionMask.Checked Then
                 ' motion cloud contains all the RGB motion as well.
-                For Each mIndex In task.motion.motionSort
+                For Each mIndex In task.motion.motionList
                     Rectangle(task.dstList(0), task.grid.rects(mIndex), Scalar.White, task.lineWidth)
                 Next
             End If

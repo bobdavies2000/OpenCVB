@@ -488,8 +488,8 @@ Namespace VBClasses
 
             Dim stable As New cv.Mat(currentDepth.Size, MatType.CV_32F, cv.Scalar.All(0))
             currentDepth.CopyTo(stable, showMask)
-            If task.motion IsNot Nothing AndAlso task.motion.motionMask IsNot Nothing Then
-                currentDepth.CopyTo(stable, task.motion.motionMask)
+            If task.motion IsNot Nothing AndAlso task.motion.mask IsNot Nothing Then
+                currentDepth.CopyTo(stable, task.motion.mask)
             End If
 
             Dim dropout As New cv.Mat(currentDepth.Size, MatType.CV_8U, cv.Scalar.All(0))

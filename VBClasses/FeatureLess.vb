@@ -16,7 +16,7 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             edges.Run(task.gray)
-            edges.dst2.CopyTo(dst0, task.motion.motionMask)
+            edges.dst2.CopyTo(dst0, task.motion.mask)
 
             Dim lastList = New List(Of rcData)(rcList)
             Dim lastIndex = indexMap.Clone
@@ -509,13 +509,13 @@ Namespace VBClasses
             Dim newList As New List(Of rcData)
             ' remove any grid rects that had motion.
             For Each rc In rcList
-                Dim val = task.motion.motionMask.Get(Of Byte)(rc.rect.Y, rc.rect.X)
+                Dim val = task.motion.mask.Get(Of Byte)(rc.rect.Y, rc.rect.X)
                 If val <> 0 Then dst2(rc.rect).SetTo(0) Else newList.Add(rc)
                 ptList.Add(rc.rect.TopLeft)
             Next
 
             For Each rc In fLess.rcList
-                Dim val = task.motion.motionMask.Get(Of Byte)(rc.rect.Y, rc.rect.X)
+                Dim val = task.motion.mask.Get(Of Byte)(rc.rect.Y, rc.rect.X)
                 If val = 0 Then
                     If ptList.Contains(rc.rect.TopLeft) = False Then
                         newList.Add(rc)
@@ -788,7 +788,7 @@ Namespace VBClasses
                 Dim val = diff.dst2.Get(Of Byte)(r.Y, r.X)
                 If val > 0 Then
                     Dim gridIndex = task.grid.Map.Get(Of Integer)(r.Y, r.X)
-                    If task.motion.motionMask.Get(Of Byte)(r.Y, r.X) = 0 Then
+                    If task.motion.mask.Get(Of Byte)(r.Y, r.X) = 0 Then
                         dst2(task.grid.rects(gridIndex)).SetTo(0)
                     End If
                 End If

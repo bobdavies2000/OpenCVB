@@ -129,9 +129,8 @@ Namespace VBClasses
             ColorDiffLabel.Text = CStr(task.colorDiffThreshold)
         End Sub
         Private Sub MotionPixelSlider_ValueChanged(sender As Object, e As EventArgs) Handles MotionPixelSlider.ValueChanged
-            task.motionThreshold = MotionPixelSlider.Value
             task.optionsChanged = True
-            MotionPixelLabel1.Text = CStr(task.motionThreshold)
+            MotionPixelLabel1.Text = CStr(task.fOptions.MotionPixelSlider.Value)
         End Sub
 
 

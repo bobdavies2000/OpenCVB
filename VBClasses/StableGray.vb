@@ -15,7 +15,7 @@ Namespace VBClasses
             ' if heartbeatx() then  lastGray = src.Clone
 
             Min(src, lastGray, dst2)
-            src.CopyTo(dst2, task.motion.motionMask)
+            src.CopyTo(dst2, task.motion.mask)
 
             Absdiff(lastGray, dst2, dst3)
             Threshold(dst3, dst3, 0, 255, ThresholdTypes.Binary)
@@ -41,7 +41,7 @@ Namespace VBClasses
 
             ' the following statement can be min as well as max.
             Min(dst3, lastGray, dst2)
-            dst3.CopyTo(dst2, task.motion.motionMask)
+            dst3.CopyTo(dst2, task.motion.mask)
 
             lastGray = dst2.Clone
 
@@ -66,7 +66,7 @@ Namespace VBClasses
             'if heartbeatx() then  lastGray = src.Clone
 
             Max(src, lastGray, dst2)
-            src.CopyTo(dst2, task.motion.motionMask)
+            src.CopyTo(dst2, task.motion.mask)
 
             Absdiff(lastGray, dst2, dst3)
             Threshold(dst3, dst3, 0, 255, ThresholdTypes.Binary)

@@ -66,12 +66,12 @@ Namespace VBClasses
             lastFeatures = New List(Of cv.Point)(ptlist)
             Dim ptNext As New List(Of cv.Point)
             For Each pt In ptlist
-                Dim val = task.motion.motionMask.Get(Of Byte)(pt.Y, pt.X)
+                Dim val = task.motion.mask.Get(Of Byte)(pt.Y, pt.X)
                 If val = 0 Then ptNext.Add(pt)
             Next
 
             For Each pt In ptLatest
-                Dim val = task.motion.motionMask.Get(Of Byte)(pt.Y, pt.X)
+                Dim val = task.motion.mask.Get(Of Byte)(pt.Y, pt.X)
                 If val <> 0 Then ptNext.Add(pt)
             Next
 
@@ -216,7 +216,7 @@ Namespace VBClasses
                 Next
             Else
                 For Each pt In ptLatest
-                    Dim val = task.motion.motionMask.Get(Of Byte)(pt.Y, pt.X)
+                    Dim val = task.motion.mask.Get(Of Byte)(pt.Y, pt.X)
                     If val = 255 Then ptNew.Add(pt)
                 Next
             End If
@@ -642,12 +642,12 @@ Namespace VBClasses
 
             Dim newList As New List(Of Point2f)
             For Each pt In stablePoints
-                Dim val = task.motion.motionMask.Get(Of Byte)(pt.Y, pt.X)
+                Dim val = task.motion.mask.Get(Of Byte)(pt.Y, pt.X)
                 If val = 0 Then newList.Add(pt)
             Next
 
             For Each pt In currPoints
-                Dim val = task.motion.motionMask.Get(Of Byte)(pt.Y, pt.X)
+                Dim val = task.motion.mask.Get(Of Byte)(pt.Y, pt.X)
                 If val <> 0 Then newList.Add(pt)
             Next
 
@@ -889,7 +889,7 @@ Namespace VBClasses
             Dim matched As New List(Of cv.Point)
             motionPoints.Clear()
             For Each pt In features
-                Dim val = task.motion.motionMask.Get(Of Byte)(pt.Y, pt.X)
+                Dim val = task.motion.mask.Get(Of Byte)(pt.Y, pt.X)
                 If val = 0 Then
                     Dim index As Integer = task.grid.Map.Get(Of Integer)(pt.Y, pt.X)
                     Dim r = task.grid.rects(index)

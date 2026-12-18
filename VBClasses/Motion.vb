@@ -1,9 +1,12 @@
-﻿Imports OpenCvSharp.Cv2 : Imports OpenCvSharp : Imports cv = OpenCvSharp
+﻿Imports OpenCvSharp
+Imports OpenCvSharp.Cv2
+Imports OpenCvSharp.XFeatures2D
+Imports cv = OpenCvSharp
 Namespace VBClasses
     Public Class Motion_Basics : Inherits TaskParent
-        Public motionSort As New List(Of Integer) ' sorted in order of grid rect index (without actually sorting.)
+        Public motionList As New List(Of Integer)
         Public diff As New Diff_Basics
-        Public motionMask As New Mat(dst2.Size, MatType.CV_8U, 255)
+        Public mask As New Mat(dst2.Size, MatType.CV_8U, 255)
         Public motionRightMask As New Mat(dst2.Size, MatType.CV_8U, 255) ' motion in the right image.
         Public Sub New()
             ' If standalone Then task.gOptions.showMyDst1.Checked = True
@@ -19,40 +22,40 @@ Namespace VBClasses
             If src.Channels <> 1 Then src = task.gray.Clone
             If task.optionsChanged Or heartbeatLTX() Then
                 dst2 = src.Clone
-                motionSort.Clear()
-                motionMask.SetTo(255)
+                motionList.Clear()
+                mask.SetTo(255)
                 Exit Sub
             End If
 
             diff.lastFrame = dst2
             diff.Run(src)
 
-            motionSort.Clear()
+            motionList.Clear()
             For i = 0 To task.grid.rects.Count - 1
                 Dim diffCount = CountNonZero(diff.dst2(task.grid.rects(i)))
-                If diffCount >= task.motionThreshold Then motionSort.Add(i)
+                If diffCount >= task.fOptions.MotionPixelSlider.Value Then motionList.Add(i)
             Next
 
-            motionMask.SetTo(0)
+            mask.SetTo(0)
             ' The following loop adds the neighbors - it is a just a way to reduce artifacts.
             Dim nabeList As New HashSet(Of Integer)
-            For Each index In motionSort
+            For Each index In motionList
                 For Each nabeIndex In task.grid.nabes(index)
                     If nabeList.Contains(nabeIndex) = False Then
                         nabeList.Add(nabeIndex)
                         Dim rect = task.grid.rects(nabeIndex)
                         src(rect).CopyTo(dst2(rect))
-                        motionMask(rect).SetTo(255)
+                        mask(rect).SetTo(255)
                     End If
                 Next
             Next
 
-            If motionSort.Count / task.grid.rects.Count > 0.5 Then
-                motionMask.SetTo(255)
+            If motionList.Count / task.grid.rects.Count > 0.5 Then
+                mask.SetTo(255)
                 src.CopyTo(dst2)
                 labels(2) = "Image below is accumulated using motion mask.  Grid rects with motion: all of them."
             Else
-                dst3 = motionMask
+                dst3 = mask
                 labels(2) = "Image below is accumulated using motion mask.  " +
                             "Grid rects with motion: " + CStr(nabeList.Count)
             End If
@@ -64,7 +67,7 @@ Namespace VBClasses
 
             'motionRight.SetTo(0)
             'nabeList.Clear()
-            'For Each index In motionSort
+            'For Each index In motionList
             '    For Each nabeIndex In task.grid.nabes(index)
             '        If nabeList.Contains(nabeIndex) = False Then
             '            Dim rect = task.grid.rects(nabeIndex)
@@ -109,8 +112,8 @@ Namespace VBClasses
             Dim count = CountNonZero(dst3)
             strOut = "Pixels different from camera image: " + CStr(count) + " (" +
                   (count / src.Total).ToString("0%") + ")" + vbCrLf +
-                 "Grid rects with more than " + CStr(task.motionThreshold) +
-                 " pixels different: " + CStr(task.motion.motionSort.Count)
+                 "Grid rects with more than " + CStr(task.fOptions.MotionPixelSlider.Value) +
+                 " pixels different: " + CStr(task.motion.motionList.Count)
             SetTrueText(strOut, 3)
         End Sub
     End Class
@@ -136,11 +139,11 @@ Namespace VBClasses
             diff.Run(src)
 
             Dim gridList As New SortedList(Of Integer, Integer)
-            task.motionThreshold = task.fOptions.MotionPixelSlider.Value
+            task.fOptions.MotionPixelSlider.Value = task.fOptions.MotionPixelSlider.Value
             For i = 0 To task.grid.rects.Count - 1
                 Dim r = task.grid.rects(i)
                 Dim diffCount = CountNonZero(diff.dst2(r))
-                If diffCount >= task.motionThreshold Then
+                If diffCount >= task.fOptions.MotionPixelSlider.Value Then
                     For Each index In task.grid.nabes(i)
                         If gridList.ContainsKey(index) = False Then gridList.Add(index, index)
                     Next
@@ -174,7 +177,7 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             dst2 = task.color
-            If task.firstPass Then dst3 = task.color.Clone Else task.color.CopyTo(dst3, task.motion.motionMask)
+            If task.firstPass Then dst3 = task.color.Clone Else task.color.CopyTo(dst3, task.motion.mask)
         End Sub
     End Class
 
@@ -201,51 +204,18 @@ Namespace VBClasses
 
             diff.lastFrame = dst2
             diff.Run(dst1)
-            Threshold(diff.dst3, dst3, task.motionThreshold, 255, ThresholdTypes.Binary)
+            Threshold(diff.dst3, dst3, task.fOptions.MotionPixelSlider.Value, 255, ThresholdTypes.Binary)
 
             SetTrueText("Pixels different from camera image: " + CStr(CountNonZero(diff.dst2)) + vbCrLf +
-                        "Grid rects with more than " + CStr(task.motionThreshold) +
-                        " pixels different: " + CStr(motionRight.motion.motionSort.Count), 3)
+                        "Grid rects with more than " + CStr(task.fOptions.MotionPixelSlider.Value) +
+                        " pixels different: " + CStr(motionRight.motion.motionList.Count), 3)
 
-            For Each index In motionRight.motion.motionSort
+            For Each index In motionRight.motion.motionList
                 Rectangle(dst1, task.grid.rects(index), Scalar.All(255), task.lineWidth)
             Next
         End Sub
     End Class
 
-
-
-
-    Public Class Motion_Right : Inherits TaskParent
-        Public motion As New Motion_Basics
-        Public Sub New()
-            desc = "Build the MotionMask for the right camera."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            motion.Run(task.rightView)
-            dst2 = motion.dst2
-            dst3 = motion.motionMask.Clone
-            labels(2) = motion.labels(2)
-            labels(3) = "The motion mask for the right image"
-        End Sub
-    End Class
-
-
-
-
-    Public Class Motion_Left : Inherits TaskParent
-        Public motion As New Motion_Basics
-        Public Sub New()
-            desc = "Build the MotionMask for the left camera."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            motion.Run(task.leftView)
-            dst2 = motion.dst2
-            dst3 = motion.motionMask.Clone
-            labels(2) = motion.labels(2)
-            labels(3) = "The motion mask for the left image "
-        End Sub
-    End Class
 
 
 
@@ -275,7 +245,7 @@ Namespace VBClasses
             Dim correlationMat As New Mat
             dst3 = src.Clone
             cList.Clear()
-            For Each index In task.motion.motionSort
+            For Each index In task.motion.motionList
                 Dim r = task.grid.rects(index)
                 MatchTemplate(dst2(r), lastFrame(r), correlationMat, TemplateMatchModes.CCoeffNormed)
 
@@ -371,7 +341,7 @@ Namespace VBClasses
             If task.optionsChanged Then strList.Clear()
 
             ' only check no more than once a heartbeat..
-            if heartbeatx() then 
+            If heartbeatX() Then
 
                 Dim nextMsg As String
                 motionPlot.Run(task.gray.Clone)
@@ -383,9 +353,9 @@ Namespace VBClasses
                 dst3 = motionPlot.dst1
 
                 ' Only update the slider when there is a lot of motion - more than X% ...
-                If task.motion.motionSort.Count / task.grid.rects.Count > 0.1 Then
+                If task.motion.motionList.Count / task.grid.rects.Count > 0.1 Then
                     Dim currThreshold = task.fOptions.ColorDiffSlider.Value
-                    Dim identicalRatio = identicals / task.motion.motionSort.Count
+                    Dim identicalRatio = identicals / task.motion.motionList.Count
                     Dim increasing As Boolean
                     Dim decreasing As Boolean
                     If identicalRatio < 0.05 And currThreshold > 1 Then
@@ -396,7 +366,7 @@ Namespace VBClasses
                         increasing = True
                     End If
 
-                    nextMsg = CStr(task.motion.motionSort.Count) + vbTab + vbTab + (1 - identicalRatio).ToString("0%") +
+                    nextMsg = CStr(task.motion.motionList.Count) + vbTab + vbTab + (1 - identicalRatio).ToString("0%") +
                                                     vbTab + vbTab + identicalRatio.ToString("0%")
                     If increasing Then
                         nextMsg += vbTab + vbTab + "Increasing to " + CStr(currThreshold + 1)
@@ -446,7 +416,7 @@ Namespace VBClasses
             motionSort.Clear()
             dst2.SetTo(0)
             Dim index As Integer
-            Dim motionRGB As New List(Of Integer)(task.motion.motionSort)
+            Dim motionRGB As New List(Of Integer)(task.motion.motionList)
             If motionRGB.Count = 0 Then motionRGB.Add(-1)
             For i = 0 To task.grid.rects.Count - 1
                 Dim r = task.grid.rects(i)
@@ -468,7 +438,7 @@ Namespace VBClasses
                 End If
             Next
 
-            For Each index In task.motion.motionSort
+            For Each index In task.motion.motionList
                 If motionSort.Contains(index) = False Then
                     motionSort.Add(index)
                 End If
@@ -519,4 +489,128 @@ Namespace VBClasses
             lastDepth = task.pcSplit(2).Clone
         End Sub
     End Class
+
+
+
+
+    Public Class Motion_Right : Inherits TaskParent
+        Public motion As New Motion_Basics
+        Public Sub New()
+            desc = "Build the MotionMask for the right camera."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            motion.Run(task.rightView)
+            dst2 = motion.dst2
+            dst3 = motion.mask.Clone
+            labels(2) = motion.labels(2)
+            labels(3) = "The motion mask for the right image"
+        End Sub
+    End Class
+
+
+
+
+    Public Class Motion_Left : Inherits TaskParent
+        Public motion As New Motion_Basics
+        Public Sub New()
+            desc = "Build the MotionMask for the left camera."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            motion.Run(task.leftView)
+            dst2 = motion.dst2
+            dst3 = motion.mask.Clone
+            labels(2) = motion.labels(2)
+            labels(3) = "The motion mask for the left image "
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class Motion_LeftRight : Inherits TaskParent
+        Dim motionR As New Motion_Basics
+        Public Sub New()
+            desc = "Capture the motion in the left image and confirm it in the right image."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If heartbeatX() Then Exit Sub
+            dst2 = task.leftView.Clone
+            dst2.SetTo(white, task.motion.mask)
+            dst3 = task.rightView.Clone
+
+            For Each index In task.motion.motionList
+                Dim r = task.grid.rects(index)
+                Dim depth As Single = Mean(task.pcSplit(2)(r), task.depthmask(r))(0)
+                If depth = 0 Then Continue For
+
+                Dim rRect = r
+                Dim shift As Single = task.calibData.baseline * task.calibData.leftIntrinsics.fx / depth
+                rRect.X -= shift
+                If rRect.X < 0 Or rRect.X + rRect.Width >= dst2.Width Then Continue For
+
+                Rectangle(dst3, rRect, white, task.lineWidth)
+                For i = 0 To 3
+                    Dim rNext = rRect
+                    Select Case i
+                        Case 0
+                            rNext.X -= rRect.Width
+                        Case 1
+                            rNext.Y -= rRect.Height
+                        Case 2
+                            rNext.X += rRect.Width
+                        Case 3
+                            rNext.X += rRect.Height
+                    End Select
+                    Rectangle(dst3, rNext, white, task.lineWidth)
+                Next
+            Next
+        End Sub
+    End Class
+
+
+
+
+
+    Public Class Motion_RightLeft : Inherits TaskParent
+        Dim motionR As New Motion_Basics
+        Public Sub New()
+            desc = "Capture the motion in the right image and confirm it in the leftimage."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            If heartbeatX() Then Exit Sub
+            dst2 = task.leftView.Clone
+            dst2.SetTo(white, task.motion.mask)
+            dst3 = task.rightView.Clone
+
+            motionR.Run(dst3)
+            'For Each index In motionR.motionList
+            '    Dim r = task.grid.rects(index)
+            '    'Dim depth As Single = Mean(task.pcSplit(2)(r), task.depthmask(r))(0)
+            '    'If depth = 0 Then Continue For
+
+            '    Dim lRect = r
+            '    Dim shift As Single = task.calibData.baseline * task.calibData.leftIntrinsics.fx / depth
+            '    rRect.X += shift
+            '    If rRect.X < 0 Or rRect.X + rRect.Width >= dst2.Width Then Continue For
+
+            '    Rectangle(dst3, rRect, white, task.lineWidth)
+            '    For i = 0 To 3
+            '        Dim rNext = rRect
+            '        Select Case i
+            '            Case 0
+            '                rNext.X -= rRect.Width
+            '            Case 1
+            '                rNext.Y -= rRect.Height
+            '            Case 2
+            '                rNext.X += rRect.Width
+            '            Case 3
+            '                rNext.X += rRect.Height
+            '        End Select
+            '        Rectangle(dst3, rNext, white, task.lineWidth)
+            '    Next
+            'Next
+        End Sub
+    End Class
+
 End Namespace

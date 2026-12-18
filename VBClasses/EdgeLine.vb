@@ -49,7 +49,7 @@ Namespace VBClasses
     '        Next
 
     '        labels(2) = CStr(classCount) + " line segments were found with motion threshold of " +
-    '                    CStr(task.motionThreshold) + " pixels changed in a grid rect."
+    '                    CStr(task.foptions.MotionPixelSlider.Value) + " pixels changed in a grid rect."
     '    End Sub
     '    Protected Overrides Sub Finalize()
     '        EdgeLineRaw_Close(cPtr)
@@ -80,13 +80,13 @@ Namespace VBClasses
     '    Public Overrides Sub RunAlg(src As cv.Mat)
     '        Dim histogram As New Mat
     '        Dim histarray(0) As Single
-    '        If task.motion.motionSort.Count = 0 Then Exit Sub ' no change!
+    '        If task.motion.motionList.Count = 0 Then Exit Sub ' no change!
 
     '        Dim newList As New List(Of rcData)({New rcData})
     '        dst2.SetTo(0)
     '        If edges.rcList.Count Then
     '            Dim ranges1 = New Rangef() {New Rangef(0, edges.rcList.Count)}
-    '            CalcHist({dst2}, {0}, task.motion.motionMask, histogram, 1, {edges.rcList.Count}, ranges1)
+    '            CalcHist({dst2}, {0}, task.motion.mask, histogram, 1, {edges.rcList.Count}, ranges1)
     '            histogram.GetArray(Of Single)(histarray)
 
     '            For i = 1 To histarray.Length - 1
@@ -106,7 +106,7 @@ Namespace VBClasses
     '        If edges.classCount = 0 Then Exit Sub
 
     '        Dim ranges2 = New Rangef() {New Rangef(0, edges.classCount)}
-    '        CalcHist({edges.dst2}, {0}, task.motion.motionMask, histogram, 1, {edges.classCount}, ranges2)
+    '        CalcHist({edges.dst2}, {0}, task.motion.mask, histogram, 1, {edges.classCount}, ranges2)
     '        histogram.GetArray(Of Single)(histarray)
 
     '        Dim count As Integer
@@ -230,8 +230,8 @@ Namespace VBClasses
     '        input.GetArray(Of Byte)(cppData)
     '        Dim handleSrc = GCHandle.Alloc(cppData, GCHandleType.Pinned)
 
-    '        Dim maskData(task.motion.motionMask.Total - 1) As Byte
-    '        task.motion.motionMask.GetArray(Of Byte)(maskData)
+    '        Dim maskData(task.motion.mask.Total - 1) As Byte
+    '        task.motion.mask.GetArray(Of Byte)(maskData)
     '        Dim handleMask = GCHandle.Alloc(maskData, GCHandleType.Pinned)
 
     '        Dim imagePtr = EdgeLine_RunCPP(cPtr, handleSrc.AddrOfPinnedObject(), handleMask.AddrOfPinnedObject(), input.Rows, input.Cols,
@@ -460,7 +460,7 @@ Namespace VBClasses
     '        Next
 
     '        labels(2) = CStr(classCount) + " line segments were found with motion threshold of " +
-    '                        CStr(task.motionThreshold) + " pixels changed in a grid rect."
+    '                        CStr(task.foptions.MotionPixelSlider.Value) + " pixels changed in a grid rect."
     '    End Sub
     '    Protected Overrides Sub Finalize()
     '        EdgeLineRaw_Close(cPtr)

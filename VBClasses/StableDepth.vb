@@ -15,7 +15,7 @@ Namespace VBClasses
             Dim mask As New Mat
             Threshold(diffDepth, mask, 0, 255, ThresholdTypes.Binary)
             ConvertScaleAbs(mask, mask)
-            mask.SetTo(0, task.motion.motionMask)
+            mask.SetTo(0, task.motion.mask)
             Return mask
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
@@ -23,7 +23,7 @@ Namespace VBClasses
             If heartbeatx() Then
                 pointcloud = task.pointCloud.Clone
             Else
-                task.pointCloud.CopyTo(pointcloud, task.motion.motionMask)
+                task.pointCloud.CopyTo(pointcloud, task.motion.mask)
                 task.pointCloud.CopyTo(pointcloud, task.noDepthMask)
             End If
 
@@ -70,7 +70,7 @@ Namespace VBClasses
             If myHeartbeat Then
                 pointcloud = task.pointCloud.Clone
             Else
-                task.pointCloud.CopyTo(pointcloud, task.motion.motionMask)
+                task.pointCloud.CopyTo(pointcloud, task.motion.mask)
                 task.pointCloud.CopyTo(pointcloud, task.noDepthMask)
             End If
 
@@ -113,7 +113,7 @@ Namespace VBClasses
             If myHeartbeat Then
                 pointcloud = task.pointCloud.Clone
             Else
-                task.pointCloud.CopyTo(pointcloud, task.motion.motionMask)
+                task.pointCloud.CopyTo(pointcloud, task.motion.mask)
                 task.pointCloud.CopyTo(pointcloud, task.noDepthMask)
             End If
 

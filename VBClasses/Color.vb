@@ -52,7 +52,7 @@ Namespace VBClasses
                 Next
             Next
 
-            For Each index In task.motion.motionSort
+            For Each index In task.motion.motionList
                 Rectangle(dst2, task.grid.rects(index), Scalar.All(255), task.lineWidth)
                 Rectangle(dst3, task.grid.rects(index), Scalar.All(255), task.lineWidth)
             Next

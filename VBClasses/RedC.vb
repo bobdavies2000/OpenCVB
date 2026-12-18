@@ -817,7 +817,7 @@ Namespace VBClasses
             If fLess.delaunayFless.ptList.Count > 0 Then
                 With fLess.delaunayFless
                     For Each rc In inputList
-                        Dim motionFlag = task.motion.motionMask.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X) > 0
+                        Dim motionFlag = task.motion.mask.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X) > 0
                         Dim ID = IDMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                         If ID = 0 Or motionFlag Then
                             CalcHist({ .IDMap(rc.rect)}, {0}, rc.mask, histogram, 1, { .ptList.Count}, ranges)
@@ -1039,7 +1039,7 @@ Namespace VBClasses
             Dim matches As Integer
             If task.color8U.classCount > 0 Then
                 For Each rc In sortList.Values
-                    Dim motionFlag = task.motion.motionMask.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                    Dim motionFlag = task.motion.mask.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                     Dim ID = task.color8U.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                     Dim lastIndex = indexMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                     Dim rcLast = If(rcLastList.Count > 0 And lastIndex < rcLastList.Count, rcLastList(lastIndex), Nothing)

@@ -436,7 +436,7 @@ Namespace VBClasses
             desc = "If line Is Not In motion mask, Then keep it.  If line Is In motion mask, add it."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            If standalone Then motionMask = task.motion.motionMask
+            If standalone Then motionMask = task.motion.mask
 
             If src.Channels <> 1 Or src.Type <> MatType.CV_8U Then src = task.gray.Clone
             CvtColor(src, dst2, ColorConversionCodes.GRAY2BGR)

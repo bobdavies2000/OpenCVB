@@ -211,7 +211,7 @@ Namespace VBClasses
             Static motionMaskUsed As New List(Of Integer)
 
             dst3 = GravityRGB_Basics.rotateRGB(task.gray, task.verticalizeAngle)
-            dst1 = GravityRGB_Basics.rotateRGB(task.motion.motionMask, task.verticalizeAngle)
+            dst1 = GravityRGB_Basics.rotateRGB(task.motion.mask, task.verticalizeAngle)
             If task.heartBeatLT Or task.imuBasics.noCameraMotion = False Then
                 dst2 = dst3.Clone
                 motionMaskUsed.Add(0)

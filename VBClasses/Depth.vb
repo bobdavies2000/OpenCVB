@@ -9,15 +9,14 @@ Namespace VBClasses
         Public Sub New()
             desc = "Colorize the depth data into task.depthRGB"
         End Sub
-        Public Shared Function displayGridRect() As String
+        Public Shared Function displayGridRect(depthData As cv.Mat, depthMask As cv.Mat) As String
             Dim gridIndex = task.grid.map.Get(Of Integer)(task.mouseMovePoint.Y, task.mouseMovePoint.X)
             Dim r = task.grid.rects(gridIndex)
-            Dim depthGrid = task.pcSplit(2)(r)
-            Dim brickDepth = Mean(depthGrid, task.depthmask(r))(0)
-            Dim mm = GetMinMax(depthGrid, task.depthmask(r))
-            Dim estError = ErrorEstimate(brickDepth)
-            Return CStr(gridIndex) + "    Brick Depth/Range/EstError" + vbCrLf + "    " + brickDepth.ToString(fmt3) + "m / " +
-                    (mm.range).ToString(fmt3) + "m / " + estError.ToString(fmt3) + "m"
+            Dim depthGrid = depthData(r)
+            Dim brickDepth = Mean(depthGrid, depthMask(r))(0)
+            Dim mm = GetMinMax(depthGrid, depthMask(r))
+            Return CStr(gridIndex) + "    Brick Depth/Min/Max" + vbCrLf + "    " + brickDepth.ToString(fmt3) + "m / " +
+                    mm.minVal.ToString(fmt3) + "m / " + mm.maxVal.ToString(fmt3) + "m"
         End Function
         Public Shared Function ErrorEstimate(depth As Single) As Single
             Dim depthError = 0.02 * depth / 2
@@ -1005,7 +1004,7 @@ Namespace VBClasses
                 Circle(dst1(brick.rect), brick.mm.maxLoc, task.DotSize, Scalar.Blue, -1, task.lineType)
             Next
 
-            If task.optionsChanged Then dst2 = dst1.Clone Else dst1.CopyTo(dst2, task.motion.motionMask)
+            If task.optionsChanged Then dst2 = dst1.Clone Else dst1.CopyTo(dst2, task.motion.mask)
 
             Dim facets = New Point2f()() {Nothing}
             Dim centers() As Point2f = Nothing
@@ -1161,7 +1160,7 @@ Namespace VBClasses
             If heartbeatX() Then
                 maxDepth = task.pcSplit(2).Clone
             Else
-                task.pcSplit(2).CopyTo(maxDepth, task.motion.motionMask)
+                task.pcSplit(2).CopyTo(maxDepth, task.motion.mask)
                 maxDepth.CopyTo(task.pcSplit(2), task.noDepthMask)
                 Min(task.pcSplit(2), maxDepth, maxDepth)
             End If
@@ -1190,7 +1189,7 @@ Namespace VBClasses
             If heartbeatX() Then
                 minDepth = task.pcSplit(2).Clone
             Else
-                task.pcSplit(2).CopyTo(minDepth, task.motion.motionMask)
+                task.pcSplit(2).CopyTo(minDepth, task.motion.mask)
                 minDepth.CopyTo(task.pcSplit(2), task.noDepthMask)
                 Min(task.pcSplit(2), minDepth, minDepth)
             End If
@@ -1817,7 +1816,7 @@ Namespace VBClasses
             Static savePoint As cv.Point
             If heartbeatX() Or savePoint <> task.mouseMovePoint Then
                 savePoint = task.mouseMovePoint
-                strOut = Depth_Basics.displayGridRect()
+                strOut = Depth_Basics.displayGridRect(task.pcSplit(2), task.depthmask)
                 labels(3) = Trim(strOut.Replace(vbCrLf, ""))
             End If
             SetTrueText(strOut, task.mouseMovePoint, 3)
@@ -1980,44 +1979,6 @@ Namespace VBClasses
 
 
 
-    Public Class Depth_SigmaLimited : Inherits TaskParent
-        Public Sub New()
-            desc = "Use mean and sigma to remove outliers in depth."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            'dst2 = task.depthRGB
-            'dst2.SetTo(white, task.grid.gridmask)
-
-            'Dim mean As Scalar, stdev As Scalar
-            'Dim cvList As New List(Of (Single, cv.Rect))
-            'Dim sigma As Double = 1.0
-            'Dim rangeMask As New cv.Mat
-            'For Each r In grid.rects
-            '    Dim tmp = task.pcSplit(2)(r)
-            '    cv.Cv2.MeanStdDev(tmp, mean, stdev, task.depthmask(r))
-            '    If mean(0) = 0 Then Continue For
-            '    Dim low = mean(0) - sigma * stdev(0)
-            '    Dim high = mean(0) + sigma * stdev(0)
-            '    Dim mm1 = GetMinMax(tmp, task.depthmask(r))
-            '    InRange(tmp, New cv.Scalar(low), New cv.Scalar(high), rangeMask)
-            '    Dim mm = GetMinMax(tmp, rangeMask)
-
-            '    cv.Cv2.MeanStdDev(tmp, mean, stdev, task.depthmask(r))
-            '    If mean(0) = 0 Then Continue For
-            '    Dim cvar = stdev(0) / mean(0)
-
-            '    If cvar > 0.05 Then
-            '        cvList.Add((cvar, r))
-            '        SetTrueText(cvar.ToString(fmt2) + vbCrLf + mm.minVal.ToString(fmt2) + vbCrLf +
-            '                    mm.maxVal.ToString(fmt2), r.TopLeft, 2)
-            '    End If
-            'Next
-        End Sub
-    End Class
-
-
-
-
 
 
     Public Class Depth_Sigma : Inherits TaskParent
@@ -2027,15 +1988,15 @@ Namespace VBClasses
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
+            dst3 = task.pcSplit(2).Clone
 
-            Dim depth = task.pcSplit(2).Clone
-            Dim removeMask As New cv.Mat(depth.Size, cv.MatType.CV_8U, cv.Scalar.All(0))
+            Dim removeMask As New cv.Mat(dst3.Size, cv.MatType.CV_8U, cv.Scalar.All(0))
             Dim mean As Scalar, stdev As Scalar
             Dim keepMask As New cv.Mat
             Dim outliers As New cv.Mat
 
             For Each r In task.grid.rects
-                Dim tmp = depth(r)
+                Dim tmp = dst3(r)
                 Dim mask = task.depthmask(r)
                 If CountNonZero(mask) = 0 Then Continue For
 
@@ -2052,18 +2013,23 @@ Namespace VBClasses
                 tmp.SetTo(0, outliers)
             Next
 
-            dst1 = depth
             dst2 = task.depthRGB.Clone
             dst2.SetTo(0, removeMask)
-            dst2.SetTo(white, task.grid.mask)
 
-            dst3 = task.depthRGB.Clone
-            dst3.SetTo(white, removeMask)
-            dst3.SetTo(white, task.grid.mask)
+            Static savePoint As cv.Point
+            If heartbeatX() Or savePoint <> task.mouseMovePoint Then
+                savePoint = task.mouseMovePoint
+                dst1 = task.depthmask.Clone
+                dst1.SetTo(0, removeMask)
+                strOut = Depth_Basics.displayGridRect(dst3, dst1)
+                labels(3) = Trim(strOut.Replace(vbCrLf, ""))
+            End If
+            Dim ptOffset = New cv.Point(task.mouseMovePoint.X + task.lineWidth * 3,
+                                        task.mouseMovePoint.Y + task.lineWidth * 3)
+            SetTrueText(strOut, ptOffset, 3)
 
             Dim removed = CountNonZero(removeMask)
-            labels(2) = "Depth with outliers removed (sigmaLimit=" + options.sigmaLimit.ToString(fmt1) + ")"
-            labels(3) = CStr(removed) + " depth pixels outside " + options.sigmaLimit.ToString(fmt1) +
+            labels(2) = CStr(removed) + " depth pixels outside " + options.sigmaLimit.ToString(fmt1) +
                         " sigma of the grid-rect mean"
         End Sub
     End Class

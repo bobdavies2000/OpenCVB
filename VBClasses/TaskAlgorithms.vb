@@ -54,8 +54,8 @@ Namespace VBClasses
             task.rightView = task.leftRightBrightness.dst3
 
             If task.stableGray Is Nothing Then
-                task.motion.motionMask.SetTo(255)
-                task.motion.motionSort.Clear()
+                task.motion.mask.SetTo(255)
+                task.motion.motionList.Clear()
                 task.motion.Run(task.gray)
             Else
                 task.motion.Run(task.gray)

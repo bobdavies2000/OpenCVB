@@ -16,7 +16,7 @@ Namespace VBClasses
             Dim correlationMat As New Mat
             maxCorrelation = task.fOptions.MatchCorrSlider.Value / 100.0 + 1
             fLessList.Clear()
-            Dim motionList As New List(Of Integer)(task.motion.motionSort)
+            Dim motionList As New List(Of Integer)(task.motion.motionList)
             If motionList.Count = 0 Then motionList.Add(0) ' dummy entry so loops below works.
             Dim index As Integer
             For i = 0 To task.grid.rects.Count - 1
@@ -57,8 +57,8 @@ Namespace VBClasses
             Dim correlationMat As New Mat
             Dim corrThreshold = 2.0 - 2.0 / task.histogramBins
             Dim motionIndex As Integer
-            Dim motionList As New List(Of Integer)(task.motion.motionSort)
-            Dim maxIndex = task.motion.motionSort.Count - 1
+            Dim motionList As New List(Of Integer)(task.motion.motionList)
+            Dim maxIndex = task.motion.motionList.Count - 1
             If maxIndex < 0 Then motionList.Add(-1) ' add a dummy value to avoid errors when there is no motion
             fLessList.Clear()
             For i = 0 To task.grid.rects.Count - 1
@@ -78,7 +78,7 @@ Namespace VBClasses
             If standalone Then
                 dst3 = src
                 For Each index In fLessList
-                    If task.motion.motionSort.Contains(index) Then
+                    If task.motion.motionList.Contains(index) Then
                         Rectangle(dst3, task.grid.rects(index), white, task.lineWidth)
                     End If
                 Next

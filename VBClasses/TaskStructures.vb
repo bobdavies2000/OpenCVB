@@ -427,7 +427,7 @@ Namespace VBClasses
                 maxDStable = maxDist
 
                 Dim tmp As New cv.Mat(mask.Size, cv.MatType.CV_8U, 0)
-                task.motion.motionMask(rect).CopyTo(tmp, mask)
+                task.motion.mask(rect).CopyTo(tmp, mask)
                 motionPixels = CountNonZero(tmp)
 
                 tmp = mask And task.depthmask(rect)

@@ -1167,7 +1167,7 @@ Namespace VBClasses
             If task.optionsChanged Then
                 dst2 = canny.dst2.Clone
             Else
-                canny.dst2.CopyTo(dst2, task.motion.motionMask)
+                canny.dst2.CopyTo(dst2, task.motion.mask)
             End If
 
             If standaloneTest() Then

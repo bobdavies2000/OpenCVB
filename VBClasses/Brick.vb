@@ -36,7 +36,8 @@ Namespace VBClasses
                     brick.mmDepth = GetMinMax(task.pcSplit(2)(brick.rect), task.depthmask(brick.rect))
                     brickDepthCount += 1
                     brick.rRect = brick.rect
-                    brick.rRect.X -= task.calibData.baseline * task.calibData.leftIntrinsics.fx / brick.depth
+                    Dim shift As Single = task.calibData.baseline * task.calibData.leftIntrinsics.fx / brick.depth
+                    brick.rRect.X -= shift
                     If brick.rRect.X < 0 Or brick.rRect.X + brick.rRect.Width >= dst2.Width Then
                         brick.rRect.Width = 0 ' off the image
                     End If
@@ -1140,7 +1141,7 @@ Namespace VBClasses
             Static savePoint As cv.Point
             If heartbeatX() Or savePoint <> task.mouseMovePoint Then
                 savePoint = task.mouseMovePoint
-                strOut = Depth_Basics.displayGridRect()
+                strOut = Depth_Basics.displayGridRect(task.pcSplit(2), task.depthmask)
                 labels(3) = Trim(strOut.Replace(vbCrLf, ""))
             End If
             SetTrueText(strOut, task.mouseMovePoint, 3)

@@ -166,7 +166,7 @@ Namespace VBClasses
             desc = "Use M in SteadyCam_Basics to track the longest line."
         End Sub
         Public Shared Function checkLine(lp As lpData, map As cv.Mat) As Boolean
-            If CountNonZero(task.motion.motionMask(lp.rect)) > 0 Then Return False ' motion near the line
+            If CountNonZero(task.motion.mask(lp.rect)) > 0 Then Return False ' motion near the line
             Dim p1 = validatePoint(WarpAffine_Basics.WarpPoint(lp.p1, task.steadyCam.M))
             Dim p2 = validatePoint(WarpAffine_Basics.WarpPoint(lp.p2, task.steadyCam.M))
             Dim index1 = map.Get(Of Byte)(p1.Y, p1.X)

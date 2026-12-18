@@ -90,7 +90,7 @@ Namespace VBClasses
                     task.depthRGB = colorizer.dst2
                 End If
 
-                task.depthAndDepthRange = Depth_Basics.displayGridRect()
+                task.depthAndDepthRange = Depth_Basics.displayGridRect(task.pcSplit(2), task.depthmask)
             Else
                 task.depthAndDepthRange = ""
             End If

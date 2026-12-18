@@ -43,7 +43,7 @@ Namespace VBClasses
         Dim mapY As Mat
         Public Sub New()
             dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)
-            desc = "Diff left/right views; warp right motion into left via disparity; merge (right=128, left=255)."
+            desc = "Cusor.ai: Diff left/right views; warp right motion into left via disparity; merge (right=128, left=255)."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             disparity.Run(emptyMat)

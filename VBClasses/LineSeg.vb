@@ -81,7 +81,7 @@ Namespace VBClasses
             Return centerScore + endpointScore + angleScore
         End Function
         Private Shared Function MotionTouchesLp(lp As lpData) As Boolean
-            Dim mm = task.motion.motionMask
+            Dim mm = task.motion.mask
             If lp.rect.Width > 0 And lp.rect.Height > 0 Then
                 Dim r = ValidateRect(lp.rect)
                 If r.Width > 0 And r.Height > CountNonZero(0 And mm(r)) > 0 Then Return True
@@ -119,7 +119,7 @@ Namespace VBClasses
 
             If tmpList.Count > 0 Then
                 Dim masked As New Mat(core.dst1.Size, core.dst1.Type, 0)
-                core.dst1.CopyTo(masked, task.motion.motionMask)
+                core.dst1.CopyTo(masked, task.motion.mask)
                 masked.CopyTo(dst1)
 
                 Dim histArray = lineHistogram(dst1, tmpList.Count)
@@ -189,7 +189,7 @@ Namespace VBClasses
         End Function
         ''' <summary>True if motion mask is nonzero inside the line rect or at either endpoint or center.</summary>
         Private Shared Function MotionTouchesLp(lp As lpData) As Boolean
-            Dim mm = task.motion.motionMask
+            Dim mm = task.motion.mask
             If lp.rect.Width > 0 And lp.rect.Height > 0 Then
                 Dim r = ValidateRect(lp.rect)
                 If r.Width > 0 And r.Height > CountNonZero(0 And mm(r)) > 0 Then Return True
