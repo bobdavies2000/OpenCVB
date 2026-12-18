@@ -7942,7 +7942,7 @@ Namespace VBClasses
         Public sigmaLimit As Single = 10.0F
         Public Sub New()
             If sliders.Setup(traceName) Then
-                sliders.setupTrackBar("Sigma Limit X100", 1, 1000, CInt(sigmaLimit * 100))
+                sliders.setupTrackBar("Sigma Limit X100", 1, 500, CInt(sigmaLimit))
             End If
         End Sub
         Public Sub Run()

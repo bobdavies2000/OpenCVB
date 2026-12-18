@@ -396,6 +396,7 @@ Keyboard_Basics
 KLT_Basics
 KMeans_Basics
 KMeans_Depth
+KMeans_DepthBrick
 KMeans_Dimensions
 KMeans_Edges
 KMeans_Image

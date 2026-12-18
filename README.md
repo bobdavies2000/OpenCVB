@@ -30,6 +30,7 @@
 -   Oak-D camera support has been restored – including disparity support.
     -   Oak-D 3 camera tested and working.
     -   Oak-D 4 camera untested yet. (Special network adapter required.)
+-   Orbbec camera is now properly syncing the RGB and Left/Right images.
 
 **December 9, 2026 – C++ Supprt, Oak-D**
 
