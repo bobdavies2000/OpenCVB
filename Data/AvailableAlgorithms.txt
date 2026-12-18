@@ -123,6 +123,7 @@ Dilate_MaskColor
 Dilate_MaskDepth
 Disparity_Basics
 Disparity_LeftToRight
+Disparity_MotionMerge
 Distance_Basics
 Distance_Depth
 Distance_Foreground
