@@ -928,19 +928,10 @@ Namespace VBClasses
 
 
 
-    Public Class XR_Pixel_Display : Inherits TaskParent
-        Public random As New Random_Basics
-        Dim width = 25
-        Dim height = 25
+    Public Class Pixel_DrawRect : Inherits TaskParent
+        'Public random As New Random_Basics
         Public Sub New()
-            If task.drawRect.Width <> 0 Then
-                random.range = task.drawRect
-            Else
-                random.range = New cv.Rect(task.msRNG.Next(0, dst2.Width - width), task.msRNG.Next(0, dst2.Height - height), width, height)
-            End If
-            random.Run(emptyMat)
-            task.drawRect = random.range
-
+            task.drawRect = New cv.Rect(10, 10, 20, 20)
             labels(2) = "Draw a rectangle anywhere in the image to see the stats for that region."
             desc = "Find the pixels within the drawrect and display their stats."
         End Sub
@@ -950,7 +941,8 @@ Namespace VBClasses
                 Dim mean As Scalar, stdev As Scalar
                 MeanStdDev(src(task.drawRect), mean, stdev)
                 Dim pt = New Vec3i(mean(0), mean(1), mean(2))
-                strOut = "Mean BGR " + pt.ToString() + vbCrLf + "Stdev BGR " + stdev.ToString
+                strOut = "Mean BGR " + pt.ToString() + vbCrLf + "Stdev BGR " + stdev(0).ToString(fmt2) + " " +
+                          stdev(1).ToString(fmt2) + " " + stdev(2).ToString(fmt2)
             End If
             SetTrueText(strOut, 3)
         End Sub

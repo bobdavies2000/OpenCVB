@@ -39,55 +39,69 @@ Namespace VBClasses
         Dim diffRight As New Diff_Basics
         Dim mapX As Mat
         Dim mapY As Mat
+        Dim leftList As New List(Of Integer)
+        Dim rightList As New List(Of Integer)
         Public Sub New()
             dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)
             desc = "Cusor.ai: Diff left/right views; warp right motion into left via disparity; merge (right=128, left=255)."
         End Sub
+        Private Function surveyRects(diffMat As cv.Mat) As List(Of Integer)
+            Dim indexList As New List(Of Integer)
+            For i = 0 To task.grid.rects.Count - 1
+                Dim diffCount = CountNonZero(diffMat(task.grid.rects(i)))
+                If diffCount >= task.fOptions.MotionPixelSlider.Value Then indexList.Add(i)
+            Next
+            Return indexList
+        End Function
+
         Public Overrides Sub RunAlg(src As cv.Mat)
             disparity.Run(emptyMat)
 
             diffRight.Run(task.rightView)
+            rightList = New List(Of Integer)(surveyRects(diffRight.dst2))
+
             diffLeft.Run(task.leftView)
+            leftList = New List(Of Integer)(surveyRects(diffLeft.dst2))
 
-            Dim disp = disparity.dst1
-            If mapX Is Nothing OrElse mapX.Size <> disp.Size OrElse task.optionsChanged Then
-                mapX = New Mat(disp.Size, MatType.CV_32F)
-                mapY = New Mat(disp.Size, MatType.CV_32F)
-                Dim xRow = New Mat(1, disp.Width, MatType.CV_32F)
-                Dim yCol = New Mat(disp.Height, 1, MatType.CV_32F)
-                For i = 0 To disp.Width - 1
-                    xRow.Set(Of Single)(0, i, i)
-                Next
-                For i = 0 To disp.Height - 1
-                    yCol.Set(Of Single)(i, 0, i)
-                Next
-                Repeat(xRow, disp.Height, 1, mapX)
-                Repeat(yCol, 1, disp.Width, mapY)
-            End If
+            'Dim disp = disparity.dst1
+            'If mapX Is Nothing OrElse mapX.Size <> disp.Size OrElse task.optionsChanged Then
+            '    mapX = New Mat(disp.Size, MatType.CV_32F)
+            '    mapY = New Mat(disp.Size, MatType.CV_32F)
+            '    Dim xRow = New Mat(1, disp.Width, MatType.CV_32F)
+            '    Dim yCol = New Mat(disp.Height, 1, MatType.CV_32F)
+            '    For i = 0 To disp.Width - 1
+            '        xRow.Set(Of Single)(0, i, i)
+            '    Next
+            '    For i = 0 To disp.Height - 1
+            '        yCol.Set(Of Single)(i, 0, i)
+            '    Next
+            '    Repeat(xRow, disp.Height, 1, mapX)
+            '    Repeat(yCol, 1, disp.Width, mapY)
+            'End If
 
-            ' Remap right->left: sample right at (x - disparity, y)
-            Dim mapXuse As New Mat
-            Subtract(mapX, disp, mapXuse)
+            '' Remap right->left: sample right at (x - disparity, y)
+            'Dim mapXuse As New Mat
+            'Subtract(mapX, disp, mapXuse)
 
-            Dim warpedRight As New Mat
-            Remap(diffRight.dst2, warpedRight, mapXuse, mapY, InterpolationFlags.Nearest,
-                  BorderTypes.Constant, Scalar.All(0))
+            'Dim warpedRight As New Mat
+            'Remap(diffRight.dst2, warpedRight, mapXuse, mapY, InterpolationFlags.Nearest,
+            '      BorderTypes.Constant, Scalar.All(0))
 
-            dst2.SetTo(0)
-            dst2.SetTo(128, warpedRight)
-            dst2.SetTo(255, diffLeft.dst2)
+            'dst2.SetTo(0)
+            'dst2.SetTo(128, warpedRight)
+            'dst2.SetTo(255, diffLeft.dst2)
 
-            dst3 = task.leftView.Clone
-            If dst3.Channels() = 1 Then CvtColor(dst3, dst3, ColorConversionCodes.GRAY2BGR)
-            Dim overlay As New Mat
-            CvtColor(dst2, overlay, ColorConversionCodes.GRAY2BGR)
-            AddWeighted(dst3, 0.6, overlay, 0.4, 0, dst3)
+            'dst3 = task.leftView.Clone
+            'If dst3.Channels() = 1 Then CvtColor(dst3, dst3, ColorConversionCodes.GRAY2BGR)
+            'Dim overlay As New Mat
+            'CvtColor(dst2, overlay, ColorConversionCodes.GRAY2BGR)
+            'AddWeighted(dst3, 0.6, overlay, 0.4, 0, dst3)
 
-            Dim leftCount = CountNonZero(diffLeft.dst2)
-            Dim rightCount = CountNonZero(warpedRight)
-            labels(2) = "Merged motion - left=255 (" + CStr(leftCount) + " px), right-warped=128 (" +
-                        CStr(rightCount) + " px)"
-            labels(3) = "Left view with merged motion overlay"
+            'Dim leftCount = CountNonZero(diffLeft.dst2)
+            'Dim rightCount = CountNonZero(warpedRight)
+            'labels(2) = "Merged motion - left=255 (" + CStr(leftCount) + " px), right-warped=128 (" +
+            '            CStr(rightCount) + " px)"
+            'labels(3) = "Left view with merged motion overlay"
         End Sub
     End Class
 
