@@ -17,17 +17,15 @@ Namespace VBClasses
             dst2.SetTo(0, task.noDepthMask)
 
             Dim mm = GetMinMax(dst1, task.depthmask)
-            labels(2) = "Disparity map (pixels), " + mm.minVal.ToString(fmt1) + " to " +
+            labels(2) = "Disparity map pixels range from" + mm.minVal.ToString(fmt1) + " to " +
                         mm.maxVal.ToString(fmt1) + " px. Brighter = larger disparity (closer)."
 
-            dst3 = task.depthRGB.Clone
             Dim pt = task.mouseMovePoint
             If pt.X >= 0 AndAlso pt.Y >= 0 AndAlso pt.X < dst1.Width AndAlso pt.Y < dst1.Height Then
                 Dim z = depth.Get(Of Single)(pt.Y, pt.X)
                 Dim d = dst1.Get(Of Single)(pt.Y, pt.X)
                 SetTrueText(d.ToString(fmt1) + " px disparity" + vbCrLf + z.ToString(fmt3) + "m depth", pt, 3)
             End If
-            labels(3) = "Depth RGB with disparity/depth at mouse"
         End Sub
     End Class
 
