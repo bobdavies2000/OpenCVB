@@ -78,7 +78,7 @@ Namespace MainApp
         End Function
 
         Private cPtr As IntPtr
-        Private deviceClass As Integer = 3 ' 3D or 4D.
+        Private ReadOnly deviceClass As Integer = 3 ' 3D or 4D.
 #End Region
 
         Public Sub New(_workRes As cv.Size, _captureRes As cv.Size, deviceName As String)
@@ -177,9 +177,8 @@ Namespace MainApp
             MyBase.prepImages()
 
             isCapturing = True
-            captureThread = New Thread(AddressOf CaptureFrames)
-            captureThread.IsBackground = True
-            captureThread.Name = "CaptureThread_OakD"
+            captureThread = New Thread(AddressOf CaptureFrames) With {.IsBackground = True,
+                                                                      .Name = "CaptureThread_OakD"}
             captureThread.Start()
         End Sub
 

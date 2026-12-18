@@ -7,12 +7,12 @@ Namespace MainApp
     Public Class Camera_ORB : Inherits GenericCamera
         Dim pipe As Pipeline
 
-        Dim accelSensor As Sensor
-        Dim gyroSensor As Sensor
+        ReadOnly accelSensor As Sensor
+        ReadOnly gyroSensor As Sensor
 
         Dim acceleration As cv.Point3f, angularVelocity As cv.Point3f, timeStamp As Int64
-        Dim PtCloud As New PointCloudFilter
-        Dim initialTime As Int64 = timeStamp
+        ReadOnly PtCloud As New PointCloudFilter
+        ReadOnly initialTime As Int64 = timeStamp
         ' Left, right, depth, and color can arrive in separate framesets.
         ' System timestamps are milliseconds, and frames from the same moment
         ' arrive within a couple of milliseconds of each other.
@@ -22,10 +22,10 @@ Namespace MainApp
             Public stamp As Long
             Public image As cv.Mat
         End Class
-        Dim heldColor As New List(Of HeldFrame)
-        Dim heldLeft As New List(Of HeldFrame)
-        Dim heldRight As New List(Of HeldFrame)
-        Dim heldDepth As New List(Of HeldFrame)
+        ReadOnly heldColor As New List(Of HeldFrame)
+        ReadOnly heldLeft As New List(Of HeldFrame)
+        ReadOnly heldRight As New List(Of HeldFrame)
+        ReadOnly heldDepth As New List(Of HeldFrame)
         ''' <summary>Get video stream profile; if requested w/h/format/fps is not supported, use device default (avoids "No matched video stream profile" error).</summary>
         Private Shared Function GetOrbVideoProfile(profileList As StreamProfileList, w As Integer, h As Integer, format As Format, fps As Integer) As StreamProfile
             Try
@@ -36,7 +36,7 @@ Namespace MainApp
             End Try
         End Function
 
-        Public Sub New(_workRes As cv.Size, _captureRes As cv.Size, deviceName As String)
+        Public Sub New(_workRes As cv.Size, _captureRes As cv.Size)
             captureRes = _captureRes
             workRes = _workRes
             Dim ctx As New Context
@@ -116,9 +116,8 @@ Namespace MainApp
 
             ' Start background thread to capture frames
             isCapturing = True
-            captureThread = New Thread(AddressOf CaptureFrames)
-            captureThread.IsBackground = True
-            captureThread.Name = "CaptureThread_ORB"
+            captureThread = New Thread(AddressOf CaptureFrames) With {.IsBackground = True,
+                                                                      .Name = "CaptureThread_ORB"}
             captureThread.Start()
         End Sub
 
@@ -251,7 +250,7 @@ Namespace MainApp
             Remember(heldDepth, CLng(frame.GetSystemTimeStamp()), image)
         End Sub
 
-        Private Sub Remember(queue As List(Of HeldFrame), stamp As Long, image As cv.Mat)
+        Private Shared Sub Remember(queue As List(Of HeldFrame), stamp As Long, image As cv.Mat)
             queue.Add(New HeldFrame With {.stamp = stamp, .image = image})
             While queue.Count > HeldFrameLimit
                 queue(0).image.Dispose()
@@ -259,7 +258,7 @@ Namespace MainApp
             End While
         End Sub
 
-        Private Function Closest(queue As List(Of HeldFrame), stamp As Long) As HeldFrame
+        Private Shared Function Closest(queue As List(Of HeldFrame), stamp As Long) As HeldFrame
             Dim best As HeldFrame = Nothing
             Dim bestDelta As Long = Long.MaxValue
             For Each item In queue
@@ -290,7 +289,7 @@ Namespace MainApp
             Return False
         End Function
 
-        Private Sub DropPublished(queue As List(Of HeldFrame), stamp As Long)
+        Private Shared Sub DropPublished(queue As List(Of HeldFrame), stamp As Long)
             For i = queue.Count - 1 To 0 Step -1
                 If queue(i).stamp <= stamp Then
                     queue(i).image.Dispose()

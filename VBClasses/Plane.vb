@@ -57,10 +57,9 @@ Namespace VBClasses
         End Function
         ' http://james-ramsden.com/calculate-the-cross-product-c-code/
         Public Shared Function crossProduct(v1 As Point3f, v2 As Point3f) As Point3f
-            Dim product As New Point3f
-            product.X = v1.Y * v2.Z - v1.Z * v2.Y
-            product.Y = v1.Z * v2.X - v1.X * v2.Z
-            product.Z = v1.X * v2.Y - v1.Y * v2.X
+            Dim product As New Point3f With {.X = v1.Y * v2.Z - v1.Z * v2.Y,
+                                             .Y = v1.Z * v2.X - v1.X * v2.Z,
+                                             .Z = v1.X * v2.Y - v1.Y * v2.X}
 
             If (Single.IsNaN(product.X) Or Single.IsNaN(product.Y) Or Single.IsNaN(product.Z)) Then Return New Point3f(0, 0, 0)
             Dim magnitude = Math.Sqrt(product.X * product.X + product.Y * product.Y + product.Z * product.Z)
