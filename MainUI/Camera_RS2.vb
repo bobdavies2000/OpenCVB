@@ -155,6 +155,20 @@ Namespace MainApp
                 IMU_FrameTime = mFrame.Timestamp - imuStartTime
             End If
         End Sub
+        Private Function ComputeDisparity(rawDepth As cv.Mat) As cv.Mat
+            ' Pixel disparity at the working resolution: baseline * fx / Z.
+            Dim depth As New cv.Mat
+            rawDepth.ConvertTo(depth, cv.MatType.CV_32F, 0.001)
+            Dim scale = calibData.baseline * calibData.leftIntrinsics.fx
+            Dim disp = New cv.Mat(rawDepth.Size(), cv.MatType.CV_32FC1, New cv.Scalar(scale))
+            cv.Cv2.Divide(disp, depth, disp)
+            Dim invalid As New cv.Mat
+            cv.Cv2.Compare(rawDepth, New cv.Scalar(0), invalid, cv.CmpTypes.EQ)
+            disp.SetTo(0, invalid)
+            invalid.Dispose()
+            depth.Dispose()
+            Return disp
+        End Function
         Private Sub CopyToWorkRes(data As IntPtr, srcRows As Integer, srcCols As Integer, matType As cv.MatType, dst As cv.Mat)
             If data = IntPtr.Zero OrElse dst Is Nothing OrElse srcRows <= 0 OrElse srcCols <= 0 Then Return
             Dim src = cv.Mat.FromPixelData(srcRows, srcCols, matType, data)
@@ -214,8 +228,10 @@ Namespace MainApp
 
             If sawDepth Then
                 Dim cloud = ComputePointCloud(depth16u, calibData.leftIntrinsics)
+                Dim disp = ComputeDisparity(depth16u)
                 SyncLock cameraMutex
                     pointCloud = cloud
+                    disparity = disp
                 End SyncLock
             End If
 
