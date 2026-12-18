@@ -23,7 +23,9 @@
     -   Depth_MaskUnstable builds a mask for occasionally present depth.
         -   Maximum depth value is saved for pixels that are later zero.
     -   Depth_MaskStable builds a mask of depth data is always present.
--   
+-   Disparity_Basics builds a disparity map for left/right translations.
+    -   The disparity map allows easy translation from right to left.
+-   Depth_Sigma limits depth outliers based on the standard deviation.
 -   Oak-3 and Oak-4 camera support is temporarily dropped as well.
 
 **December 9, 2026 – C++ Supprt, Oak-D**

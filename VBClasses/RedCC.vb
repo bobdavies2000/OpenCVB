@@ -26,6 +26,7 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_Basics
+        Dim dReference As New Grid_ReferenceMap
         Public Sub New()
             dst1 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
             desc = "Combine the RedC_NoDepth with the RedCloud_Basics output."
@@ -38,6 +39,7 @@ Namespace VBClasses
             Return Nothing
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
+            dReference.Run(emptyMat)
             fLess.Run(task.gray)
 
             redCloud.Run(src)
@@ -51,7 +53,7 @@ Namespace VBClasses
             Dim sortList As New SortedList(Of Integer, rcData)(New compareAllowIdenticalIntegerInverted)
             For Each rc In redNoDepth.rcList
                 If rc.ID = 0 Then Continue For
-                rc.index = sortList.Count
+                rc.Index = sortList.Count
                 sortList.Add(rc.pixels, rc)
             Next
 
@@ -98,7 +100,7 @@ Namespace VBClasses
             rcList.Clear()
             rcList.Add(New rcData)
             For Each rc In tmpList
-                rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rc.Index = rcList.Count
                 rcList.Add(rc)
                 IDMap(rc.rect).SetTo(rc.ID, rc.mask)
@@ -128,6 +130,7 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_Basics
+        Dim dReference As New Grid_ReferenceMap
         Public Sub New()
             desc = "Combine the RedC_NoDepth with the RedCloud_Basics output."
         End Sub
@@ -139,6 +142,7 @@ Namespace VBClasses
             Return Nothing
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
+            dReference.Run(emptyMat)
             fLess.Run(task.gray)
 
             redNoDepth.Run(src)
@@ -156,7 +160,7 @@ Namespace VBClasses
 
             Dim rcSorted As New List(Of rcData)(sortList.Values)
             For Each rc In sortList.Values
-                rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rc.Index = rcSorted.Count
                 rcSorted.Add(rc)
             Next
@@ -193,7 +197,7 @@ Namespace VBClasses
             For Each rc In sortList.Values
                 If rc.Index < 0 Then Continue For
                 rc.Index = rcList.Count
-                rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rcList.Add(rc)
                 IDMap(rc.rect).SetTo(rc.ID, rc.mask)
             Next
@@ -226,6 +230,7 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_Basics
+        Dim dReference As New Grid_ReferenceMap
         Public Sub New()
             dst1 = New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
             desc = "Combine the RedC_NoDepth with the RedCloud_Basics output."
@@ -233,11 +238,12 @@ Namespace VBClasses
         Public Shared Function rcFinder(myList As List(Of rcData), id As Integer) As rcData
             If id = 0 Then Return Nothing
             For Each rc In myList
-                If rc.ID = id Then Return myList(rc.index)
+                If rc.ID = id Then Return myList(rc.Index)
             Next
             Return Nothing
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
+            dReference.Run(emptyMat)
             fLess.Run(task.gray)
 
             redCloud.Run(src)
@@ -262,8 +268,8 @@ Namespace VBClasses
             rcList.Clear()
             rcList.Add(New rcData)
             For Each rc In sortList.Values
-                rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                rc.index = rcList.Count
+                rc.ID = dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.Index = rcList.Count
                 rcList.Add(rc)
                 IDMap(rc.rect).SetTo(rc.ID, rc.mask)
             Next
@@ -294,6 +300,7 @@ Namespace VBClasses
         Dim rcLists As New List(Of List(Of Integer))
         Dim fLess As New FeatureLess_Basics
         Dim delaunayFless As New Delaunay_FeatureLess
+        Dim dReference As New Grid_ReferenceMap
         Public Sub New()
             If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If task.redC Is Nothing Then task.redC = New RedC_Basics
@@ -305,11 +312,12 @@ Namespace VBClasses
         Public Shared Function rcFinder(inputList As List(Of rcData), id As Integer) As rcData
             If id = 0 Then Return Nothing
             For Each rc In inputList
-                If rc.ID = id And rc.ID < inputList.Count Then Return inputList(rc.index)
+                If rc.ID = id And rc.ID < inputList.Count Then Return inputList(rc.Index)
             Next
             Return Nothing
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
+            dReference.Run(emptyMat)
             fLess.Run(task.gray)
             delaunayFless.Run(src)
 
@@ -322,8 +330,8 @@ Namespace VBClasses
             Next
 
             For Each rc In task.redC.rcList
-                Dim id = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                If id < rcLists.Count Then rcLists(id).Add(rc.index)
+                Dim id = dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                If id < rcLists.Count Then rcLists(id).Add(rc.Index)
             Next
 
             Dim mask As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
@@ -354,7 +362,7 @@ Namespace VBClasses
             For Each rc In sortList.Values
                 Dim val = IDMap.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 If val <> 0 Then Continue For ' already mapped...
-                rc.index = rcList.Count
+                rc.Index = rcList.Count
                 Dim rcLast = rcFinder(rcListLast, rc.ID)
                 If rcLast IsNot Nothing Then
                     Dim rcSnap = rcFinder(delaunayFless.snapshotList, rc.ID)
@@ -366,9 +374,9 @@ Namespace VBClasses
                         End If
                     End If
 
-                    Dim idLast = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                    Dim idLast = dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                     If idLast = rc.ID Then
-                        Dim val2 = task.dReference.dst2.Get(Of Byte)(rc.maxDStable.Y, rc.maxDStable.X)
+                        Dim val2 = dReference.dst2.Get(Of Byte)(rc.maxDStable.Y, rc.maxDStable.X)
                         If val2 <> idLast Then rc.maxDStable = rc.maxDist
                         rc.age = rcLast.age + 1
                         If rc.age >= 1000 Then rc.age = 10
@@ -419,6 +427,7 @@ Namespace VBClasses
         Dim rcListLast As New List(Of rcData)
         Dim rcMapLast As cv.Mat
         Dim fLess As New FeatureLess_BasicsWithDelaunay
+        Dim dReference As New Grid_ReferenceMap
         Public Sub New()
             If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If task.redC Is Nothing Then task.redC = New RedC_Basics
@@ -427,9 +436,10 @@ Namespace VBClasses
             desc = "Identify each cell using color"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
+            dReference.Run(emptyMat)
             fLess.Run(task.gray)
 
-            If heartbeatLTX() Then dst1 = task.dReference.dst2
+            If heartbeatLTX() Then dst1 = dReference.dst2
 
             rcListLast = New List(Of rcData)(rcList)
             rcMapLast = IDMap.Clone
@@ -441,7 +451,7 @@ Namespace VBClasses
             For Each rc In task.redC.rcList
                 Dim ptx = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.M)
                 ptx = validatePoint(ptx)
-                rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
 
                 Line(dst3, rc.maxDist, ptx, white, task.lineWidth)
                 rcList.Add(rc)
@@ -526,7 +536,7 @@ Namespace VBClasses
                 Dim r = flood.rectList(i)
                 Dim rc As New rcData(flood.mask(r), r, floodVal Mod 256) With {.ID = i + 1}
                 rc.ID = i
-                rc.index = i
+                rc.Index = i
                 rcList.Add(rc)
             Next
 
@@ -893,7 +903,7 @@ Namespace VBClasses
 
             dst3.SetTo(0)
             For i = 0 To neighbors.Count - 1
-                dst3(neighbors(i).rect).SetTo(task.scalarColors(neighbors(i).index Mod 255), neighbors(i).mask)
+                dst3(neighbors(i).rect).SetTo(task.scalarColors(neighbors(i).Index Mod 255), neighbors(i).mask)
             Next
 
             dst3(task.rcD.rect).SetTo(task.highlight, task.rcD.mask)
@@ -1039,7 +1049,7 @@ Namespace VBClasses
                 Dim val2 = IDMap.Get(Of Byte)(rc.maxDStable.Y, rc.maxDStable.X)
                 If val1 <> val2 Then rc.maxDStable = rc.maxDist
                 SetTrueText(CStr(rc.ID), rc.maxDist, 2)
-                rc.index = rcList.Count
+                rc.Index = rcList.Count
                 rcList.Add(rc)
             Next
 
@@ -1162,6 +1172,7 @@ Namespace VBClasses
         Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public indexMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_Basics
+        Dim dReference As New Grid_ReferenceMap
         Public Sub New()
             desc = "Cursor.ai: Build a RedColor cell for each connected region of a Color8U color class."
         End Sub
@@ -1189,6 +1200,7 @@ Namespace VBClasses
             Return ""
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
+            dReference.Run(emptyMat)
             fLess.Run(task.gray)
 
             If src.Channels <> 1 Then src = task.color8U.dst2
@@ -1236,11 +1248,11 @@ Namespace VBClasses
             rcList.Clear()
             rcList.Add(New rcData)
             For Each rc In sortList.Values
-                rc.index = rcList.Count
-                rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.Index = rcList.Count
+                rc.ID = dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rcList.Add(rc)
                 IDMap(rc.rect).SetTo(rc.ID, rc.mask)
-                indexMap(rc.rect).SetTo(rc.index, rc.mask)
+                indexMap(rc.rect).SetTo(rc.Index, rc.mask)
             Next
 
             dst2 = ApplyPal(IDMap, 0)

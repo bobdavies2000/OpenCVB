@@ -88,7 +88,6 @@ Namespace VBClasses
         Public imuBasics As IMU_Basics
         Public leftRightBrightness As LeftRight_Brightness
         Public lines As Line_Basics
-        Public dReference As Grid_ReferenceMap
 
         Public motion As Motion_Basics
         Public colorizer As DepthColorizer_Basics
@@ -107,7 +106,6 @@ Namespace VBClasses
         Public GLcloud As Mat
         Public GLrgb As Mat
 
-        Public motionThreshold As Integer ' this is vital to motion detection - lower to be more sensitive, higher for less.
         Public colorDiffThreshold As Integer
 
         Public motionLinkType As Integer = 8

@@ -90,7 +90,11 @@ Namespace VBClasses
                     task.depthRGB = colorizer.dst2
                 End If
 
-                task.depthAndDepthRange = Depth_Basics.displayGridRect(task.pcSplit(2), task.depthmask)
+                Static savePoint As cv.Point
+                If heartbeatX() Or savePoint <> task.mouseMovePoint Then
+                    savePoint = task.mouseMovePoint
+                    task.depthAndDepthRange = Depth_Basics.displayGridRect(task.pcSplit(2), task.depthmask)
+                End If
             Else
                 task.depthAndDepthRange = ""
             End If

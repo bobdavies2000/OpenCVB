@@ -127,12 +127,14 @@ Namespace VBClasses
         Dim reduction As New Reduction_BasicsParmInput
         Public runSelectCell As Boolean = True
         Dim fLess As New FeatureLess_Basics
+        Dim dReference As New Grid_ReferenceMap
         Public Sub New()
             reduction.reductionFactor = 50
             desc = "Build contours for each cell"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
+            dReference.Run(emptyMat)
             fLess.Run(task.gray)
 
             redCore.Run(src)
@@ -140,7 +142,7 @@ Namespace VBClasses
 
             rcList.Clear()
             For Each rc In redCore.rcList
-                rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 rc.Index = rcList.Count
                 rcList.Add(rc)
             Next
@@ -205,12 +207,14 @@ Namespace VBClasses
         Dim reduction As New Reduction_BasicsParmInput
         Public runSelectCell As Boolean = True
         Dim fLess As New FeatureLess_Basics
+        Dim dReference As New Grid_ReferenceMap
         Public Sub New()
             reduction.reductionFactor = 50
             desc = "Build contours for each cell"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             options.Run()
+            dReference.Run(emptyMat)
             fLess.Run(task.gray)
 
             If task.quarterBeat Then
@@ -230,8 +234,8 @@ Namespace VBClasses
             For Each rc In redCore.rcList
                 If rc.age = 1 Then unMatched += 1 Else matchCount += 1
                 matchAverage += rc.age
-                rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
-                rc.index = rcList.Count
+                rc.ID = dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.Index = rcList.Count
                 If rc.pixels < task.minCellSize Then Continue For
                 rcList.Add(rc)
             Next
@@ -239,7 +243,7 @@ Namespace VBClasses
             Dim depths As New SortedList(Of Single, Integer)(New compareAllowIdenticalSingle)
             Dim maxDepth As Single
             For Each rc In rcList
-                depths.Add(rc.depthMin, rc.index)
+                depths.Add(rc.depthMin, rc.Index)
                 If maxDepth < rc.depthMax Then maxDepth = rc.depthMax
             Next
 
@@ -389,7 +393,7 @@ Namespace VBClasses
                     If rcMotionCells.Contains(rc.ID) = False Then
                         dst3(rc.rect).SetTo(task.scalarColors(rc.ID), rc.mask)
                         IDMap(rc.rect).SetTo(rc.ID, rc.mask)
-                        rc.index = rcList.Count
+                        rc.Index = rcList.Count
                         rcList.Add(rc)
                     End If
                 End If
@@ -433,6 +437,7 @@ Namespace VBClasses
         Dim rcListLast As New List(Of rcData)
         Public fLessBricks As New List(Of cv.Rect)
         Dim fLess As New FeatureLess_Basics
+        Dim dReference As New Grid_ReferenceMap
         Public Sub New()
             If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             desc = "Identify regions by depth."
@@ -440,11 +445,12 @@ Namespace VBClasses
         Public Shared Function MyFinder(myList As List(Of rcData), id As Integer) As rcData
             If id = 0 Then Return Nothing
             For Each rc In myList
-                If rc.ID = id Then Return myList(rc.index)
+                If rc.ID = id Then Return myList(rc.Index)
             Next
             Return Nothing
         End Function
         Public Overrides Sub RunAlg(src As cv.Mat)
+            dReference.Run(emptyMat)
             fLess.Run(task.gray)
 
             rcListLast = New List(Of rcData)(rcList)
@@ -477,17 +483,17 @@ Namespace VBClasses
             rcList.Add(New rcData) ' placeholder for zero...
             IDMap.SetTo(0)
             For Each rc In sortList.Values
-                rc.index = rcList.Count
+                rc.Index = rcList.Count
                 Dim pt = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.inverseM)
                 pt = validatePoint(pt)
-                rc.ID = task.dReference.dst2.Get(Of Byte)(pt.Y, pt.X)
+                rc.ID = dReference.dst2.Get(Of Byte)(pt.Y, pt.X)
                 IDMap(rc.rect).SetTo(rc.ID, rc.mask)
                 rc.pixels = CountNonZero(rc.mask)
                 rcList.Add(rc)
             Next
 
             For Each rc In rcList
-                If rc.index = 0 Then Continue For
+                If rc.Index = 0 Then Continue For
                 If rc.motionPixels = 0 Then
                     Dim rclast = MyFinder(rcListLast, rc.ID)
                     If rclast IsNot Nothing Then
@@ -502,7 +508,7 @@ Namespace VBClasses
             dst2 = ApplyPal(IDMap, 0)
 
             For Each rc In rcList
-                If rc.index = 0 Then Continue For
+                If rc.Index = 0 Then Continue For
                 SetTrueText(CStr(rc.ID), rc.maxDist)
             Next
 
@@ -530,6 +536,7 @@ Namespace VBClasses
         Dim ptList As New List(Of cv.Point2f)
         Dim facetList As New List(Of List(Of cv.Point))
         Dim fLess As New FeatureLess_Basics
+        Dim dReference As New Grid_ReferenceMap
         Public Sub New()
             task.MaxZmeters = 20
             task.gOptions.stableDepthRGB.Checked = True
@@ -537,6 +544,7 @@ Namespace VBClasses
             desc = "Create a Delaunay map using the RedCloud maxDist points."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
+            dReference.Run(emptyMat)
             fLess.Run(task.gray)
 
             Static myHeartBeat As Boolean
@@ -556,14 +564,14 @@ Namespace VBClasses
                     IDMap.SetTo(0)
                     facetList = Delaunay_Basics.buildFacets(ptList)
                     For i = 0 To facetList.Count - 1
-                        Dim index = task.dReference.dst2.Get(Of Byte)(ptList(i).Y, ptList(i).X)
+                        Dim index = dReference.dst2.Get(Of Byte)(ptList(i).Y, ptList(i).X)
                         FillConvexPoly(IDMap, facetList(i), index, LineTypes.Link4)
                     Next
 
                     For Each rc In redCloud.rcList
                         If rc.contour.Count = 0 Then Continue For
                         DrawTour(dst2(rc.rect), rc.contoursEx, task.scalarColors(rc.ID), -1)
-                        rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                        rc.ID = dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                         DrawTour(IDMap(rc.rect), rc.contoursEx, rc.ID, -1)
                         DrawTour(dst2(rc.rect), rc.contoursEx, black, task.lineWidth)
                     Next

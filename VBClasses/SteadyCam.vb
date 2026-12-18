@@ -217,14 +217,16 @@ Namespace VBClasses
 
     Public Class SteadyCam_MapTest : Inherits TaskParent
         Dim fLess As New FeatureLess_BasicsWithDelaunay
+        Dim dReference As New Grid_ReferenceMap
         Public Sub New()
             If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             labels(2) = "Testing the SteadyCam translation "
             desc = "Testing the steadyCam translation from the current frame to the heartbeat map."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
+            dReference.Run(emptyMat)
             fLess.Run(task.gray)
-            dst2 = task.dReference.dst2
+            dst2 = dReference.dst2
             For Each pt In fLess.delaunayFless.ptList
                 Dim ptx = WarpAffine_Basics.WarpPoint(pt, task.steadyCam.inverseM)
                 ptx = validatePoint(ptx)

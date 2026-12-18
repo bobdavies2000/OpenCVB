@@ -670,10 +670,12 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_Basics
+        Dim dReference As New Grid_ReferenceMap
         Public Sub New()
             desc = "FloodFill cells in the Color8U input and track them if above a minimum size."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
+            dReference.Run(emptyMat)
             fLess.Run(task.gray)
 
             Dim mask As New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
@@ -687,7 +689,7 @@ Namespace VBClasses
                         Dim index = sortList.Count
                         Dim count = FloodFill(task.color8U.dst2, mask, New cv.Point(x, y), index, rect, 0, 0, flags)
                         If count >= task.minCellSize Then
-                            Dim rc = New rcData(task.color8U.dst2(rect), rect, index) With {.index = index}
+                            Dim rc = New rcData(task.color8U.dst2(rect), rect, index) With {.Index = index}
                             sortList.Add(rc.pixels, rc)
                         Else
                             If count > 0 Then mask(rect).SetTo(0, task.color8U.dst2(rect)) ' add the small fragments back to the pool.
@@ -699,12 +701,12 @@ Namespace VBClasses
             ' remove cells that are completely contained in other cells
             Dim nextList As New List(Of rcData)(sortList.Values)
             For Each rc In nextList
-                If rc.index < 0 Then Continue For
-                For i = rc.index + 1 To nextList.Count - 1
+                If rc.Index < 0 Then Continue For
+                For i = rc.Index + 1 To nextList.Count - 1
                     Dim rcNext = nextList(i)
                     If rcNext.rect = rc.rect Then Continue For
                     If rc.rect.Contains(rcNext.rect) Then
-                        If rcNext.index >= 0 Then
+                        If rcNext.Index >= 0 Then
                             mask(rc.rect).SetTo(0)
                             mask(rcNext.rect).SetTo(255, rcNext.mask)
                             mask(rc.rect) = mask(rc.rect) And rc.mask
@@ -723,9 +725,9 @@ Namespace VBClasses
             rcList.Add(New rcData) ' placeholder for zero...
             For Each rc In nextList
                 If rc.ID < 0 Then Continue For ' remove duplicates.
-                rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                rc.ID = dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                 IDMap(rc.rect).SetTo(rc.ID, rc.mask)
-                rc.index = rcList.Count
+                rc.Index = rcList.Count
                 rcList.Add(rc)
             Next
 

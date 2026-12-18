@@ -4,7 +4,7 @@ Namespace VBClasses
     Public Class Disparity_Basics : Inherits TaskParent
         Public Sub New()
             dst1 = New Mat(dst2.Size, MatType.CV_32F, 0)
-            desc = "Create a disparity map from depth for each depth pixel (disparity = baseline * fx / Z)."
+            desc = "Cursor.ai: Create a disparity map from depth for each depth pixel (disparity = baseline * fx / Z)."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             Dim depth = task.pcSplit(2)

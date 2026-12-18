@@ -130,7 +130,7 @@ Namespace VBClasses
         End Sub
         Private Sub MotionPixelSlider_ValueChanged(sender As Object, e As EventArgs) Handles MotionPixelSlider.ValueChanged
             task.optionsChanged = True
-            MotionPixelLabel1.Text = CStr(task.fOptions.MotionPixelSlider.Value)
+            MotionPixelLabel1.Text = CStr(MotionPixelSlider.Value)
         End Sub
 
 

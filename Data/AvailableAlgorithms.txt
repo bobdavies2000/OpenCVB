@@ -110,6 +110,7 @@ Depth_MaskStable
 Depth_MaskUnstable
 Depth_Outline
 Depth_Sigma
+Depth_SigmaLimited
 Depth_StabilizerBrick
 Depth_WorldXYZ
 DepthColorizer_Basics

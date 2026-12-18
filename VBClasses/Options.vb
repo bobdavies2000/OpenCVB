@@ -7923,6 +7923,21 @@ Namespace VBClasses
 
 
 
+    Public Class Options_SigmaLimited : Inherits OptionParent
+        Public sigmaLimit As Integer = 2
+        Public Sub New()
+            If sliders.Setup(traceName) Then
+                sliders.setupTrackBar("SigmaLimited", 1, 10, sigmaLimit)
+            End If
+        End Sub
+        Public Sub Run()
+            Static sigmaSlider = OptionParent.FindSlider("SigmaLimited")
+            sigmaLimit = sigmaSlider.Value
+        End Sub
+    End Class
+
+
+
     Public Class Options_Sigma : Inherits OptionParent
         Public sigmaLimit As Single = 10.0F
         Public Sub New()

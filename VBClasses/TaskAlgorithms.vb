@@ -20,7 +20,6 @@ Namespace VBClasses
 
             task.filterBasics = New Filter_Basics
             task.leftRightBrightness = New LeftRight_Brightness
-            task.dReference = New Grid_ReferenceMap
 
             HeartBeat_Basics.setHeartBeat()
         End Sub
@@ -61,8 +60,6 @@ Namespace VBClasses
                 task.motion.Run(task.gray)
                 task.stableGray.Run(task.gray)
             End If
-
-            task.dReference.Run(task.gray)
 
             If task.pixelViewerOn Then
                 If task.PixelViewer Is Nothing Then

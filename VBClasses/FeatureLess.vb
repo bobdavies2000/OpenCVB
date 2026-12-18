@@ -2151,6 +2151,7 @@ Namespace VBClasses
     Public Class FeatureLess_SteadyCam : Inherits TaskParent
         Public rcList As New List(Of rcData)
         Dim fLess As New FeatureLess_BasicsWithDelaunay
+        Dim dReference As New Grid_ReferenceMap
         Public Sub New()
             If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If task.redC Is Nothing Then task.redC = New RedC_Basics
@@ -2159,6 +2160,8 @@ Namespace VBClasses
             desc = "Track the FeatureLess cells points."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
+            dReference.Run(emptyMat)
+
             fLess.Run(task.gray)
 
             dst0.SetTo(0)
@@ -2169,14 +2172,14 @@ Namespace VBClasses
                 Dim ptx = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.M)
                 ptx = validatePoint(ptx)
                 Line(dst3, rc.maxDist, ptx, white, task.lineWidth)
-                rc.ID = task.dReference.dst2.Get(Of Byte)(ptx.Y, ptx.X)
+                rc.ID = dReference.dst2.Get(Of Byte)(ptx.Y, ptx.X)
                 rcList.Add(rc)
                 dst0(rc.rect).SetTo(rc.ID, rc.mask)
             Next
 
             dst2 = ApplyPal(dst0, 0)
 
-            WarpAffine(task.dReference.dst2, dst3, task.steadyCam.M, src.Size, InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(0))
+            WarpAffine(dReference.dst2, dst3, task.steadyCam.M, src.Size, InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(0))
 
             labels(2) = CStr(task.redC.rcList.Count) + " were mapped to " + CStr(fLess.delaunayFless.ptList.Count) + " cells"
             labels(3) = CStr(task.redC.rcList.Count) + " cells were found"
@@ -2218,7 +2221,7 @@ Namespace VBClasses
                     Rectangle(dst3, r, white, task.lineWidth)
                 Next
 
-                Dim index = task.grid.Map.Get(Of Integer)(task.clickPoint.Y, task.clickPoint.X)
+                Dim index = task.grid.map.Get(Of Integer)(task.clickPoint.Y, task.clickPoint.X)
                 Dim mm = GetMinMax(task.gray(task.grid.rects(index)))
                 SetTrueText("Click on any grid rect to see its grayscale range." + vbCrLf +
                             "Min gray = " + mm.minVal.ToString(fmt0) + vbCrLf +
@@ -2239,6 +2242,7 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Public IDMap As New cv.Mat(dst2.Size, cv.MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_BasicsWithDelaunay
+        Dim dReference As New Grid_ReferenceMap
         Public Sub New()
             If task.steadyCam Is Nothing Then task.steadyCam = New SteadyCam_Basics
             If standalone Then task.gOptions.showMyDst1.Checked = True
@@ -2247,9 +2251,10 @@ Namespace VBClasses
                    "  No cost function needed."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
+            dReference.Run(emptyMat)
             fLess.Run(task.gray)
 
-            dst1 = task.dReference.dst2
+            dst1 = dReference.dst2
             If fLess.rcList.Count = 0 Then Exit Sub
 
             If task.heartBeatLT Or fLess.delaunayFless.snapshotList.Count < 2 Then dst3 = fLess.dst3
@@ -2259,13 +2264,13 @@ Namespace VBClasses
             rcList.Add(New rcData())
             Dim usedList As New List(Of Integer)
             For Each rcPrev In fLess.delaunayFless.snapshotList
-                If rcPrev.index = 0 Then Continue For
+                If rcPrev.Index = 0 Then Continue For
                 Dim pt = WarpAffine_Basics.WarpPoint(rcPrev.maxDist, task.steadyCam.inverseM)
                 For Each rc In fLess.rcList
                     If rc.ID = 0 Then Continue For
                     If rc.rect.Contains(pt) Then
                         If usedList.Contains(rc.ID) = False Then
-                            rc.ID = rcPrev.index
+                            rc.ID = rcPrev.Index
                             IDMap(rc.rect).SetTo(rc.ID, rc.mask)
                             rcList.Add(rc)
                             usedList.Add(rc.ID)
@@ -2290,7 +2295,7 @@ Namespace VBClasses
                 dst2 = ApplyPal(IDMap, 0)
 
                 For Each rc In fLess.delaunayFless.snapshotList
-                    If rc.index = 0 Then Continue For
+                    If rc.Index = 0 Then Continue For
                     If rc.ID <> 0 Then
                         Dim pt = WarpAffine_Basics.WarpPoint(rc.maxDist, task.steadyCam.inverseM)
                         Circle(dst2, pt, task.DotSize + 2, black, -1)

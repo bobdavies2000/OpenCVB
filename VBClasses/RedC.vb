@@ -268,11 +268,13 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Public mask As New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
         Dim fLess As New FeatureLess_Basics
+        Dim dReference As New Grid_ReferenceMap
         Public Sub New()
             labels(3) = "CV_8U version of dst2.  Each cell's ID is displayed."
             desc = "FloodFill cells in the Color8U input and track them if above a minimum size."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
+            dReference.Run(emptyMat)
             fLess.Run(task.gray)
 
             If standalone Or src.Channels <> 1 Then
@@ -293,7 +295,7 @@ Namespace VBClasses
 
                         If count > task.minCellSize Then
                             Dim rc = New rcData(src(rect), rect, index) With {.ID = index, .Index = index}
-                            Dim ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                            Dim ID = dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                             mask(rect).SetTo(ID, rc.mask)
                             rc.ID = ID
                             rcList.Add(rc)
@@ -450,7 +452,7 @@ Namespace VBClasses
 
             Dim usedList As New List(Of Byte)
             For Each rc In task.redC.rcList
-                If rc.index = 0 Then Continue For
+                If rc.Index = 0 Then Continue For
                 Circle(dst2, rc.maxDist, task.DotSize, task.highlight, -1)
                 If usedList.Contains(rc.ID) = False Then usedList.Add(rc.ID)
             Next
@@ -470,6 +472,7 @@ Namespace VBClasses
 
     Public Class XR_RedC_Missing : Inherits TaskParent
         Dim fLess As New FeatureLess_Basics
+        Dim dReference As New Grid_ReferenceMap
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
             dst0 = New cv.Mat(dst0.Size, cv.MatType.CV_8U, 0)
@@ -477,16 +480,17 @@ Namespace VBClasses
             desc = "Find the cells which are missing."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
+            dReference.Run(emptyMat)
             fLess.Run(task.gray)
 
             Dim lastList As New List(Of rcData)(task.redC.rcList)
             dst2 = task.redC.dst2
-            dst3 = task.dReference.dst2
+            dst3 = dReference.dst2
             labels(2) = task.redC.labels(2)
 
             Dim usedList As New SortedList(Of Integer, Byte)(New compareAllowIdenticalInteger)
             For Each rc In task.redC.rcList
-                If usedList.ContainsKey(rc.ID) = False Then usedList.Add(rc.ID, rc.index)
+                If usedList.ContainsKey(rc.ID) = False Then usedList.Add(rc.ID, rc.Index)
             Next
 
             dst0.SetTo(0)
@@ -733,11 +737,13 @@ Namespace VBClasses
         Public rcList As New List(Of rcData)
         Public IDMap As New Mat(dst2.Size, MatType.CV_8U, 0)
         Public mask As New Mat(New Size(dst2.Width + 2, dst2.Height + 2), MatType.CV_8U, 0)
+        Dim dReference As New Grid_ReferenceMap
         Public Sub New()
             labels(3) = "CV_8U version of dst2."
             desc = "FloodFill cells in the Color8U input and track them if above a minimum size."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
+            dReference.Run(emptyMat)
             If src.Channels <> 1 Then src = task.color8U.dst2
 
             Dim rect As cv.Rect
@@ -754,7 +760,7 @@ Namespace VBClasses
 
                         If count > task.minCellSize Then
                             Dim rc = New rcData(src(rect), rect, index) With {.ID = index, .Index = index}
-                            rc.ID = task.dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
+                            rc.ID = dReference.dst2.Get(Of Byte)(rc.maxDist.Y, rc.maxDist.X)
                             mask(rect).SetTo(rc.ID, rc.mask)
                             sortList.Add(rc.pixels, rc)
                             index += 1
