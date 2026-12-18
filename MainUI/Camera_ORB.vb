@@ -13,6 +13,19 @@ Namespace MainApp
         Dim acceleration As cv.Point3f, angularVelocity As cv.Point3f, timeStamp As Int64
         Dim PtCloud As New PointCloudFilter
         Dim initialTime As Int64 = timeStamp
+        ' Left, right, depth, and color can arrive in separate framesets.
+        ' System timestamps are milliseconds, and frames from the same moment
+        ' arrive within a couple of milliseconds of each other.
+        Private Const MatchWindowMs As Long = 8
+        Private Const HeldFrameLimit As Integer = 45
+        Private Class HeldFrame
+            Public stamp As Long
+            Public image As cv.Mat
+        End Class
+        Dim heldColor As New List(Of HeldFrame)
+        Dim heldLeft As New List(Of HeldFrame)
+        Dim heldRight As New List(Of HeldFrame)
+        Dim heldDepth As New List(Of HeldFrame)
         ''' <summary>Get video stream profile; if requested w/h/format/fps is not supported, use device default (avoids "No matched video stream profile" error).</summary>
         Private Shared Function GetOrbVideoProfile(profileList As StreamProfileList, w As Integer, h As Integer, format As Format, fps As Integer) As StreamProfile
             Try
@@ -179,33 +192,30 @@ Namespace MainApp
             Dim lFrame = frames.GetFrame(FrameType.OB_FRAME_IR_LEFT)
             Dim rFrame = frames.GetFrame(FrameType.OB_FRAME_IR_RIGHT)
 
+            If cFrame IsNot Nothing Then HoldVideo(heldColor, cFrame, cv.MatType.CV_8UC3)
+            If lFrame IsNot Nothing Then HoldVideo(heldLeft, lFrame, cv.MatType.CV_8UC1)
+            If rFrame IsNot Nothing Then HoldVideo(heldRight, rFrame, cv.MatType.CV_8UC1)
+            If dFrame IsNot Nothing Then HoldDepth(dFrame)
+
+            If cFrame IsNot Nothing Then cFrame.Dispose()
+            If dFrame IsNot Nothing Then dFrame.Dispose()
+            If lFrame IsNot Nothing Then lFrame.Dispose()
+            If rFrame IsNot Nothing Then rFrame.Dispose()
+            frames.Dispose()
+
+            Dim matchedColor As HeldFrame = Nothing
+            Dim matchedLeft As HeldFrame = Nothing
+            Dim matchedRight As HeldFrame = Nothing
+            Dim matchedDepth As HeldFrame = Nothing
+            If Not TryMatch(matchedColor, matchedLeft, matchedRight, matchedDepth) Then Return
+
             SyncLock cameraMutex
-                If cFrame IsNot Nothing Then
-                    CopyToWorkRes(cFrame, cv.MatType.CV_8UC3, color)
-                End If
-
-                If lFrame IsNot Nothing Then
-                    Dim leftVideo = lFrame.As(Of VideoFrame)()
-                    CopyToWorkRes(leftVideo, cv.MatType.CV_8UC1, leftView)
-                    If leftVideo IsNot Nothing Then leftVideo.Dispose()
-                End If
-
-                If rFrame IsNot Nothing Then
-                    Dim rightVideo = rFrame.As(Of VideoFrame)()
-                    CopyToWorkRes(rightVideo, cv.MatType.CV_8UC1, rightView)
-                    If rightVideo IsNot Nothing Then rightVideo.Dispose()
-                End If
-
-                If dFrame IsNot Nothing Then
-                    ' Pipeline D2C has already placed this depth on the color pixels.
-                    CopyToWorkRes(dFrame, cv.MatType.CV_16UC1, depth16u)
-                    Dim scale = dFrame.GetValueScale()
-                    If scale > 0.0F AndAlso Math.Abs(scale - 1.0F) > 0.001F Then
-                        depth16u.ConvertTo(depth16u, depth16u.Type(), scale)
-                    End If
-                    pointCloud = ComputePointCloud(depth16u, calibData.rgbIntrinsics)
-                    disparity = ComputeDisparity(depth16u)
-                End If
+                matchedColor.image.CopyTo(color)
+                matchedLeft.image.CopyTo(leftView)
+                matchedRight.image.CopyTo(rightView)
+                matchedDepth.image.CopyTo(depth16u)
+                pointCloud = ComputePointCloud(depth16u, calibData.rgbIntrinsics)
+                disparity = ComputeDisparity(depth16u)
 
                 IMU_AngularVelocity = angularVelocity
                 IMU_Acceleration = acceleration
@@ -213,7 +223,80 @@ Namespace MainApp
                 IMU_FrameTime = timeStamp - initialTime
             End SyncLock
 
+            DropPublished(heldColor, matchedColor.stamp)
+            DropPublished(heldLeft, matchedLeft.stamp)
+            DropPublished(heldRight, matchedRight.stamp)
+            DropPublished(heldDepth, matchedDepth.stamp)
+
             MyBase.GetNextFrameCounts()
+        End Sub
+
+        Private Sub HoldVideo(queue As List(Of HeldFrame), frame As Frame, matType As cv.MatType)
+            Dim video = frame.As(Of VideoFrame)()
+            If video Is Nothing Then Return
+            Dim image As New cv.Mat(workRes, matType)
+            CopyToWorkRes(video, matType, image)
+            Remember(queue, CLng(frame.GetSystemTimeStamp()), image)
+            video.Dispose()
+        End Sub
+
+        Private Sub HoldDepth(frame As DepthFrame)
+            Dim image As New cv.Mat(workRes, cv.MatType.CV_16UC1)
+            ' Pipeline D2C has already placed this depth on the color pixels.
+            CopyToWorkRes(frame, cv.MatType.CV_16UC1, image)
+            Dim scale = frame.GetValueScale()
+            If scale > 0.0F AndAlso Math.Abs(scale - 1.0F) > 0.001F Then
+                image.ConvertTo(image, image.Type(), scale)
+            End If
+            Remember(heldDepth, CLng(frame.GetSystemTimeStamp()), image)
+        End Sub
+
+        Private Sub Remember(queue As List(Of HeldFrame), stamp As Long, image As cv.Mat)
+            queue.Add(New HeldFrame With {.stamp = stamp, .image = image})
+            While queue.Count > HeldFrameLimit
+                queue(0).image.Dispose()
+                queue.RemoveAt(0)
+            End While
+        End Sub
+
+        Private Function Closest(queue As List(Of HeldFrame), stamp As Long) As HeldFrame
+            Dim best As HeldFrame = Nothing
+            Dim bestDelta As Long = Long.MaxValue
+            For Each item In queue
+                Dim delta = Math.Abs(item.stamp - stamp)
+                If delta < bestDelta Then
+                    bestDelta = delta
+                    best = item
+                End If
+            Next
+            If best Is Nothing OrElse bestDelta > MatchWindowMs Then Return Nothing
+            Return best
+        End Function
+
+        Private Function TryMatch(ByRef matchedColor As HeldFrame, ByRef matchedLeft As HeldFrame,
+                                  ByRef matchedRight As HeldFrame, ByRef matchedDepth As HeldFrame) As Boolean
+            For Each colorFrame In heldColor
+                Dim leftFrame = Closest(heldLeft, colorFrame.stamp)
+                Dim rightFrame = Closest(heldRight, colorFrame.stamp)
+                Dim depthFrame = Closest(heldDepth, colorFrame.stamp)
+                If leftFrame IsNot Nothing AndAlso rightFrame IsNot Nothing AndAlso depthFrame IsNot Nothing Then
+                    matchedColor = colorFrame
+                    matchedLeft = leftFrame
+                    matchedRight = rightFrame
+                    matchedDepth = depthFrame
+                    Return True
+                End If
+            Next
+            Return False
+        End Function
+
+        Private Sub DropPublished(queue As List(Of HeldFrame), stamp As Long)
+            For i = queue.Count - 1 To 0 Step -1
+                If queue(i).stamp <= stamp Then
+                    queue(i).image.Dispose()
+                    queue.RemoveAt(i)
+                End If
+            Next
         End Sub
 
         Public Overrides Sub StopCamera()

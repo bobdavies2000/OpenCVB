@@ -11,7 +11,7 @@ Namespace VBClasses
             desc = "Display the left and right views as they came from the camera."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            If task.Settings.cameraName.Contains("StereoLabs") Then
+            If task.Settings.cameraName.Contains("StereoLabs") OrElse task.Settings.cameraName.StartsWith("Oak-") OrElse task.Settings.cameraName.Contains("Orbbec") Then
                 dst2 = task.leftView.Clone
                 dst3 = task.rightView.Clone
             Else
@@ -156,8 +156,15 @@ Namespace VBClasses
     Public Class LeftRight_Brightness : Inherits TaskParent
         Dim Options As New Options_BrightnessContrast
         Public Sub New()
-            OptionParent.FindSlider("Alpha (contrast)").Value = 650
-            OptionParent.FindSlider("Beta (brightness)").Value = -85
+            ' Oak mono images are dark infrared. A negative beta clips them to black
+            ' before the contrast stretch, so leave the scale at 1 and the offset at 0.
+            If task.Settings.cameraName.StartsWith("Oak-") Then
+                OptionParent.FindSlider("Alpha (contrast)").Value = 500
+                OptionParent.FindSlider("Beta (brightness)").Value = 0
+            Else
+                OptionParent.FindSlider("Alpha (contrast)").Value = 650
+                OptionParent.FindSlider("Beta (brightness)").Value = -85
+            End If
             desc = "Implement brightness/contrast for the grayscale left/right views"
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)

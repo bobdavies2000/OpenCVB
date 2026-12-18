@@ -27,7 +27,9 @@
     -   The disparity map allows easy translation from right to left.
 -   Depth_Sigma limits depth outliers based on the standard deviation.
 -   Disparity images are now available for RealSense, Orbbec, and ZED cameras.
--   Oak-3 camera support has been restored – including disparity support.
+-   Oak-D camera support has been restored – including disparity support.
+    -   Oak-D 3 camera tested and working.
+    -   Oak-D 4 camera untested yet. (Special network adapter required.)
 
 **December 9, 2026 – C++ Supprt, Oak-D**
 

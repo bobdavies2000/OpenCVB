@@ -3744,7 +3744,7 @@ Namespace VBClasses
         Public Sub New()
             Dim alphaDefault = 2000
             Dim betaDefault = -100
-            If task.Settings.cameraName = "Oak-D camera" Then
+            If task.Settings.cameraName.StartsWith("Oak-") Then
                 alphaDefault = 500
                 betaDefault = 0
             End If
