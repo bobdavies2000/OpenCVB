@@ -30,6 +30,14 @@ Namespace MainApp
         End Function
 
         <DllImport("Cam_Oak-D.dll", CallingConvention:=CallingConvention.Cdecl)>
+        Private Shared Function OakDDepthWidth(cPtr As IntPtr) As Integer
+        End Function
+
+        <DllImport("Cam_Oak-D.dll", CallingConvention:=CallingConvention.Cdecl)>
+        Private Shared Function OakDDepthHeight(cPtr As IntPtr) As Integer
+        End Function
+
+        <DllImport("Cam_Oak-D.dll", CallingConvention:=CallingConvention.Cdecl)>
         Private Shared Function OakDGyro(cPtr As IntPtr) As IntPtr
         End Function
 
@@ -59,6 +67,14 @@ Namespace MainApp
 
         <DllImport("Cam_Oak-D.dll", CallingConvention:=CallingConvention.Cdecl)>
         Private Shared Function OakDDisparity(cPtr As IntPtr) As IntPtr
+        End Function
+
+        <DllImport("Cam_Oak-D.dll", CallingConvention:=CallingConvention.Cdecl)>
+        Private Shared Function OakDDisparityWidth(cPtr As IntPtr) As Integer
+        End Function
+
+        <DllImport("Cam_Oak-D.dll", CallingConvention:=CallingConvention.Cdecl)>
+        Private Shared Function OakDDisparityHeight(cPtr As IntPtr) As Integer
         End Function
 
         Private cPtr As IntPtr
@@ -200,16 +216,10 @@ Namespace MainApp
                 End If
 
                 Dim depthPtr = OakDRawDepth3D(cPtr)
-                If depthPtr <> IntPtr.Zero Then
-                    If deviceClass = 3 Then
-                        If rows = 720 Then
-                            depth16u = cv.Mat.FromPixelData(360, 640, cv.MatType.CV_16UC1, depthPtr).Clone()
-                        Else
-                            depth16u = cv.Mat.FromPixelData(240, 320, cv.MatType.CV_16UC1, depthPtr).Clone()
-                        End If
-                    Else
-                        depth16u = cv.Mat.FromPixelData(rows, cols, cv.MatType.CV_16UC1, depthPtr).Clone()
-                    End If
+                Dim depthRows = OakDDepthHeight(cPtr)
+                Dim depthCols = OakDDepthWidth(cPtr)
+                If depthPtr <> IntPtr.Zero AndAlso depthRows > 0 AndAlso depthCols > 0 Then
+                    depth16u = cv.Mat.FromPixelData(depthRows, depthCols, cv.MatType.CV_16UC1, depthPtr).Clone()
                     cv.Cv2.Resize(depth16u, depth16u, workRes, 0, 0, cv.InterpolationFlags.Nearest)
                     pointCloud = ComputePointCloud(depth16u, calibData.leftIntrinsics)
                 End If
@@ -220,12 +230,12 @@ Namespace MainApp
                     cv.Cv2.Resize(color, color, workRes, 0, 0, cv.InterpolationFlags.Nearest)
                 End If
 
-                If deviceClass = 4 Then
-                    Dim disparityPtr = OakDDisparity(cPtr)
-                    If disparityPtr <> IntPtr.Zero Then
-                        disparity = cv.Mat.FromPixelData(rows, cols, cv.MatType.CV_8UC1, disparityPtr).Clone()
-                        cv.Cv2.Resize(disparity, disparity, workRes, 0, 0, cv.InterpolationFlags.Nearest)
-                    End If
+                Dim disparityPtr = OakDDisparity(cPtr)
+                Dim disparityRows = OakDDisparityHeight(cPtr)
+                Dim disparityCols = OakDDisparityWidth(cPtr)
+                If disparityPtr <> IntPtr.Zero AndAlso disparityRows > 0 AndAlso disparityCols > 0 Then
+                    disparity = cv.Mat.FromPixelData(disparityRows, disparityCols, cv.MatType.CV_8UC1, disparityPtr).Clone()
+                    cv.Cv2.Resize(disparity, disparity, workRes, 0, 0, cv.InterpolationFlags.Nearest)
                 End If
 
                 Dim accelPtr = OakDAccel(cPtr)

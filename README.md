@@ -1,4 +1,4 @@
-**December 18, 2026 Options.vb, SteadyCam**
+**December 18, 2026 Options.vb, SteadyCam, TreeView, Depth Masks, Disparity, Oak-D**
 
 -   There are over 1600 algorithms in various stages of development.
     -   1607 classes will be visible in the user interface
@@ -10,7 +10,7 @@
 -   Removing the C++ code prompted a review of Options.vb.
     -   The review meant 2000 lines of code were commented out.
     -   Number of lines per algorithm dropped.
--   The SteadCam_Basics algorithm is now an optional task algorithm.
+-   The SteadyCam_Basics algorithm is now an optional task algorithm.
     -   Only algorithms that need it should call the constructor.
     -   It improves the frame rate and the M value can then be shared.
 -   OpenCVB was upgraded to the latest OpenCVSharp [**5.1.0.20261212**](https://github.com/shimat/opencvsharp/releases/tag/5.1.0.20261212)
@@ -26,7 +26,8 @@
 -   Disparity_Basics builds a disparity map for left/right translations.
     -   The disparity map allows easy translation from right to left.
 -   Depth_Sigma limits depth outliers based on the standard deviation.
--   Oak-3 and Oak-4 camera support is temporarily dropped as well.
+-   Disparity images are now available for RealSense, Orbbec, and ZED cameras.
+-   Oak-3 camera support has been restored – including disparity support.
 
 **December 9, 2026 – C++ Supprt, Oak-D**
 

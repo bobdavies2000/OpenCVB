@@ -55,6 +55,45 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="..\bin\Cam_Oak-D.dll" Condition="Exists('..\bin\Cam_Oak-D.dll')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>Cam_Oak-D.dll</Link>
+    </Content>
+    <Content Include="..\bin\libusb-1.0d.dll" Condition="Exists('..\bin\libusb-1.0d.dll')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>libusb-1.0d.dll</Link>
+    </Content>
+    <Content Include="..\bin\opencv_core4140d.dll" Condition="Exists('..\bin\opencv_core4140d.dll')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>opencv_core4140d.dll</Link>
+    </Content>
+    <Content Include="..\bin\opencv_imgproc4140d.dll" Condition="Exists('..\bin\opencv_imgproc4140d.dll')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>opencv_imgproc4140d.dll</Link>
+    </Content>
+    <Content Include="..\bin\opencv_imgcodecs4140d.dll" Condition="Exists('..\bin\opencv_imgcodecs4140d.dll')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>opencv_imgcodecs4140d.dll</Link>
+    </Content>
+    <Content Include="..\bin\opencv_videoio4140d.dll" Condition="Exists('..\bin\opencv_videoio4140d.dll')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>opencv_videoio4140d.dll</Link>
+    </Content>
+    <Content Include="..\bin\opencv_calib3d4140d.dll" Condition="Exists('..\bin\opencv_calib3d4140d.dll')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>opencv_calib3d4140d.dll</Link>
+    </Content>
+    <Content Include="..\bin\opencv_features2d4140d.dll" Condition="Exists('..\bin\opencv_features2d4140d.dll')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>opencv_features2d4140d.dll</Link>
+    </Content>
+    <Content Include="..\bin\opencv_flann4140d.dll" Condition="Exists('..\bin\opencv_flann4140d.dll')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>opencv_flann4140d.dll</Link>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
     <Reference Include="ob_csharp">
       <HintPath>..\OrbbecSDK_CSharp\Build\Release\ob_csharp.dll</HintPath>
       <Private>True</Private>

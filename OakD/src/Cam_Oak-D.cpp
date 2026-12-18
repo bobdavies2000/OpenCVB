@@ -1,39 +1,47 @@
-#include <iostream>
+#include <algorithm>
+#include <chrono>
+#include <cstring>
 #include <memory>
 #include <stdexcept>
+#include <string>
+#include <vector>
+
 #include "depthai/depthai.hpp"
 #include "depthai/pipeline/datatype/StereoDepthConfig.hpp"
 #include "depthai/pipeline/node/StereoDepth.hpp"
-#include "depthai/properties/StereoDepthProperties.hpp"
-#include "../CPP_Native/PragmaLibs.h"
-#include <string>
 
 using namespace std;
-using namespace cv;
 
 constexpr float FPS = 30.0f;
 
 static std::vector<dai::DeviceInfo> devList;
 static int devIndex = -1;
 
+static void copySpan(dai::span<uint8_t> bytes, std::vector<uint8_t>& dst) {
+	dst.assign(bytes.begin(), bytes.end());
+}
+
 class OakDCamera
 {
-private:
 public:
 	std::unique_ptr<dai::Pipeline> pipeline;
 	std::shared_ptr<dai::Device> device;
-	Mat rgb, leftView, rightView, depth16u, disparity;
+	std::vector<uint8_t> rgb, leftView, rightView, depth16u, disparity;
+	int rgbRows = 0, rgbCols = 0;
+	int leftRows = 0, leftCols = 0;
+	int rightRows = 0, rightCols = 0;
+	int depthRows = 0, depthCols = 0;
+	int disparityRows = 0, disparityCols = 0;
 	dai::CalibrationHandler deviceCalib;
-	double imuTimeStamp;
+	double imuTimeStamp = 0;
 	bool firstTs = false;
-	std::chrono::time_point<std::chrono::steady_clock, std::chrono::steady_clock::duration> baseTs; 
+	std::chrono::time_point<std::chrono::steady_clock, std::chrono::steady_clock::duration> baseTs;
 	int captureRows, captureCols;
 	float maxDisparity = 1;
-	float disparityFactor = 1;
 
-	float intrinsics[9]; 
-	float extrinsicsRGBtoLeft[12];
-	float extrinsicsLeftToRight[12];
+	float intrinsics[9]{};
+	float extrinsicsRGBtoLeft[12]{};
+	float extrinsicsLeftToRight[12]{};
 
 	std::shared_ptr<dai::MessageQueue> qLeft;
 	std::shared_ptr<dai::MessageQueue> qRight;
@@ -61,38 +69,27 @@ public:
 		pipeline = std::make_unique<dai::Pipeline>(device);
 
 		auto pipeIMU = pipeline->create<dai::node::IMU>();
-
-		// Enable ACCELEROMETER_RAW at 480 hz rate
 		pipeIMU->enableIMUSensor(dai::IMUSensor::ACCELEROMETER_RAW, 480);
-		// Enable GYROSCOPE_RAW at 400 hz rate
 		pipeIMU->enableIMUSensor(dai::IMUSensor::GYROSCOPE_RAW, 400);
-
-		// Set batch report threshold and max batch reports
 		pipeIMU->setBatchReportThreshold(1);
 		pipeIMU->setMaxBatchReports(10);
-
 		qIMU = pipeIMU->out.createOutputQueue(50, false);
 
-		// Define sources and outputs
 		auto pipeRGB = pipeline->create<dai::node::Camera>()->build(dai::CameraBoardSocket::CAM_A);
 		auto pipeLeft = pipeline->create<dai::node::Camera>()->build(dai::CameraBoardSocket::CAM_B);
 		auto pipeRight = pipeline->create<dai::node::Camera>()->build(dai::CameraBoardSocket::CAM_C);
 		auto pipeStereo = pipeline->create<dai::node::StereoDepth>();
 
-		// Properties
-		auto* outRGB = pipeRGB->requestOutput({ captureCols, captureRows });
-		auto* outLeft = pipeLeft->requestOutput({ captureCols, captureRows });
-		auto* outRight = pipeRight->requestOutput({ captureCols, captureRows });
+		auto* outRGB = pipeRGB->requestOutput({captureCols, captureRows}, dai::ImgFrame::Type::BGR888i, dai::ImgResizeMode::CROP, FPS);
+		auto* outLeft = pipeLeft->requestOutput({captureCols, captureRows}, dai::ImgFrame::Type::GRAY8, dai::ImgResizeMode::CROP, FPS);
+		auto* outRight = pipeRight->requestOutput({captureCols, captureRows}, dai::ImgFrame::Type::GRAY8, dai::ImgResizeMode::CROP, FPS);
 
-		// Create a node that will produce the depth map
 		pipeStereo->build(*outLeft, *outRight, dai::node::StereoDepth::PresetMode::DEFAULT);
-		// Options: MEDIAN_OFF, KERNEL_3x3, KERNEL_5x5, KERNEL_7x7 (default)
 		pipeStereo->initialConfig->setMedianFilter(dai::StereoDepthConfig::MedianFilter::KERNEL_7x7);
 		pipeStereo->setLeftRightCheck(true);
 		pipeStereo->setExtendedDisparity(false);
 		pipeStereo->setSubpixel(false);
 
-		// Output queue will be used to get the raw depth frames from the outputs defined above
 		qDepth = pipeStereo->depth.createOutputQueue();
 		qDisparity = pipeStereo->disparity.createOutputQueue();
 		qRGB = outRGB->createOutputQueue();
@@ -106,9 +103,35 @@ public:
 
 		int maxIntDisparity = pipeStereo->initialConfig->getMaxDisparity();
 		maxDisparity = static_cast<float>(maxIntDisparity);
-		disparityFactor = maxDisparity > 0 ? 255.0f / maxDisparity : 1.0f;
 	}
 
+	void storeImage(const std::shared_ptr<dai::ImgFrame>& frame, std::vector<uint8_t>& dst, int& rows, int& cols)
+	{
+		rows = static_cast<int>(frame->getHeight());
+		cols = static_cast<int>(frame->getWidth());
+		copySpan(frame->getData(), dst);
+	}
+
+	void storeDisparity(const std::shared_ptr<dai::ImgFrame>& frame)
+	{
+		disparityRows = static_cast<int>(frame->getHeight());
+		disparityCols = static_cast<int>(frame->getWidth());
+		auto bytes = frame->getData();
+		auto type = frame->getType();
+		if (type == dai::ImgFrame::Type::RAW16) {
+			const auto* src = reinterpret_cast<const uint16_t*>(bytes.data());
+			size_t count = bytes.size() / sizeof(uint16_t);
+			disparity.resize(count);
+			float scale = maxDisparity > 0 ? 255.0f / maxDisparity : 1.0f;
+			for (size_t i = 0; i < count; i++) {
+				float v = static_cast<float>(src[i]) * scale;
+				if (v > 255.0f) v = 255.0f;
+				disparity[i] = static_cast<uint8_t>(v);
+			}
+		} else {
+			copySpan(bytes, disparity);
+		}
+	}
 
 	void waitForFrame()
 	{
@@ -122,29 +145,13 @@ public:
 		auto inLeft = qLeft->get<dai::ImgFrame>();
 		auto inRight = qRight->get<dai::ImgFrame>();
 
-		auto depthFrame = inDepth->getFrame();
-		depthFrame.convertTo(depth16u, CV_16UC1, 1);
+		storeImage(inDepth, depth16u, depthRows, depthCols);
+		storeImage(inRGB, rgb, rgbRows, rgbCols);
+		storeImage(inLeft, leftView, leftRows, leftCols);
+		storeImage(inRight, rightView, rightRows, rightCols);
+		storeDisparity(inDisparity);
 
-		rgb = inRGB->getCvFrame();
-		
-		// Get left and right frames (mono cameras - should be CV_8UC1)
-		leftView = inLeft->getFrame().clone();
-		rightView = inRight->getFrame().clone();
-		
-		// Get disparity frame and resize to match capture resolution
-		// Disparity is CV_16UC1 (16-bit) when subpixel is enabled, CV_8UC1 otherwise
-		auto disparityFrame = inDisparity->getFrame();
-		
-		// Convert disparity to 8-bit for visualization (0-255 range)
-		// maxDisparity already accounts for subpixel multiplier if enabled
-		// Disparity values are in pixels (with subpixel precision), not depth in mm
-		if (maxDisparity > 0) {
-			disparityFrame.convertTo(disparity, CV_8UC1, 255.0f / maxDisparity);
-		} else {
-			disparityFrame.convertTo(disparity, CV_8UC1);
-		}
-
-		auto imuData = qIMU->get<dai::IMUData>();
+		auto imuData = qIMU->tryGet<dai::IMUData>();
 		if (imuData != nullptr)
 		{
 			for (const auto& imuPacket : imuData->packets) {
@@ -162,7 +169,7 @@ public:
 			}
 		}
 	}
-	
+
 	~OakDCamera()
 	{
 		if (pipeline) {
@@ -172,12 +179,16 @@ public:
 	}
 };
 
-extern "C" __declspec(dllexport) int* OakDRawDepth3D(OakDCamera* cPtr) { return (int*)cPtr->depth16u.data; }
-extern "C" __declspec(dllexport) int* OakDDisparity(OakDCamera* cPtr) { return (int*)cPtr->disparity.data; }
+extern "C" __declspec(dllexport) int* OakDRawDepth3D(OakDCamera* cPtr) { return (int*)cPtr->depth16u.data(); }
+extern "C" __declspec(dllexport) int OakDDepthWidth(OakDCamera* cPtr) { return cPtr->depthCols; }
+extern "C" __declspec(dllexport) int OakDDepthHeight(OakDCamera* cPtr) { return cPtr->depthRows; }
+extern "C" __declspec(dllexport) int* OakDDisparity(OakDCamera* cPtr) { return (int*)cPtr->disparity.data(); }
+extern "C" __declspec(dllexport) int OakDDisparityWidth(OakDCamera* cPtr) { return cPtr->disparityCols; }
+extern "C" __declspec(dllexport) int OakDDisparityHeight(OakDCamera* cPtr) { return cPtr->disparityRows; }
 extern "C" __declspec(dllexport) double OakDIMUTimeStamp(OakDCamera* cPtr) { return cPtr->imuTimeStamp; }
 extern "C" __declspec(dllexport) int* OakDGyro(OakDCamera* cPtr) { return (int*)&cPtr->gyroValues.x; }
 extern "C" __declspec(dllexport) int* OakDAccel(OakDCamera* cPtr) { return (int*)&cPtr->acceleroValues.x; }
-extern "C" __declspec(dllexport) int* OakDColor(OakDCamera* cPtr) { return (int*)cPtr->rgb.data; }
+extern "C" __declspec(dllexport) int* OakDColor(OakDCamera* cPtr) { return (int*)cPtr->rgb.data(); }
 extern "C" __declspec(dllexport) void OakDWaitForFrame(OakDCamera* cPtr) {
 	if (cPtr != nullptr) {
 		cPtr->waitForFrame();
@@ -185,10 +196,10 @@ extern "C" __declspec(dllexport) void OakDWaitForFrame(OakDCamera* cPtr) {
 }
 extern "C" __declspec(dllexport) void OakDLaserOff(OakDCamera* cPtr) { (void)cPtr; }
 extern "C" __declspec(dllexport) float OakDDisparityFactor(OakDCamera* cPtr) {
-	return cPtr != nullptr ? cPtr->disparityFactor : 0.0f;
+	return cPtr != nullptr && cPtr->maxDisparity > 0 ? 255.0f / cPtr->maxDisparity : 0.0f;
 }
-extern "C" __declspec(dllexport) int* OakDLeftImage(OakDCamera* cPtr) { return (int*)cPtr->leftView.data; }
-extern "C" __declspec(dllexport) int* OakDRightImage(OakDCamera* cPtr) { return (int*)cPtr->rightView.data; }
+extern "C" __declspec(dllexport) int* OakDLeftImage(OakDCamera* cPtr) { return (int*)cPtr->leftView.data(); }
+extern "C" __declspec(dllexport) int* OakDRightImage(OakDCamera* cPtr) { return (int*)cPtr->rightView.data(); }
 
 extern "C" __declspec(dllexport)
 int* OakDOpen(int captureWidth, int captureHeight, int deviceIndex)
@@ -205,22 +216,21 @@ extern "C" __declspec(dllexport)
 int* OakDintrinsics(OakDCamera* cPtr, int camera)
 {
 	std::vector<std::vector<float>> intrin;
-	if (camera == 1) // rgb camera
+	if (camera == 1)
 	{
 		intrin = cPtr->deviceCalib.getCameraIntrinsics(dai::CameraBoardSocket::CAM_A, cPtr->captureCols, cPtr->captureRows);
 	}
 	else {
-		if (camera == 2)  
+		if (camera == 2)
 			intrin = cPtr->deviceCalib.getCameraIntrinsics(dai::CameraBoardSocket::CAM_B, cPtr->captureCols, cPtr->captureRows);
 		else
-			intrin = cPtr->deviceCalib.getCameraIntrinsics(dai::CameraBoardSocket::CAM_C, cPtr->captureCols, cPtr->captureRows);  
+			intrin = cPtr->deviceCalib.getCameraIntrinsics(dai::CameraBoardSocket::CAM_C, cPtr->captureCols, cPtr->captureRows);
 	}
 
 	int i = 0;
-	for (auto row : intrin)  for (auto val : row) cPtr->intrinsics[i++] = val;
+	for (auto row : intrin) for (auto val : row) cPtr->intrinsics[i++] = val;
 	return (int*)&cPtr->intrinsics;
 }
-
 
 extern "C" __declspec(dllexport)
 int* OakDExtrinsicsRGBtoLeft(OakDCamera* cPtr)
@@ -241,7 +251,6 @@ int* OakDExtrinsicsRGBtoLeft(OakDCamera* cPtr)
 
 	return (int*)&cPtr->extrinsicsRGBtoLeft[0];
 }
-
 
 extern "C" __declspec(dllexport)
 int* OakDExtrinsicsLeftToRight(OakDCamera* cPtr)
@@ -279,7 +288,7 @@ extern "C" __declspec(dllexport) char* OakDNextDevice() {
 	auto calib = tempDevice->readCalibration();
 	auto eeprom = calib.getEepromData();
 	std::string productName = eeprom.productName;
-	tempDevice.reset(); // Close temporary connection
+	tempDevice.reset();
 
 	char* c = _strdup(productName.c_str());
 	return c;

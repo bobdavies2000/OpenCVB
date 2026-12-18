@@ -3,8 +3,12 @@ EXPORTS
     OakDAccel
     OakDColor
     OakDDevices
+    OakDDepthHeight
+    OakDDepthWidth
     OakDDisparity
     OakDDisparityFactor
+    OakDDisparityHeight
+    OakDDisparityWidth
     OakDExtrinsicsLeftToRight
     OakDExtrinsicsRGBtoLeft
     OakDGyro

@@ -7,10 +7,10 @@ Module GlobalVariables
                                                "Orbbec Gemini 335",
                                                "Orbbec Gemini 335L",
                                                "Orbbec Gemini 336L",
-                                               "StereoLabs ZED 2/2i"
+                                               "StereoLabs ZED 2/2i",
+                                               "Oak-3D camera",
+                                               "Oak-4D camera"
                                                })
-    '  "Oak-3D camera",
-    '"Oak-4D camera",
 
     Public Class GdiMonitor
         <DllImport("user32.dll")>
