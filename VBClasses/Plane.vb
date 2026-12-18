@@ -25,113 +25,113 @@ Namespace VBClasses
 
 
     '    ' http://www.ilikebigbits.com/blog/2015/3/2/plane-from-points
-    '    Public Class Plane_Basics : Inherits TaskParent
-    '        Dim frames As New History_Basics
-    '        Public Sub New()
-    '            labels = {"", "Top down mask after after thresholding heatmap", "Vertical regions", "Horizontal regions"}
-    '            desc = "Find the regions that are mostly vertical and mostly horizontal."
-    '        End Sub
-    '        Public Shared Function validContourPoint(rc As rcData, pt As cv.Point, offset As Integer) As cv.Point
-    '            If pt.X < rc.rect.Width And pt.Y < rc.rect.Height Then Return pt
-    '            Dim count = rc.contour.Count
-    '            For i = offset + 1 To rc.contour.Count - 1
-    '                pt = rc.contour(i Mod count)
-    '                If pt.X < rc.rect.Width And pt.Y < rc.rect.Height Then Return pt
-    '            Next
-    '            Return New cv.Point
-    '        End Function
-    '        Public Shared Function build3PointEquation(rc As rcData) As Vec4f
-    '            If rc.contour.Count < 3 Then Return New Vec4f
-    '            Dim offset = rc.contour.Count / 3
-    '            Dim p1 = validContourPoint(rc, rc.contour(offset * 0), offset * 0)
-    '            Dim p2 = validContourPoint(rc, rc.contour(offset * 1), offset * 1)
-    '            Dim p3 = validContourPoint(rc, rc.contour(offset * 2), offset * 2)
+    Public Class Plane_Test : Inherits TaskParent
+        Dim frames As New History_Basics
+        Public Sub New()
+            labels = {"", "Top down mask after after thresholding heatmap", "Vertical regions", "Horizontal regions"}
+            desc = "Find the regions that are mostly vertical and mostly horizontal."
+        End Sub
+        Public Shared Function validContourPoint(rc As rcData, pt As cv.Point, offset As Integer) As cv.Point
+            If pt.X < rc.rect.Width And pt.Y < rc.rect.Height Then Return pt
+            Dim count = rc.contour.Count
+            For i = offset + 1 To rc.contour.Count - 1
+                pt = rc.contour(i Mod count)
+                If pt.X < rc.rect.Width And pt.Y < rc.rect.Height Then Return pt
+            Next
+            Return New cv.Point
+        End Function
+        Public Shared Function build3PointEquation(rc As rcData) As Vec4f
+            If rc.contour.Count < 3 Then Return New Vec4f
+            Dim offset = rc.contour.Count / 3
+            Dim p1 = validContourPoint(rc, rc.contour(offset * 0), offset * 0)
+            Dim p2 = validContourPoint(rc, rc.contour(offset * 1), offset * 1)
+            Dim p3 = validContourPoint(rc, rc.contour(offset * 2), offset * 2)
 
-    '            Dim v1 = task.pointCloud(rc.rect).Get(Of Point3f)(p1.Y, p1.X)
-    '            Dim v2 = task.pointCloud(rc.rect).Get(Of Point3f)(p2.Y, p2.X)
-    '            Dim v3 = task.pointCloud(rc.rect).Get(Of Point3f)(p3.Y, p3.X)
+            Dim v1 = task.pointCloud(rc.rect).Get(Of Point3f)(p1.Y, p1.X)
+            Dim v2 = task.pointCloud(rc.rect).Get(Of Point3f)(p2.Y, p2.X)
+            Dim v3 = task.pointCloud(rc.rect).Get(Of Point3f)(p3.Y, p3.X)
 
-    '            Dim cross = crossProduct(v1 - v2, v2 - v3)
-    '            Dim k = -(v1.X * cross.X + v1.Y * cross.Y + v1.Z * cross.Z)
-    '            Return New Vec4f(cross.X, cross.Y, cross.Z, k)
-    '        End Function
-    '        ' http://james-ramsden.com/calculate-the-cross-product-c-code/
-    '        Public Shared Function crossProduct(v1 As Point3f, v2 As Point3f) As Point3f
-    '            Dim product As New Point3f
-    '            product.X = v1.Y * v2.Z - v1.Z * v2.Y
-    '            product.Y = v1.Z * v2.X - v1.X * v2.Z
-    '            product.Z = v1.X * v2.Y - v1.Y * v2.X
+            Dim cross = crossProduct(v1 - v2, v2 - v3)
+            Dim k = -(v1.X * cross.X + v1.Y * cross.Y + v1.Z * cross.Z)
+            Return New Vec4f(cross.X, cross.Y, cross.Z, k)
+        End Function
+        ' http://james-ramsden.com/calculate-the-cross-product-c-code/
+        Public Shared Function crossProduct(v1 As Point3f, v2 As Point3f) As Point3f
+            Dim product As New Point3f
+            product.X = v1.Y * v2.Z - v1.Z * v2.Y
+            product.Y = v1.Z * v2.X - v1.X * v2.Z
+            product.Z = v1.X * v2.Y - v1.Y * v2.X
 
-    '            If (Single.IsNaN(product.X) Or Single.IsNaN(product.Y) Or Single.IsNaN(product.Z)) Then Return New Point3f(0, 0, 0)
-    '            Dim magnitude = Math.Sqrt(product.X * product.X + product.Y * product.Y + product.Z * product.Z)
-    '            If magnitude = 0 Then Return New Point3f(0, 0, 0)
-    '            Return New Point3f(product.X / magnitude, product.Y / magnitude, product.Z / magnitude)
-    '        End Function
-    '        Public Shared Function dotProduct3D(v1 As Point3f, v2 As Point3f) As Single
-    '            Return Math.Abs(v1.X * v2.X + v1.Y * v2.Y + v1.Z * v2.Z)
-    '        End Function
-    '        Public Shared Function fitDepthPlane(fitDepth As List(Of Point3f)) As Vec4f
-    '            Dim wDepth = Mat.FromPixelData(fitDepth.Count, 1, MatType.CV_32FC3, fitDepth.ToArray)
-    '            Dim columnSum = Sum(wDepth)
-    '            Dim count = CDbl(fitDepth.Count)
-    '            Dim plane As New Vec4f
-    '            Dim centroid = New Point3f
-    '            If count > 0 Then
-    '                centroid = New Point3f(columnSum(0) / count, columnSum(1) / count, columnSum(2) / count)
-    '                wDepth = wDepth.Subtract(centroid)
-    '                Dim xx As Double, xy As Double, xz As Double, yy As Double, yz As Double, zz As Double
-    '                For i = 0 To wDepth.Rows - 1
-    '                    Dim tmp = wDepth.Get(Of Point3f)(i, 0)
-    '                    xx += tmp.X * tmp.X
-    '                    xy += tmp.X * tmp.Y
-    '                    xz += tmp.X * tmp.Z
-    '                    yy += tmp.Y * tmp.Y
-    '                    yz += tmp.Y * tmp.Z
-    '                    zz += tmp.Z * tmp.Z
-    '                Next
+            If (Single.IsNaN(product.X) Or Single.IsNaN(product.Y) Or Single.IsNaN(product.Z)) Then Return New Point3f(0, 0, 0)
+            Dim magnitude = Math.Sqrt(product.X * product.X + product.Y * product.Y + product.Z * product.Z)
+            If magnitude = 0 Then Return New Point3f(0, 0, 0)
+            Return New Point3f(product.X / magnitude, product.Y / magnitude, product.Z / magnitude)
+        End Function
+        Public Shared Function dotProduct3D(v1 As Point3f, v2 As Point3f) As Single
+            Return Math.Abs(v1.X * v2.X + v1.Y * v2.Y + v1.Z * v2.Z)
+        End Function
+        Public Shared Function fitDepthPlane(fitDepth As List(Of Point3f)) As Vec4f
+            Dim wDepth = Mat.FromPixelData(fitDepth.Count, 1, MatType.CV_32FC3, fitDepth.ToArray)
+            Dim columnSum = Sum(wDepth)
+            Dim count = CDbl(fitDepth.Count)
+            Dim plane As New Vec4f
+            Dim centroid = New Point3f
+            If count > 0 Then
+                centroid = New Point3f(columnSum(0) / count, columnSum(1) / count, columnSum(2) / count)
+                wDepth = wDepth.Subtract(centroid)
+                Dim xx As Double, xy As Double, xz As Double, yy As Double, yz As Double, zz As Double
+                For i = 0 To wDepth.Rows - 1
+                    Dim tmp = wDepth.Get(Of Point3f)(i, 0)
+                    xx += tmp.X * tmp.X
+                    xy += tmp.X * tmp.Y
+                    xz += tmp.X * tmp.Z
+                    yy += tmp.Y * tmp.Y
+                    yz += tmp.Y * tmp.Z
+                    zz += tmp.Z * tmp.Z
+                Next
 
-    '                Dim det_x = yy * zz - yz * yz
-    '                Dim det_y = xx * zz - xz * xz
-    '                Dim det_z = xx * yy - xy * xy
+                Dim det_x = yy * zz - yz * yz
+                Dim det_y = xx * zz - xz * xz
+                Dim det_z = xx * yy - xy * xy
 
-    '                Dim det_max = Math.Max(det_x, det_y)
-    '                det_max = Math.Max(det_max, det_z)
+                Dim det_max = Math.Max(det_x, det_y)
+                det_max = Math.Max(det_max, det_z)
 
-    '                If det_max = det_x Then
-    '                    plane(0) = 1
-    '                    plane(1) = (xz * yz - xy * zz) / det_x
-    '                    plane(2) = (xy * yz - xz * yy) / det_x
-    '                ElseIf det_max = det_y Then
-    '                    plane(0) = (yz * xz - xy * zz) / det_y
-    '                    plane(1) = 1
-    '                    plane(2) = (xy * xz - yz * xx) / det_y
-    '                Else
-    '                    plane(0) = (yz * xy - xz * yy) / det_z
-    '                    plane(1) = (xz * xy - yz * xx) / det_z
-    '                    plane(2) = 1
-    '                End If
-    '            End If
+                If det_max = det_x Then
+                    plane(0) = 1
+                    plane(1) = (xz * yz - xy * zz) / det_x
+                    plane(2) = (xy * yz - xz * yy) / det_x
+                ElseIf det_max = det_y Then
+                    plane(0) = (yz * xz - xy * zz) / det_y
+                    plane(1) = 1
+                    plane(2) = (xy * xz - yz * xx) / det_y
+                Else
+                    plane(0) = (yz * xy - xz * yy) / det_z
+                    plane(1) = (xz * xy - yz * xx) / det_z
+                    plane(2) = 1
+                End If
+            End If
 
-    '            Dim magnitude = Math.Sqrt(plane(0) * plane(0) + plane(1) * plane(1) + plane(2) * plane(2))
-    '            Dim normal = New Point3f(plane(0) / magnitude, plane(1) / magnitude, plane(2) / magnitude)
-    '            Return New Vec4f(normal.X, normal.Y, normal.Z, -(normal.X * centroid.X + normal.Y * centroid.Y + normal.Z * centroid.Z))
-    '        End Function
-    '        Public Overrides Sub RunAlg(src As cv.Mat)
-    '            Dim topHist As New Mat, sideHist As New Mat, topBackP As New Mat, sideBackP As New Mat
-    '            CalcHist({task.pointCloud}, task.channelsTop, New Mat, topHist, 2,
-    '                                {dst2.Height, dst2.Width}, task.rangesTop)
-    '            topHist.Row(0).SetTo(0)
-    '            InRange(topHist, task.projectionThreshold, topHist.Total, dst1)
-    '            dst1.ConvertTo(dst1, MatType.CV_32F)
-    '            CalcBackProject({task.pointCloud}, task.channelsTop, dst1, topBackP, task.rangesTop)
+            Dim magnitude = Math.Sqrt(plane(0) * plane(0) + plane(1) * plane(1) + plane(2) * plane(2))
+            Dim normal = New Point3f(plane(0) / magnitude, plane(1) / magnitude, plane(2) / magnitude)
+            Return New Vec4f(normal.X, normal.Y, normal.Z, -(normal.X * centroid.X + normal.Y * centroid.Y + normal.Z * centroid.Z))
+        End Function
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            Dim topHist As New Mat, sideHist As New Mat, topBackP As New Mat, sideBackP As New Mat
+            CalcHist({task.pointCloud}, task.channelsTop, New Mat, topHist, 2,
+                                {dst2.Height, dst2.Width}, task.rangesTop)
+            topHist.Row(0).SetTo(0)
+            InRange(topHist, task.projectionThreshold, topHist.Total, dst1)
+            dst1.ConvertTo(dst1, MatType.CV_32F)
+            CalcBackProject({task.pointCloud}, task.channelsTop, dst1, topBackP, task.rangesTop)
 
-    '            frames.Run(topBackP)
-    '            frames.dst2.ConvertTo(dst2, MatType.CV_8U)
+            frames.Run(topBackP)
+            frames.dst2.ConvertTo(dst2, MatType.CV_8U)
 
-    '            dst3 = Not dst2
-    '            dst3.SetTo(0, task.noDepthMask)
-    '        End Sub
-    '    End Class
+            dst3 = Not dst2
+            dst3.SetTo(0, task.noDepthMask)
+        End Sub
+    End Class
 
 
 
