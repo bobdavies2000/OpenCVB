@@ -1,6 +1,40 @@
 Imports OpenCvSharp.Cv2 : Imports OpenCvSharp : Imports cv = OpenCvSharp
 Namespace VBClasses
+    ' disparity = B * f / Z  (Z = depth in meters)
     Public Class Disparity_Basics : Inherits TaskParent
+        Public Sub New()
+            dst1 = New Mat(dst2.Size, MatType.CV_32F, 0)
+            desc = "Create a disparity map from depth for each depth pixel (disparity = baseline * fx / Z)."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            Dim depth = task.pcSplit(2)
+            Dim scale = task.calibData.baseline * task.calibData.leftIntrinsics.fx
+            dst1 = New Mat(depth.Size, MatType.CV_32F, New Scalar(scale))
+            Divide(dst1, depth, dst1)
+            dst1.SetTo(0, task.noDepthMask)
+
+            Normalize(dst1, dst2, 0, 255, NormTypes.MinMax, MatType.CV_8U)
+            dst2.SetTo(0, task.noDepthMask)
+
+            Dim mm = GetMinMax(dst1, task.depthmask)
+            labels(2) = "Disparity map (pixels), " + mm.minVal.ToString(fmt1) + " to " +
+                        mm.maxVal.ToString(fmt1) + " px. Brighter = larger disparity (closer)."
+
+            dst3 = task.depthRGB.Clone
+            Dim pt = task.mouseMovePoint
+            If pt.X >= 0 AndAlso pt.Y >= 0 AndAlso pt.X < dst1.Width AndAlso pt.Y < dst1.Height Then
+                Dim z = depth.Get(Of Single)(pt.Y, pt.X)
+                Dim d = dst1.Get(Of Single)(pt.Y, pt.X)
+                SetTrueText(d.ToString(fmt1) + " px disparity" + vbCrLf + z.ToString(fmt3) + "m depth", pt, 3)
+            End If
+            labels(3) = "Depth RGB with disparity/depth at mouse"
+        End Sub
+    End Class
+
+
+
+
+    Public Class Disparity_LeftToRight : Inherits TaskParent
         Dim match As New Match_Basics
         Public rightView As Mat
         Public rect As cv.Rect
@@ -59,7 +93,7 @@ Namespace VBClasses
 
 
     Public Class XR_Disparity_Edges : Inherits TaskParent
-        Dim disparity As New Disparity_Basics
+        Dim disparity As New Disparity_LeftToRight
         Dim edges As New Edge_Basics
         Public Sub New()
             desc = "Use features in bricks to confirm depth."
@@ -87,10 +121,10 @@ Namespace VBClasses
 
 
     Public Class XR_Disparity_Validate : Inherits TaskParent
-        Dim disparity As New Disparity_Basics
+        Dim disparity As New Disparity_LeftToRight
         Public Sub New()
             dst3 = New Mat(dst2.Size, MatType.CV_8U, 0)
-            desc = "To validate Disparity_Basics, build the right view from the left view.  Should always match."
+            desc = "To validate Disparity_LeftToRight, build the right view from the left view.  Should always match."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
             Dim w = dst2.Width / 5
@@ -160,7 +194,7 @@ Namespace VBClasses
 
     Public Class XR_Disparity_Color8u : Inherits TaskParent
         Dim color8u As New Color8U_LeftRight
-        Dim disparity As New Disparity_Basics
+        Dim disparity As New Disparity_LeftToRight
         Public Sub New()
             If standalone Then task.gOptions.showMyDst1.Checked = True
             desc = "Measure the impact of the color8u transforms on the bricks."
