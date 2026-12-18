@@ -543,6 +543,7 @@ PhotoShop_Gamma
 PhotoShop_HSV
 PhotoShop_Pencil_Basics
 PhotoShop_SharpenDetail
+Pixel_DrawRect
 Pixel_Mapper
 Pixel_Measure
 Pixel_NeighborsMask
@@ -1471,7 +1472,6 @@ XR_PhotoShop_Sepia
 XR_PhotoShop_SharpenStylize
 XR_PhotoShop_UnsharpMask
 XR_Pixel_ColorGuess
-XR_Pixel_Display
 XR_Pixel_GetSet
 XR_Pixel_MapDistance
 XR_Pixel_MapLeftRight

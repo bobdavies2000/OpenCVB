@@ -16,6 +16,7 @@ Namespace MainApp
         Private ReadOnly leftGreySL As sl.Mat
         Private ReadOnly rightGreySL As sl.Mat
         Private ReadOnly pointCloudSL As sl.Mat
+        Private ReadOnly disparitySL As sl.Mat
         Private ReadOnly captureRows As Integer
         Private ReadOnly captureCols As Integer
         Private imuStartTime As ULong
@@ -100,10 +101,12 @@ Namespace MainApp
             leftGreySL = New sl.Mat()
             rightGreySL = New sl.Mat()
             pointCloudSL = New sl.Mat()
+            disparitySL = New sl.Mat()
             colorSL.Create(CUInt(captureCols), CUInt(captureRows), sl.MAT_TYPE.MAT_8U_C4, sl.MEM.CPU)
             leftGreySL.Create(CUInt(captureCols), CUInt(captureRows), sl.MAT_TYPE.MAT_8U_C1, sl.MEM.CPU)
             rightGreySL.Create(CUInt(captureCols), CUInt(captureRows), sl.MAT_TYPE.MAT_8U_C1, sl.MEM.CPU)
             pointCloudSL.Create(CUInt(captureCols), CUInt(captureRows), sl.MAT_TYPE.MAT_32F_C4, sl.MEM.CPU)
+            disparitySL.Create(CUInt(captureCols), CUInt(captureRows), sl.MAT_TYPE.MAT_32F_C1, sl.MEM.CPU)
 
             runtimeParameters = New sl.RuntimeParameters()
             MyBase.prepImages()
@@ -133,11 +136,13 @@ Namespace MainApp
             zed.RetrieveImage(leftGreySL, sl.VIEW.LEFT_GREY)
             zed.RetrieveImage(rightGreySL, sl.VIEW.RIGHT_GREY)
             zed.RetrieveMeasure(pointCloudSL, sl.MEASURE.XYZ)
+            zed.RetrieveMeasure(disparitySL, sl.MEASURE.DISPARITY)
 
             Dim colorBgra = cv.Mat.FromPixelData(captureRows, captureCols, cv.MatType.CV_8UC4, colorSL.GetPtr(sl.MEM.CPU))
             Dim leftGray = cv.Mat.FromPixelData(captureRows, captureCols, cv.MatType.CV_8UC1, leftGreySL.GetPtr(sl.MEM.CPU))
             Dim rightGray = cv.Mat.FromPixelData(captureRows, captureCols, cv.MatType.CV_8UC1, rightGreySL.GetPtr(sl.MEM.CPU))
             Dim pc4 = cv.Mat.FromPixelData(captureRows, captureCols, cv.MatType.CV_32FC4, pointCloudSL.GetPtr(sl.MEM.CPU))
+            Dim disp32 = cv.Mat.FromPixelData(captureRows, captureCols, cv.MatType.CV_32FC1, disparitySL.GetPtr(sl.MEM.CPU))
 
             Dim bgr As New cv.Mat()
             cv.Cv2.CvtColor(colorBgra, bgr, cv.ColorConversionCodes.BGRA2BGR)
@@ -168,6 +173,7 @@ Namespace MainApp
                 cv.Cv2.Resize(leftGray, leftView, workRes, 0, 0, cv.InterpolationFlags.Nearest)
                 cv.Cv2.Resize(rightGray, rightView, workRes, 0, 0, cv.InterpolationFlags.Nearest)
                 cv.Cv2.Resize(pc3, pointCloud, workRes, 0, 0, cv.InterpolationFlags.Nearest)
+                cv.Cv2.Resize(disp32, disparity, workRes, 0, 0, cv.InterpolationFlags.Nearest)
             End SyncLock
 
             bgr.Dispose()
@@ -176,6 +182,7 @@ Namespace MainApp
             leftGray.Dispose()
             rightGray.Dispose()
             pc4.Dispose()
+            disp32.Dispose()
 
             MyBase.GetNextFrameCounts()
         End Sub
@@ -188,6 +195,7 @@ Namespace MainApp
                     leftGreySL?.Free(sl.MEM.CPU)
                     rightGreySL?.Free(sl.MEM.CPU)
                     pointCloudSL?.Free(sl.MEM.CPU)
+                    disparitySL?.Free(sl.MEM.CPU)
                     zed.Close()
                 Catch
                 End Try

@@ -17,6 +17,7 @@ Namespace VBClasses
         Public grayOriginal As New Mat
         Public leftView As New Mat
         Public rightView As New Mat
+        Public disparity As New Mat
         Public originalPointCloud As New cv.Mat
         Public pointCloud As New Mat
         Public gravityCloud As New Mat

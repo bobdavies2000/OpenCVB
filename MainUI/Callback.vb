@@ -66,6 +66,7 @@ Namespace MainApp
                                        camera.pointCloud.CopyTo(vbc.task.pointCloud)
                                        camera.leftView.CopyTo(vbc.task.leftView)
                                        camera.rightView.CopyTo(vbc.task.rightView)
+                                       camera.disparity.CopyTo(vbc.task.disparity)
                                        vbc.task.IMU_Acceleration = camera.IMU_Acceleration
                                        vbc.task.IMU_FrameTime = camera.IMU_FrameTime
                                        vbc.task.IMU_AngularAcceleration = camera.IMU_AngularAcceleration
