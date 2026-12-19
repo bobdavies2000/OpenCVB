@@ -298,4 +298,40 @@ Namespace VBClasses
             Next
         End Sub
     End Class
+
+
+
+
+
+    Public Class LeftRight_Translated : Inherits TaskParent
+        Dim linesLR As New LeftRight_Lines
+        Public Sub New()
+            desc = "Translate the right image lines into the left image using the disparity image."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            linesLR.Run(emptyMat)
+
+            dst2.SetTo(0)
+            For Each lp In linesLR.leftList
+                ' Line(dst2, lp.p1, lp.p2, task.highlight, task.lineWidth)
+            Next
+
+            For i = 0 To linesLR.rightList.Count - 1
+                Dim lp = linesLR.rightList(i)
+                Dim offset1 = task.disparity.Get(Of Single)(lp.p1.Y, lp.p1.X)
+                If Single.IsNaN(offset1) Or offset1 = 0 Then Continue For
+                Dim p1 = New cv.Point(lp.p1.X - offset1, lp.p1.Y)
+                Dim offset2 = task.disparity.Get(Of Single)(lp.p2.Y, lp.p2.X)
+                If Single.IsNaN(offset2) Or offset1 = 0 Then Continue For
+                Dim p2 = New cv.Point(lp.p2.X - offset2, lp.p2.Y)
+                p1 = validatePoint(p1)
+                p2 = validatePoint(p2)
+                If offset1 <> 0 And offset2 <> 0 Then Line(dst2, p1, p2, red, task.lineWidth)
+
+                lp = linesLR.leftList(i)
+                Line(dst2, lp.p1, lp.p2, task.highlight, task.lineWidth)
+            Next
+        End Sub
+    End Class
+
 End Namespace

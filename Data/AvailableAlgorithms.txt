@@ -423,6 +423,7 @@ LeftRight_Brightness
 LeftRight_Lines
 LeftRight_Reduction
 LeftRight_Stable
+LeftRight_Translated
 Line_Basics
 Line_BasicsTopX
 Line_Core

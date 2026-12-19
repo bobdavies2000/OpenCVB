@@ -1,12 +1,12 @@
 **December 18, 2026 Options.vb, SteadyCam, TreeView, Depth Masks, Disparity, Oak-D**
 
 -   There are over 1600 algorithms in various stages of development.
-    -   1607 classes will be visible in the user interface
-    -   Total source lines for visible classes: 60426
-    -   XR\_ Reference algorithm count: 887
-    -   Cursor.ai algorithms: 76
+    -   1637 algorithms will be visible in the user interface
+    -   Total source lines for visible algorithms: 61697
+    -   XR\_ Reference algorithm count: 884
+    -   Cursor.ai algorithms: 82
     -   Average lines per visible algorithm: 37
-    -   Algorithm groups: 195
+    -   Algorithm groups: 196
 -   Removing the C++ code prompted a review of Options.vb.
     -   The review meant 2000 lines of code were commented out.
     -   Number of lines per algorithm dropped.
@@ -31,6 +31,9 @@
     -   Oak-D 3 camera tested and working.
     -   Oak-D 4 camera untested yet. (Special network adapter required.)
 -   Orbbec camera is now properly syncing the RGB and Left/Right images.
+    -   The infrared vixels were turned off for the Orbbec cameras.
+-   LeftRight_Lines finds lines in the left and right images for all cameras.
+-   .
 
 **December 9, 2026 – C++ Supprt, Oak-D**
 
