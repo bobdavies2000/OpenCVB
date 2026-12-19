@@ -265,15 +265,19 @@ Namespace VBClasses
     Public Class LeftRight_Lines : Inherits TaskParent
         Public leftList As New List(Of lpData)
         Public rightList As New List(Of lpData)
+        Dim linesLeft As New Line_Core
         Dim linesRight As New Line_Core
+        Dim stableLR As New StableGray_LeftRight
         Public Sub New()
-            If task.lines Is Nothing Then task.lines = New Line_Basics
             dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)
             dst3 = New Mat(dst2.Size, MatType.CV_8U, 0)
             desc = "Find the lines in the left and right images - use StableGray_LeftRight for left/right images."
         End Sub
         Public Overrides Sub RunAlg(src As cv.Mat)
-            leftList = New List(Of lpData)(task.lines.lpList)
+            stableLR.Run(emptyMat)
+
+            linesLeft.Run(stableLR.dst2)
+            leftList = New List(Of lpData)(linesLeft.lpList)
             labels(2) = CStr(leftList.Count) + " lines were found in the left image shown in white "
 
             dst2 = task.leftView.Clone
@@ -282,20 +286,16 @@ Namespace VBClasses
                 SetTrueText(CStr(lp.age), New cv.Point(lp.ptCenter.X + 2, lp.ptCenter.Y + 2), 2)
             Next
 
-            Static stableLR As New StableGray_LeftRight
-            stableLR.Run(emptyMat)
-
             Dim lastList = New List(Of lpData)(rightList)
             linesRight.Run(stableLR.dst3)
+            rightList = New List(Of lpData)(linesRight.lpList)
+            labels(2) = CStr(rightList.Count) + " lines were found in the left image shown in white "
 
-            dst3 = task.rightView.Clone
-            rightList.Clear()
+            dst3 = task.rightView
             For Each lp In linesRight.lpList
                 Line(dst3, lp.p1, lp.p2, 255, task.lineWidth, task.lineType)
                 SetTrueText(CStr(lp.age), New cv.Point(lp.ptCenter.X + 2, lp.ptCenter.Y + 2), 3)
-                rightList.Add(lp)
             Next
-            labels(3) = CStr(rightList.Count) + " lines were found in the right image shown in white "
         End Sub
     End Class
 End Namespace

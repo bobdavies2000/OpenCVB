@@ -2421,6 +2421,7 @@ Namespace VBClasses
 
 
 
+
     Public Class Line_LeftRight : Inherits TaskParent
         Public lines As New LeftRight_Lines
         Public Sub New()

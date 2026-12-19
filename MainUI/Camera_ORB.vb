@@ -92,6 +92,15 @@ Namespace MainApp
 
             pipe.Start(config)
 
+            ' The Gemini laser projects an infrared dot pattern into the left and right images.
+            ' Laser control 0 turns that pattern off. Older Orbbec models use the laser switch.
+            Dim orbDevice = pipe.GetDevice()
+            If orbDevice.IsPropertySupported(PropertyId.OB_PROP_LASER_CONTROL_INT, PermissionType.OB_PERMISSION_WRITE) Then
+                orbDevice.SetIntProperty(PropertyId.OB_PROP_LASER_CONTROL_INT, 0)
+            ElseIf orbDevice.IsPropertySupported(PropertyId.OB_PROP_LASER_BOOL, PermissionType.OB_PERMISSION_WRITE) Then
+                orbDevice.SetBoolProperty(PropertyId.OB_PROP_LASER_BOOL, False)
+            End If
+
             Dim param As CameraParam = pipe.GetCameraParam()
             ' Intrinsics are for the resolution stored in the calibration. Depth is
             ' registered to color and then resized to workRes, so the cloud uses
