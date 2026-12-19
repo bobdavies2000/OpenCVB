@@ -33,7 +33,6 @@
 -   Orbbec camera is now properly syncing the RGB and Left/Right images.
     -   The infrared vixels were turned off for the Orbbec cameras.
 -   LeftRight_Lines finds lines in the left and right images for all cameras.
--   .
 
 **December 9, 2026 – C++ Supprt, Oak-D**
 
