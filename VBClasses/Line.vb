@@ -1,16 +1,44 @@
 Imports OpenCvSharp.Cv2 : Imports OpenCvSharp : Imports cv = OpenCvSharp : Imports OpenCvSharp.XImgProc
 Namespace VBClasses
+    Public Class Line_BasicsTopX : Inherits TaskParent
+        Public lpList As New List(Of lpData)
+        Dim lpListStable As New List(Of lpData)
+        Public Sub New()
+            If task.lines Is Nothing Then task.lines = New Line_Basics
+            desc = "Find the top X longest lines - if they intersect way off image, they are the same line."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            dst3 = src.Clone
+            dst2.SetTo(0)
+            labels(2) = task.lines.labels(2)
+
+            lpList.Clear()
+            Dim intersections As New List(Of cv.Point)
+            For Each lp In task.lines.lpList
+                Line(dst2, lp.p1, lp.p2, white, task.lineWidth)
+                lpList.Add(lp)
+                For Each lpX In lpListStable
+                    Dim pt = Line_Intersection.IntersectTest(lpX, lp)
+                    If Math.Abs(pt.X) > 1000 Or Math.Abs(pt.Y) > 1000 Then intersections.Add(pt)
+                Next
+                If lpList.Count >= 100 Then Exit For
+            Next
+            lpListStable = New List(Of lpData)(task.lines.lpList)
+
+            dst3.SetTo(white, dst2)
+        End Sub
+    End Class
+
+
+
+
+
     Public Class Line_Basics : Inherits TaskParent
         Public lpList As New List(Of lpData)
         Dim lpListStable As New List(Of lpData)
         Public Sub New()
-            If standalone Then
-                task.gOptions.showMyDst1.Checked = True
-                task.fOptions.FeatureSizeSlider.Value = 20
-            End If
+            If standalone Then task.fOptions.FeatureSizeSlider.Value = 20
             labels(3) = "Age is shown for the top 10 longest lines."
-            dst1 = New Mat(dst1.Size, MatType.CV_8U, 0)
-            dst0 = dst1.Clone
             desc = "Run FLD (Fast Line Detector) or LSD (Line Segment Detector) with grayscale input."
         End Sub
         Public Shared Function setAge(lpList As List(Of lpData), lpLastList As List(Of lpData), map As cv.Mat) As List(Of lpData)
@@ -68,34 +96,15 @@ Namespace VBClasses
                 labels = basicsLSD.labels
             End If
 
-            lpListStable = setAge(lpList, lpLastList, dst0)
             labels(3) = CStr(lpListStable.Count) + " lines were retained their index.  Age is displayed.  Better if fewer lines."
             labels(2) += "  Use Feature Samples slider in fOptions to reduce the number of lines."
 
-            For Each lp In lpListStable
-                Line(dst2, lp.p1, lp.p2, task.scalarColors(lp.index), task.lineWidth, task.lineType)
-            Next
-
-            dst1.SetTo(0)
+            dst3.SetTo(0)
             For Each lp In lpList
-                Line(dst1, lp.p1, lp.p2, lp.index, task.steadyLineWidth)
-                SetTrueText(CStr(lp.age), lp.ptCenter, 3)
+                Line(dst2, lp.p1, lp.p2, white, task.lineWidth + 1, task.lineType)
+                Line(dst2, lp.p1, lp.p2, black, task.lineWidth, task.lineType)
+                Line(dst3, lp.p1, lp.p2, white, task.lineWidth, task.lineType)
             Next
-
-            If standaloneTest() AndAlso lpList.Count > 0 Then
-                dst1.SetTo(0)
-                For Each lp In lpList
-                    Line(dst1, lp.p1, lp.p2, lp.index, task.steadyLineWidth)
-                    SetTrueText(CStr(lp.age), lp.ptCenter, 3)
-                Next
-                If task.mouseClickFlag Then
-                    task.lpD = lpList(dst1.Get(Of Byte)(task.clickPoint.Y, task.clickPoint.X))
-                    strOut = task.lpD.lpDisplay
-                End If
-                SetTrueText(strOut, 1)
-            End If
-            dst0 = dst1.Clone()
-            dst3 = ApplyPal(dst0, 0)
         End Sub
     End Class
 
@@ -347,7 +356,7 @@ Namespace VBClasses
 
                 lp.index = lpList.Count + 1
 
-                Dim gridIndex = task.grid.Map.Get(Of Integer)(Math.Floor(lp.ptE1.Y), Math.Floor(lp.ptE1.X))
+                Dim gridIndex = task.grid.map.Get(Of Integer)(Math.Floor(lp.ptE1.Y), Math.Floor(lp.ptE1.X))
                 edgeMap(task.grid.nabeRects(gridIndex)).SetTo(lp.index)
                 lpList.Add(lp)
 
@@ -1093,13 +1102,13 @@ Namespace VBClasses
             For Each lp In task.lines.lpList
                 Dim depth1 = task.pcSplit(2).Get(Of Single)(lp.p1.Y, lp.p1.X)
                 If depth1 = 0 Then
-                    Dim p1GridIndex = task.grid.Map.Get(Of Integer)(lp.p1.Y, lp.p1.X)
+                    Dim p1GridIndex = task.grid.map.Get(Of Integer)(lp.p1.Y, lp.p1.X)
                     Dim r = task.grid.rects(p1GridIndex)
                     depth1 = Mean(task.pcSplit(2)(r), task.depthmask(r))
                 End If
                 Dim depth2 = task.pcSplit(2).Get(Of Single)(lp.p2.Y, lp.p2.X)
                 If depth2 = 0 Then
-                    Dim p2GridIndex = task.grid.Map.Get(Of Integer)(lp.p2.Y, lp.p2.X)
+                    Dim p2GridIndex = task.grid.map.Get(Of Integer)(lp.p2.Y, lp.p2.X)
                     Dim r = task.grid.rects(p2GridIndex)
                     depth2 = Mean(task.pcSplit(2)(r), task.depthmask(r))
                 End If
@@ -1985,36 +1994,6 @@ Namespace VBClasses
 
 
 
-    Public Class Line_TopLines : Inherits TaskParent
-        Public lpList As New List(Of lpData)
-        Dim lpListLast As New List(Of lpData)
-        Public Sub New()
-            If task.lines Is Nothing Then task.lines = New Line_Basics
-            desc = "Find the top 3 longest lines"
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            dst2.SetTo(0)
-            labels(2) = task.lines.labels(2)
-
-            lpList.Clear()
-            Dim intersections As New List(Of cv.Point)
-            For Each lp In task.lines.lpList
-                Line(dst2, lp.p1, lp.p2, white, task.lineWidth)
-                lpList.Add(lp)
-                For Each lpX In lpListLast
-                    Dim pt = Line_Intersection.IntersectTest(lpX, lp)
-                    If Math.Abs(pt.X) > 1000 Or Math.Abs(pt.Y) > 1000 Then intersections.Add(pt)
-                Next
-                If lpList.Count >= 100 Then Exit For
-            Next
-            lpListLast = New List(Of lpData)(task.lines.lpList)
-        End Sub
-    End Class
-
-
-
-
-
     Public Class Line_Parallel : Inherits TaskParent
         Public lpList As New List(Of lpData)
         Public interList As New SortedList(Of Integer, List(Of Integer))(New compareAllowIdenticalIntegerInverted)
@@ -2236,8 +2215,8 @@ Namespace VBClasses
             Static r1 As cv.Rect, r2 As cv.Rect
             If heartbeatX() Or lpTracked Is Nothing Then
                 lpTracked = vert.lpList(0)
-                Dim index1 = task.grid.NabeMap.Get(Of Integer)(lpTracked.p1.Y, lpTracked.p1.X)
-                Dim index2 = task.grid.NabeMap.Get(Of Integer)(lpTracked.p2.Y, lpTracked.p2.X)
+                Dim index1 = task.grid.nabeMap.Get(Of Integer)(lpTracked.p1.Y, lpTracked.p1.X)
+                Dim index2 = task.grid.nabeMap.Get(Of Integer)(lpTracked.p2.Y, lpTracked.p2.X)
                 r1 = task.grid.nabeRects(index1)
                 r2 = task.grid.nabeRects(index2)
             End If
@@ -2279,8 +2258,8 @@ Namespace VBClasses
 
             If heartbeatX() Or lp Is Nothing Then
                 If standalone Then lp = task.lines.lpList(0)
-                Dim index1 = task.grid.NabeMap.Get(Of Integer)(lp.p1.Y, lp.p1.X)
-                Dim index2 = task.grid.NabeMap.Get(Of Integer)(lp.p2.Y, lp.p2.X)
+                Dim index1 = task.grid.nabeMap.Get(Of Integer)(lp.p1.Y, lp.p1.X)
+                Dim index2 = task.grid.nabeMap.Get(Of Integer)(lp.p2.Y, lp.p2.X)
                 Dim r1 = task.grid.nabeRects(index1)
                 Dim r2 = task.grid.nabeRects(index2)
                 Dim offset1 = New cv.Point(lp.p1.X - (r1.X + r1.Width \ 2), lp.p1.Y - (r1.Y + r1.Height \ 2))

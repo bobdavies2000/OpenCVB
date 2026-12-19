@@ -424,6 +424,7 @@ LeftRight_Lines
 LeftRight_Reduction
 LeftRight_Stable
 Line_Basics
+Line_BasicsTopX
 Line_Core
 Line_Depth
 Line_DepthSimple
@@ -443,7 +444,6 @@ Line_Parallel
 Line_ParallelLR
 Line_Perpendicular
 Line_RightOnly
-Line_TopLines
 Line3D_Basics
 Line3D_DrawLines
 Line3D_DrawLines_Debug
@@ -556,7 +556,7 @@ Pixel_Vectors
 Pixel_Viewer
 Pixel_Zoom
 Plane_Basics
-Plane_Test
+Plane_Direction
 PlotBar_Basics
 PlotBar_Depth
 PlotBar_HistCoreRange

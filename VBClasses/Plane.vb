@@ -2,30 +2,8 @@ Imports OpenCvSharp
 Imports OpenCvSharp.Cv2
 Imports cv = OpenCvSharp
 Namespace VBClasses
-    Public Class Plane_Basics : Inherits TaskParent
-        Dim kmeans As New KMeans_DepthBrick
-        Dim lines As New Line_Basics
-        Public Sub New()
-            desc = "Find the direction of any planes in the image using depth data."
-        End Sub
-        Public Overrides Sub RunAlg(src As cv.Mat)
-            kmeans.Run(emptyMat)
-            dst3 = kmeans.dst3
-            labels(3) = kmeans.labels(3)
-
-            lines.Run(dst3)
-            dst2 = lines.dst2
-            labels(2) = lines.labels(2)
-        End Sub
-    End Class
-
-
-
-
-
-
     '    ' http://www.ilikebigbits.com/blog/2015/3/2/plane-from-points
-    Public Class Plane_Test : Inherits TaskParent
+    Public Class Plane_Basics : Inherits TaskParent
         Dim frames As New History_Basics
         Public Sub New()
             labels = {"", "Top down mask after after thresholding heatmap", "Vertical regions", "Horizontal regions"}
@@ -132,6 +110,27 @@ Namespace VBClasses
         End Sub
     End Class
 
+
+
+
+
+
+    Public Class Plane_Direction : Inherits TaskParent
+        Dim kmeans As New KMeans_DepthBrick
+        Dim lines As New Line_Basics
+        Public Sub New()
+            desc = "Find the direction of any planes in the image using depth data."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            kmeans.Run(emptyMat)
+            dst3 = kmeans.dst3
+            labels(3) = kmeans.labels(3)
+
+            lines.Run(dst3)
+            dst2 = lines.dst2
+            labels(2) = lines.labels(2)
+        End Sub
+    End Class
 
 
 

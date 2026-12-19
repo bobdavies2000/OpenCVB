@@ -45,7 +45,7 @@ Namespace VBClasses
             dst2 = New Mat(dst2.Size, MatType.CV_8U, 0)
             desc = "Cusor.ai: Diff left/right views; warp right motion into left via disparity; merge (right=128, left=255)."
         End Sub
-        Private Function surveyRects(diffMat As cv.Mat) As List(Of Integer)
+        Private Shared Function surveyRects(diffMat As cv.Mat) As List(Of Integer)
             Dim indexList As New List(Of Integer)
             For i = 0 To task.grid.rects.Count - 1
                 Dim diffCount = CountNonZero(diffMat(task.grid.rects(i)))
