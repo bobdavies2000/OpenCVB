@@ -140,6 +140,7 @@ Dilate_Color
 Dilate_MaskColor
 Dilate_MaskDepth
 Disparity_Basics
+Disparity_LeftRightOverlay
 Disparity_LeftToRight
 Disparity_MotionMerge
 Distance_Basics

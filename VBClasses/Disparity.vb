@@ -328,4 +328,64 @@ Namespace VBClasses
     '        SetTrueText("Error = " + disparityCoefficient.ToString("0.000000") + " * depth * depth", 3)
     '    End Sub
     'End Class
+
+
+
+
+
+    Public Class Disparity_LeftRightOverlay : Inherits TaskParent
+        Dim computed As New Disparity_Basics
+        Dim mapX As Mat
+        Dim mapY As Mat
+        Public Sub New()
+            desc = "Translate the right image into the left image using task.disparity where depth is present."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            dst2 = task.leftView.Clone
+            dst3 = task.rightView.Clone
+
+            Dim disp32 As New Mat
+            If task.disparity Is Nothing OrElse task.disparity.Empty Then
+                computed.Run(emptyMat)
+                disp32 = computed.dst1
+            ElseIf task.disparity.Type = MatType.CV_32F Then
+                disp32 = task.disparity
+            Else
+                task.disparity.ConvertTo(disp32, MatType.CV_32F)
+            End If
+            If disp32.Size <> dst2.Size Then Resize(disp32, disp32, dst2.Size)
+
+            Dim dispAbs As New Mat
+            Absdiff(disp32, Scalar.All(0), dispAbs)
+
+            If mapX Is Nothing OrElse mapX.Size <> dispAbs.Size OrElse task.optionsChanged Then
+                mapX = New Mat(dispAbs.Size, MatType.CV_32F)
+                mapY = New Mat(dispAbs.Size, MatType.CV_32F)
+                Dim xRow = New Mat(1, dispAbs.Width, MatType.CV_32F)
+                Dim yCol = New Mat(dispAbs.Height, 1, MatType.CV_32F)
+                For i = 0 To dispAbs.Width - 1
+                    xRow.Set(Of Single)(0, i, i)
+                Next
+                For i = 0 To dispAbs.Height - 1
+                    yCol.Set(Of Single)(i, 0, i)
+                Next
+                Repeat(xRow, dispAbs.Height, 1, mapX)
+                Repeat(yCol, 1, dispAbs.Width, mapY)
+            End If
+
+            ' Left-aligned disparity: right pixel for left (x,y) is at (x - disparity, y)
+            Dim mapXuse As New Mat
+            Subtract(mapX, dispAbs, mapXuse)
+
+            Dim warpedRight As New Mat
+            Remap(task.rightView, warpedRight, mapXuse, mapY, InterpolationFlags.Nearest,
+                  BorderTypes.Constant, Scalar.All(0))
+
+            warpedRight.CopyTo(dst2, task.depthmask)
+
+            labels(2) = "Left view with right-image pixels overlaid where depth is present"
+            labels(3) = "Right view"
+            If standaloneTest() Then dst2 = ShowAddweighted(task.leftView, dst2, labels(2))
+        End Sub
+    End Class
 End Namespace
