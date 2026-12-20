@@ -1,5 +1,6 @@
 AddWeighted_Accumulate
 AddWeighted_Basics
+AddWeighted_LastPlus
 BackProject_Basics
 BackProject_DepthMouse
 BackProject_Image

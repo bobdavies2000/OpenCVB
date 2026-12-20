@@ -51,6 +51,21 @@ Namespace VBClasses
 
 
 
+    Public Class AddWeighted_LastPlus : Inherits TaskParent
+        Dim lastGray As New Mat(dst2.Size, MatType.CV_8U, 0)
+        Public Sub New()
+            desc = "Add the current task.gray image to the last task.gray image."
+        End Sub
+        Public Overrides Sub RunAlg(src As cv.Mat)
+            Add(task.gray, lastGray, dst2)
+            lastGray = task.gray.Clone
+            labels(2) = "Current + last task.gray"
+        End Sub
+    End Class
+
+
+
+
 
     Public Class XR_AddWeighted_DepthAccumulate : Inherits TaskParent
         ReadOnly options As New Options_AddWeighted
